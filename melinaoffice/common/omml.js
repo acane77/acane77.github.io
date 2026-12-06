@@ -1,4 +1,5 @@
-/* Ecrivaine — Office Math (OMML) to MathML, so equations from Word render as real two-dimensional math.
+/* Office Math (OMML) to MathML, shared by Ecrivaine and Oratrice, so equations render as real
+ * two-dimensional math.
  * Covers the structures Word's equation tools produce: fractions, scripts, radicals, delimiters,
  * n-ary operators, functions, accents, bars, group characters, limits, matrices, equation arrays,
  * boxes, phantoms and pre-scripts. Rendering relies on the browser's MathML Core support. */
@@ -524,5 +525,155 @@
     }
     if (m[1] && /xmlns/.test(m[1]) && /^<m:oMath\b(?![^>]*\bxmlns\b)/.test(inner)) inner = inner.replace(/^<m:oMath\b/, '<m:oMath' + m[1]);
     return inner.trim();
+  };
+
+  /** The m:oMath / m:oMathPara inside a drawing fragment (a14:m or its AlternateContent). */
+  M.mathRoot = function (xml) {
+    const s = String(xml || '');
+    const para = /<m:oMathPara\b[\s\S]*<\/m:oMathPara>/.exec(s);
+    if (para) return para[0];
+    const om = /<m:oMath\b[\s\S]*<\/m:oMath>/.exec(s);
+    return om ? om[0] : '';
+  };
+
+  /** Linear text of an equation, the characters in its m:t runs. */
+  M.plain = function (xml) {
+    const out = [];
+    const re = /<m:t\b[^>]*>([^<]*)<\/m:t>/g;
+    let m;
+    while ((m = re.exec(String(xml || '')))) out.push(m[1].replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&'));
+    return out.join('');
+  };
+
+  /**
+   * Where a display equation sits. Left and Right do what they say. Centered and Centered as Group
+   * both center it (Centered as Group is what Word uses when m:jc is omitted). A group of equations
+   * stays aligned with each other; an equation number sits on the right margin. The same placement
+   * applies in a text box.
+   * opts: { justified, withText, numbered, paraAlign }
+   */
+  M.place = function (jc, opts) {
+    opts = opts || {};
+    const j = jc || 'centerGroup';
+    const align = j === 'left' || j === 'right' ? j : 'center';
+    const justified = !!opts.justified;
+    const withText = !!opts.withText;
+    const para = opts.paraAlign || 'left';
+    let paraAlign = null;
+    if (!withText && align === 'center' && para !== 'center') paraAlign = 'center';
+    if (!withText && justified && align === 'left') paraAlign = 'left';
+    if (!withText && justified && align === 'right') paraAlign = 'right';
+    return {
+      align,
+      group: justified && !withText && j === 'centerGroup' && !!opts.numbered,
+      each: justified && j === 'center',
+      breakLine: withText,
+      paraAlign,
+    };
+  };
+
+  /**
+   * Word, including a text box, shows Change to Display and Change to Inline.
+   * Justification stays grey unless the equation is display and the paragraph is justified.
+   * PowerPoint (opts.box) has Justification and no Display/Inline switch.
+   */
+  M.equationMenu = function (opts) {
+    opts = opts || {};
+    const box = !!opts.box;
+    return { showDisplay: !box, justifyEnabled: !!opts.justified && (box || !!opts.display) };
+  };
+
+  const DRAW_MC = 'http://schemas.openxmlformats.org/markup-compatibility/2006';
+  const DRAW_A14 = 'http://schemas.microsoft.com/office/drawing/2010/main';
+  const DRAW_M = 'http://schemas.openxmlformats.org/officeDocument/2006/math';
+  /**
+   * A new or edited equation as PowerPoint writes it: an a14:m choice, with the linear text
+   * as the fallback older readers keep.
+   */
+  M.drawingMath = function (omml, plain, rPr) {
+    let body = String(omml || '').trim();
+    if (body && !/xmlns:m=/.test(body)) body = body.replace(/^<m:(oMath\w*)/, '<m:$1 xmlns:m="' + DRAW_M + '"');
+    const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    return '<mc:AlternateContent xmlns:mc="' + DRAW_MC + '"><mc:Choice xmlns:a14="' + DRAW_A14 + '" Requires="a14"><a14:m>' + body + '</a14:m></mc:Choice><mc:Fallback><a:r>' + (rPr || '') + '<a:t>' + esc(plain) + '</a:t></a:r></mc:Fallback></mc:AlternateContent>';
+  };
+
+  /* A line of math wider than its column or cell breaks before a binary operator (Word's brkBin before). */
+  const MATH_BREAK = new Set(['=', '+', '-', '\u2212', '\u00b1', '\u2213', '\u00d7', '\u00f7', '\u22c5', '\u00b7', '<', '>', '\u2264', '\u2265', '\u2260', '\u2248', '\u2261', '\u223c', '\u221d', '\u2208', '\u2209', '\u2192', '\u21d2']);
+  const mathAtoms = (math) => {
+    let nodes = [...math.childNodes].filter((n) => n.nodeType === 1);
+    if (nodes.length === 1 && nodes[0].localName === 'mrow') nodes = [...nodes[0].childNodes].filter((n) => n.nodeType === 1);
+    return nodes;
+  };
+  const mathBreakOp = (n) => n.localName === 'mo' && MATH_BREAK.has((n.textContent || '').replace(/\s/g, ''));
+  function mathEdges(el, math) {
+    const host = document.createElement('span');
+    host.className = el.className;
+    host.style.cssText = 'position:absolute;left:0;top:0;visibility:hidden;width:max-content;white-space:nowrap';
+    const from = getComputedStyle(el);
+    host.style.fontSize = from.fontSize;
+    host.style.fontFamily = from.fontFamily;
+    const clone = math.cloneNode(true);
+    host.appendChild(clone);
+    document.body.appendChild(host);
+    try {
+      const nodes = mathAtoms(clone);
+      const rects = nodes.map((n) => n.getBoundingClientRect());
+      if (rects.length < 2 || !rects.some((r) => r.width > 0)) return null;
+      const base = rects[0].left;
+      return rects.map((r) => ({ left: r.left - base, right: r.right - base }));
+    } finally { host.remove(); }
+  }
+  /** Break .mml equations in frag that are wider than frameW. */
+  M.fit = function (frag, frameW) {
+    if (!frameW || frameW < 20 || !document.body || !frag) return;
+    const pc = frag.querySelector ? (frag.querySelector(':scope > .pc') || frag) : frag;
+    const cs = getComputedStyle(pc);
+    const avail = Math.max(20, frameW - (parseFloat(cs.marginLeft) || 0) - (parseFloat(cs.marginRight) || 0) - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0));
+    for (const el of frag.querySelectorAll('.mml')) {
+      const math = [...el.children].find((n) => n.localName === 'math');
+      if (!math) continue;
+      if (el.clientWidth > 40 && el.scrollWidth <= el.clientWidth + 2 && el.clientWidth <= avail + 2) continue;
+      const nodes = mathAtoms(math);
+      if (nodes.length < 2) continue;
+      const edges = mathEdges(el, math);
+      if (!edges || edges.length !== nodes.length) continue;
+      const span = (i, j) => edges[j - 1].right - edges[i].left;
+      if (span(0, nodes.length) <= avail + 2) continue;
+      const lines = [];
+      let start = 0, lastOp = 0;
+      for (let i = 0; i < nodes.length; i++) {
+        if (i > start && span(start, i + 1) > avail + 2) {
+          const at = lastOp > start ? lastOp : i;
+          const glued = mathBreakOp(nodes[i - 1]) && (at === i - 1 || (at === i && start === i - 1)) && span(i - 1, i + 1) > avail + 2;
+          if (glued) {
+            if (i - 1 > start) lines.push(nodes.slice(start, i - 1));
+            lines.push(nodes.slice(i - 1, i + 1));
+            start = i + 1;
+            lastOp = start;
+            continue;
+          }
+          lines.push(nodes.slice(start, at));
+          start = at;
+          lastOp = start;
+          i = at - 1;
+          continue;
+        }
+        if (mathBreakOp(nodes[i]) && i > start) lastOp = i;
+      }
+      if (start < nodes.length) lines.push(nodes.slice(start));
+      if (lines.length < 2) continue;
+      const stack = document.createElement('span');
+      stack.className = 'mstack';
+      for (const line of lines) {
+        if (!line.length) continue;
+        const m = math.cloneNode(false);
+        for (const n of line) m.appendChild(n);
+        const row = document.createElement('span');
+        row.className = 'mln';
+        row.appendChild(m);
+        stack.appendChild(row);
+      }
+      el.replaceChildren(stack);
+    }
   };
 })();

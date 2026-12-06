@@ -183,7 +183,10 @@
     function setActive(r) { if (active) active.classList.remove('act'); active = r; if (r) r.classList.add('act'); }
     function openSub(row) {
       const r = row.getBoundingClientRect();
-      ui.openMenu(row._it.sub, { x: r.right - 3, y: r.top - 3, side: r.left }, { depth: depth + 1 });
+      /* a submenu is an item list, or { items, cls } when the flyout is a colour menu or another special panel */
+      const sub = row._it.sub;
+      const box = sub && !Array.isArray(sub) && sub.items ? sub : null;
+      ui.openMenu(box ? box.items : sub, { x: r.right - 3, y: r.top - 3, side: r.left }, { depth: depth + 1, cls: box ? box.cls : undefined });
     }
     function activate(row) {
       const it = row._it;
@@ -1980,16 +1983,16 @@
   const recent = [];
   ui.addRecentColor = (c) => { if (!c || c[0] !== '#') return; const i = recent.indexOf(c); if (i >= 0) recent.splice(i, 1); recent.unshift(c); recent.length = Math.min(recent.length, 8); };
   /**
-   * Colour drop-down. o: {mode:'fill'|'line'|'font'|'plain', design, effects:bool, automatic:bool (false: no Automatic,
+   * The colour picker's rows, for ui.colorMenu or a submenu ({ items: ui.colorItems(...), cls: 'color-menu' }).
+   * o: {mode:'fill'|'line'|'font'|'plain', design, effects:bool, automatic:bool (false: no Automatic,
    *   even in 'font'), noneLabel (a No Color entry where the mode has none), current ('#hex' More Colors starts at),
    *   scheme:bool (theme colours; on when the app provides ui.schemeColors), grid:bool (the standard colours too)}
    * onPick(value) where value is a colour ('#hex' or scheme ref), {none:true}, {auto:true}, {effects:true}
    */
-  ui.colorMenu = function (anchor, o, onPick) {
+  ui.colorItems = function (o, onPick) {
     o = o || {};
     const design = o.design || (ui.currentDesign ? ui.currentDesign() : null);
     const scheme = o.scheme != null ? !!o.scheme : !!ui.schemeColors;
-    const r = anchor.getBoundingClientRect ? anchor.getBoundingClientRect() : anchor;
     const panel = (close) => {
       const el = h('div', { class: 'color-panel' });
       if (o.mode === 'fill' || o.mode === 'line') el.appendChild(h('button', { class: 'cp-wide', type: 'button', text: o.mode === 'fill' ? 'No Fill' : 'No Line', onclick: () => { close(); onPick({ none: true }); } }));
@@ -2022,7 +2025,11 @@
       if (o.effects) el.appendChild(h('button', { class: 'cp-wide', type: 'button', text: o.mode === 'line' ? 'Patterned Lines...' : 'Fill Effects...', onclick: () => { close(); onPick({ effects: true }); } }));
       return el;
     };
-    ui.openMenu([{ custom: panel }], { left: r.left, bottom: r.bottom }, { cls: 'color-menu' });
+    return [{ custom: panel }];
+  };
+  ui.colorMenu = function (anchor, o, onPick) {
+    const r = anchor.getBoundingClientRect ? anchor.getBoundingClientRect() : anchor;
+    ui.openMenu(ui.colorItems(o, onPick), { left: r.left, bottom: r.bottom }, { cls: 'color-menu' });
   };
   /* the colour names Office shows, in the UI's language where they are shown */
   const N = (x) => x;

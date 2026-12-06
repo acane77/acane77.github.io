@@ -967,6 +967,11 @@
   let clickEdit = null;   /* { id, t }: the text edit a click just started */
   function onDbl(e) {
     if (E.tool && ['freeform', 'curve'].includes(E.tool.kind)) return;
+    if (E.editing() && e.target.closest && e.target.closest('.math')) {
+      e.preventDefault();
+      if (L.dlg && L.dlg.editEquation) L.dlg.editEquation({ el: e.target });
+      return;
+    }
     /* a press's drag holds the pointer in the editing area, so the double-click is addressed to it: the shape is the
        one under the pointer */
     const hit = shapeHit(e.target === E.scroller ? document.elementFromPoint(e.clientX, e.clientY) || e.target : e.target);

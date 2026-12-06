@@ -1232,6 +1232,155 @@
     L.openMacroDialog();
   };
 
+  /* ---------- equations (LaTeX, the same placement as Ecrivaine) ---------- */
+  const JC_NAME = { left: 'Left', right: 'Right', center: 'Centered', centerGroup: 'Centered as Group' };
+  function paraPrOf(xml) {
+    const m = /<m:oMathParaPr\b[^>]*>[\s\S]*?<\/m:oMathParaPr>/.exec(xml || '');
+    return m ? m[0] : '';
+  }
+  function runOmml(run) {
+    if (!run) return '';
+    if (run.omml) return run.omml;
+    return L.omml && run.keep && run.keep.math ? L.omml.mathRoot(run.keep.math.xml) : '';
+  }
+  function dropMathKeep(run) {
+    if (!run.keep || !run.keep.math) return;
+    run.keep = Object.assign({}, run.keep);
+    delete run.keep.math;
+    if (!Object.keys(run.keep).length) delete run.keep;
+  }
+  function equationLatex(run) {
+    const xml = runOmml(run);
+    try {
+      const s = xml && L.omml && L.omml.toLatex ? L.omml.toLatex(xml) : '';
+      if (s && String(s).trim()) return String(s).trim();
+    } catch (e) { /* linear text below */ }
+    const text = (run.t || '').trim();
+    return /\\[a-zA-Z]|[\^_]/.test(text) ? text : '';
+  }
+  function paraJustified(hit) {
+    const t = L.te.target();
+    if (!t || !hit) return false;
+    const p = t.tx.ps[hit.p];
+    if (!p) return false;
+    const ps = L.style.para(t.sh, p, M.design(L.pres, E().slide()));
+    const a = ps.algn || 'l';
+    return a === 'just' || a === 'dist' || a === 'justLow' || a === 'thaiDist';
+  }
+  function caretAfter(hit) {
+    const t = L.te.target();
+    const p = t && t.tx.ps[hit.p];
+    if (!p) return { p0: 0, o0: 0, p1: 0, o1: 0 };
+    let o = 0;
+    for (const r of p.rs) {
+      o += (r.t || '').length;
+      if (r === hit.run) break;
+    }
+    return { p0: hit.p, o0: o, p1: hit.p, o1: o };
+  }
+  D.equation = function () { D.editEquation({ insert: true }); };
+  /**
+   * LaTeX above, a live preview below. Insert adds a display equation at the caret
+   * (a text box has no Inline/Display switch). Update rewrites that equation's OMML.
+   */
+  D.editEquation = function (opts) {
+    opts = opts || {};
+    const inserting = !!opts.insert;
+    if (inserting) { if (L.app && L.app.ensureTextTarget) L.app.ensureTextTarget(); if (!L.te.active()) return; }
+    const hit = inserting ? null : (opts.hit || (opts.el && L.te.mathFrom(opts.el)) || L.te.mathFrom(document.activeElement));
+    if (!inserting && !hit) return;
+    const filled = inserting ? '' : equationLatex(hit.run);
+    const ta = h('textarea', { rows: 5, spellcheck: 'false' });
+    ta.value = filled;
+    const pv = h('div', { class: 'eq-preview' });
+    const note = h('div', { class: 'eq-note' });
+    let bad = false;
+    const showOriginal = () => {
+      const xml = hit && runOmml(hit.run);
+      const m = xml && L.omml && L.omml.toMathML(xml);
+      if (m && m.math) { const c = m.math.cloneNode(true); if (!c.getAttribute('displaystyle')) c.setAttribute('displaystyle', 'true'); pv.appendChild(c); }
+    };
+    const dlg = ui.dialog({
+      title: inserting ? 'Insert Equation' : 'Edit Equation', width: 480, focus: ta,
+      body: h('div', { class: 'col eq-editor' }, h('label', { text: 'LaTeX' }), ta, h('label', { text: 'Preview' }), pv, note),
+      buttons: [{ label: inserting ? 'Insert' : 'Update', primary: true, onClick: () => {
+        if (bad) return false;
+        const src = ta.value.trim();
+        if (!src || (!inserting && src === filled)) return inserting ? false : undefined;
+        if (!L.latex || !L.latex.toOMML(src, { para: false })) { bad = true; apply.disabled = true; note.textContent = L.t('This LaTeX has a syntax error.'); return false; }
+        if (inserting) {
+          const t = L.te.target();
+          if (!t) return false;
+          L.hist.push(L.N('Insert Equation'));
+          L.te.sync();
+          const s = L.te.currentSel();
+          const c = L.txt.deleteRange(t.tx, s);
+          const xml = L.latex.toOMML(src, { para: true });
+          const plain = (L.omml.plain(xml) || 'x');
+          const p = t.tx.ps[c.p];
+          const props = L.txt.propsAt(t.tx, c);
+          delete props.keep;
+          const i = L.txt.splitAt(p, c.o);
+          p.rs.splice(i, 0, Object.assign({}, props, { t: plain, fld: 'math', omml: xml }));
+          const o = c.o + plain.length;
+          L.te.rerender({ p0: c.p, o0: o, p1: c.p, o1: o });
+          return;
+        }
+        const was = runOmml(hit.run);
+        const xml = L.latex.toOMML(src, { para: /^<m:oMathPara[\s>]/.test(was.trim()), paraPr: paraPrOf(was) });
+        if (!xml) { bad = true; apply.disabled = true; note.textContent = L.t('This LaTeX has a syntax error.'); return false; }
+        L.hist.push(L.N('Update Equation'));
+        hit.run.omml = xml;
+        const plain = L.omml.plain(xml);
+        if (plain) hit.run.t = plain;
+        dropMathKeep(hit.run);
+        L.te.rerender(caretAfter(hit));
+      } }, { label: 'Cancel', cancel: true }],
+    });
+    const apply = dlg.buttons[0];
+    const paint = () => {
+      const v = ta.value;
+      pv.replaceChildren();
+      if (!v.trim()) { bad = false; note.textContent = ''; showOriginal(); }
+      else {
+        const math = L.latex && L.latex.toMathML(v);
+        if (math) { bad = false; pv.appendChild(math); note.textContent = ''; }
+        else if (!inserting && v.trim() === filled) { bad = false; note.textContent = ''; showOriginal(); }
+        else { bad = true; note.textContent = L.t('This LaTeX has a syntax error.'); }
+      }
+      apply.disabled = bad;
+    };
+    ta.addEventListener('input', paint);
+    paint();
+  };
+  D.setEquationJc = function (hit, jc) {
+    if (!hit || !hit.run || !L.omml || !L.omml.setJc) return;
+    let xml = runOmml(hit.run);
+    if (!xml) return;
+    if (L.omml.jcOf(xml) === jc && /<m:jc\b/.test(xml)) return;
+    if (!/^<m:oMathPara[\s>]/.test(xml.trim())) xml = L.omml.asDisplay(xml);
+    xml = L.omml.setJc(xml, jc);
+    if (!xml || xml === runOmml(hit.run)) return;
+    L.hist.push(L.N(JC_NAME[jc] || 'Justification'));
+    hit.run.omml = xml;
+    const plain = L.omml.plain(xml);
+    if (plain) hit.run.t = plain;
+    dropMathKeep(hit.run);
+    L.te.rerender(caretAfter(hit));
+  };
+  /** Right-click on an equation in a text box: edit it, and Justification. No Display/Inline switch. */
+  D.equationItems = function (hit) {
+    const justified = paraJustified(hit);
+    const menu = L.omml && L.omml.equationMenu ? L.omml.equationMenu({ box: true, display: true, justified }) : { justifyEnabled: justified };
+    const cur = L.omml && L.omml.jcOf ? L.omml.jcOf(runOmml(hit.run)) : 'centerGroup';
+    const opt = (val, label) => ({ label, radio: true, checked: () => cur === val, run: () => D.setEquationJc(hit, val) });
+    return [
+      { label: 'Edit &Equation...', run: () => D.editEquation({ hit }) },
+      { label: '&Justification', disabled: !menu.justifyEnabled, sub: [opt('left', '&Left'), opt('right', '&Right'), opt('center', '&Centered'), opt('centerGroup', 'Centered as &Group')] },
+      '-',
+    ];
+  };
+
   /* ---------- About ---------- */
   D.about = () => ui.about({ name: 'Oratrice', office: 'PowerPoint', text: [
     L.N('A presentation editor in the style of Microsoft Office PowerPoint that runs entirely in your browser. Presentations are read and written as Office Open XML (.pptx, .pptm); nothing is uploaded.'),

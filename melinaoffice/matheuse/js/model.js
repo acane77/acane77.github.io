@@ -92,6 +92,15 @@
   }
   M.StyleTable = StyleTable;
   M.defaultStyle = (font) => ({ font: Object.assign({ name: 'Arial', sz: 10, family: 2 }, font || {}), fill: null, border: null, align: null, nf: 'General', prot: null });
+  /* Excel draws one line on a shared edge. A heavier style wins; the same weight keeps the cell above or to the left. */
+  M.BORDER_WEIGHT = { hair: 1, dotted: 2, dashDotDot: 3, dashDot: 4, dashed: 5, thin: 6, mediumDashDotDot: 7, slantDashDot: 8, mediumDashDot: 9, mediumDashed: 10, medium: 11, thick: 12, double: 13 };
+  M.borderWeight = (b) => (!b || !b.style || b.style === 'none' ? 0 : M.BORDER_WEIGHT[b.style] || 6);
+  M.borderWins = (aboveOrLeft, belowOrRight) => {
+    const wa = M.borderWeight(aboveOrLeft), wb = M.borderWeight(belowOrRight);
+    if (!wa && !wb) return null;
+    if (wb > wa) return belowOrRight;
+    return aboveOrLeft || belowOrRight;
+  };
   const clean = (o) => { if (!o) return o; for (const k of Object.keys(o)) if (o[k] === undefined) delete o[k]; return o; };
   M.mergeStyle = function (base, delta) {
     const st = Object.assign({}, base);

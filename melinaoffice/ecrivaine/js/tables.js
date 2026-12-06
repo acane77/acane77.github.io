@@ -583,6 +583,79 @@
     if (!T.inTable()) { E.formatPara((pPr) => { pPr.shd = fill ? { val: 'clear', fill, color: 'auto' } : undefined; }, L.N('Shading')); return; }
     forCells(L.N('Shading'), (c) => { if (fill) c.tcPr.shd = { val: 'clear', fill, color: 'auto' }; else delete c.tcPr.shd; });
   };
+  /* the visible cell covering (r, c), walking a vertical merge up to its restart */
+  function visibleAt(map, r, c) {
+    if (!map || r < 0 || r >= map.length || c < 0) return null;
+    const m0 = map[r].find((x) => c >= x.c0 && c < x.c0 + x.span);
+    if (!m0) return null;
+    if (!m0.hidden) return m0;
+    for (let k = r - 1; k >= 0; k--) {
+      const up = map[k].find((x) => x.c0 === m0.c0);
+      if (!up) return null;
+      if (!up.hidden) return up;
+    }
+    return null;
+  }
+  /** write the same line on the outside neighbour's facing side, so the shared edge is one line */
+  T.shareOutside = function (map, selected, p, side, val) {
+    if (!val || side === 'tl2br' || side === 'tr2bl') return;
+    let nb = null;
+    if (side === 'top') nb = visibleAt(map, p.r - 1, p.c0);
+    else if (side === 'bottom') nb = visibleAt(map, p.r1 + 1, p.c0);
+    else if (side === 'left') nb = visibleAt(map, p.r, p.c0 - 1);
+    else if (side === 'right') nb = visibleAt(map, p.r, p.c1 + 1);
+    if (!nb || selected.has(nb.cell)) return;
+    const opp = { top: 'bottom', bottom: 'top', left: 'right', right: 'left' }[side];
+    const bd = Object.assign({}, nb.cell.tcPr.borders || {});
+    bd[opp] = Object.assign({}, val);
+    nb.cell.tcPr.borders = bd;
+  };
+  function borderCells(rg) {
+    const pos = new Map();
+    for (let r = rg.r0; r <= rg.r1; r++) for (const m of rg.map[r]) if (rg.cells.includes(m.cell)) pos.set(m.cell, { r, c0: m.c0, c1: m.c0 + m.span - 1, r1: r + (m.rowspan || 1) - 1 });
+    return pos;
+  }
+  /** the sides one border command paints on one cell of the selection */
+  function borderEdges(k, rg, p) {
+    const outer = { top: p.r === rg.r0, bottom: p.r1 >= rg.r1, left: p.c0 === rg.c0, right: p.c1 >= rg.c1 };
+    switch (k) {
+      case 'all': return { top: 1, bottom: 1, left: 1, right: 1 };
+      case 'outside': return { top: outer.top, bottom: outer.bottom, left: outer.left, right: outer.right };
+      case 'inside': return { top: !outer.top, bottom: !outer.bottom, left: !outer.left, right: !outer.right };
+      case 'insideH': return { top: !outer.top, bottom: !outer.bottom };
+      case 'insideV': return { left: !outer.left, right: !outer.right };
+      case 'top': return { top: outer.top };
+      case 'bottom': return { bottom: outer.bottom };
+      case 'left': return { left: outer.left };
+      case 'right': return { right: outer.right };
+      case 'diagDown': return { tl2br: 1 };
+      case 'diagUp': return { tr2bl: 1 };
+      case 'none': return { top: 1, bottom: 1, left: 1, right: 1, tl2br: 1, tr2bl: 1 };
+      default: return {};
+    }
+  }
+  /** how many edges the command covers, and how many of those already show a line (own border, else the table's) */
+  function borderHits(k, rg) {
+    const pos = borderCells(rg);
+    const t = rg.tbl;
+    const { tp } = R.tblProps(doc(), t);
+    const effective = (c, side, p) => { const own = c.tcPr.borders && c.tcPr.borders[side]; if (own) return own; const tb = tp.borders || {}; if (side === 'top') return p.r === 0 ? tb.top : tb.insideH; if (side === 'bottom') return p.r1 >= t.rows.length - 1 ? tb.bottom : tb.insideH; if (side === 'left') return p.c0 === 0 ? tb.left : tb.insideV; if (side === 'right') return p.c1 >= t.grid.length - 1 ? tb.right : tb.insideV; return null; };
+    let targets = 0, present = 0;
+    for (const [c, p] of pos) {
+      const e = borderEdges(k, rg, p);
+      for (const s in e) if (e[s]) { targets++; if (R.hasBorder(effective(c, s, p))) present++; }
+    }
+    return { pos, targets, present };
+  }
+  /** true when every edge this command would paint is already a line; No Border when none of them is */
+  T.borderOn = function (k) {
+    const rg = T.range();
+    if (!rg) return false;
+    const { targets, present } = borderHits(k, rg);
+    if (!targets) return false;
+    if (k === 'none') return present === 0;
+    return present === targets;
+  };
   /** border buttons applied to the selected cells */
   T.applyBorder = function (k) {
     const rg = T.range();
@@ -592,47 +665,23 @@
     const nil = { val: 'nil' };
     const t = rg.tbl;
     const map = rg.map;
-    const pos = new Map();
-    for (let r = rg.r0; r <= rg.r1; r++) for (const m of map[r]) if (rg.cells.includes(m.cell)) pos.set(m.cell, { r, c0: m.c0, c1: m.c0 + m.span - 1, r1: r + (m.rowspan || 1) - 1 });
-    const edgesFor = (p) => {
-      const outer = { top: p.r === rg.r0, bottom: p.r1 >= rg.r1, left: p.c0 === rg.c0, right: p.c1 >= rg.c1 };
-      switch (k) {
-        case 'all': return { top: 1, bottom: 1, left: 1, right: 1 };
-        case 'outside': return { top: outer.top, bottom: outer.bottom, left: outer.left, right: outer.right };
-        case 'inside': return { top: !outer.top, bottom: !outer.bottom, left: !outer.left, right: !outer.right };
-        case 'insideH': return { top: !outer.top, bottom: !outer.bottom };
-        case 'insideV': return { left: !outer.left, right: !outer.right };
-        case 'top': return { top: outer.top };
-        case 'bottom': return { bottom: outer.bottom };
-        case 'left': return { left: outer.left };
-        case 'right': return { right: outer.right };
-        case 'diagDown': return { tl2br: 1 };
-        case 'diagUp': return { tr2bl: 1 };
-        case 'none': return { top: 1, bottom: 1, left: 1, right: 1, tl2br: 1, tr2bl: 1 };
-        default: return {};
-      }
-    };
-    const { tp } = R.tblProps(doc(), t);
-    const effective = (c, side, p) => { const own = c.tcPr.borders && c.tcPr.borders[side]; if (own) return own; const tb = tp.borders || {}; if (side === 'top') return p.r === 0 ? tb.top : tb.insideH; if (side === 'bottom') return p.r1 >= t.rows.length - 1 ? tb.bottom : tb.insideH; if (side === 'left') return p.c0 === 0 ? tb.left : tb.insideV; if (side === 'right') return p.c1 >= t.grid.length - 1 ? tb.right : tb.insideV; return null; };
+    const { pos, targets, present } = borderHits(k, rg);
     /* toggle: if every target edge already shows a border, the button removes them */
-    let allOn = k !== 'none';
-    for (const [c, p] of pos) { const e = edgesFor(p); for (const s in e) if (e[s] && !R.hasBorder(effective(c, s, p))) allOn = false; }
+    const allOn = k !== 'none' && targets > 0 && present === targets;
     E.edit(L.N('Borders'), () => {
       D.touchTbl(t);
       for (const [c, p] of pos) {
-        const e = edgesFor(p);
+        const e = borderEdges(k, rg, p);
         const bd = Object.assign({}, c.tcPr.borders || {});
         for (const s in e) if (e[s]) bd[s] = k === 'none' || allOn ? (s === 'tl2br' || s === 'tr2bl' ? undefined : nil) : Object.assign({}, b);
         for (const s in bd) if (!bd[s]) delete bd[s];
         c.tcPr.borders = Object.keys(bd).length ? bd : undefined;
         if (!c.tcPr.borders) delete c.tcPr.borders;
       }
-      /* neighbours share edges: clear the facing side so the new border shows */
-      if (k !== 'none') for (const [c, p] of pos) {
-        const e = edgesFor(p);
-        if (e.right && p.c1 + 1 < t.grid.length) { const nb = map[p.r].find((m) => m.c0 === p.c1 + 1); if (nb && !pos.has(nb.cell) && nb.cell.tcPr.borders && nb.cell.tcPr.borders.left) delete nb.cell.tcPr.borders.left; }
-        if (e.bottom && map[p.r1 + 1]) { const nb = map[p.r1 + 1].find((m) => m.c0 === p.c0); if (nb && !pos.has(nb.cell) && nb.cell.tcPr.borders && nb.cell.tcPr.borders.top) delete nb.cell.tcPr.borders.top; }
-        void c;
+      for (const [c, p] of pos) {
+        const e = borderEdges(k, rg, p);
+        const bd = c.tcPr.borders || {};
+        for (const s in e) if (e[s] && bd[s]) T.shareOutside(map, pos, p, s, bd[s]);
       }
       return E.sel;
     });

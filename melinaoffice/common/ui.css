@@ -127,6 +127,11 @@ body.notips .tooltip:not(.ac-tip) { display: none !important; }
 .border-grid { display: grid; grid-template-columns: repeat(6, 24px); gap: 1px; background: var(--surface); padding: 3px; }
 .border-grid button { width: 24px; height: 24px; border: 1px solid transparent; background: none; padding: 0; display: flex; align-items: center; justify-content: center; }
 .border-grid button:hover { background: var(--menu-hot); border-color: var(--hot-border); }
+/* a border command whose edges are already on: the whole row takes the look's selected colour */
+html[data-look] .menu.border-menu > .m-item.chk:not(.dis) { background: var(--sel); color: var(--sel-ink); border-color: var(--sel-line); }
+html[data-look] .menu.border-menu > .m-item.chk.act:not(.dis) { background: var(--sel-line); color: var(--sel-ink); border-color: var(--sel-line); }
+html[data-look] .menu.border-menu > .m-item.chk .m-ico,
+html[data-look] .menu.border-menu > .m-item.chk .m-ico.on { background: transparent; box-shadow: none; border: 0; width: 20px; height: 19px; }
 
 /* ---------- side panes ---------- */
 .docmap-unused { flex: none; width: 200px; background: var(--surface); border-right: 1px solid var(--chrome-line); overflow: auto; padding: 4px 0; display: flex; flex-direction: column; min-height: 0; }

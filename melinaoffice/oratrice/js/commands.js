@@ -78,6 +78,7 @@
   C('insertSlideNumber', { label: 'Slide N&umber', icon: 'slideNumber', run: () => A().insertField('slidenum') });
   C('insertDateTime', { label: 'Da&te and Time...', icon: 'date', run: () => L.dlg.dateTime() });
   C('insertSymbol', { label: '&Symbol...', icon: 'symbol', run: () => { A().ensureTextTarget(); L.dlg.symbol(); } });
+  C('insertEquation', { label: '&Equation...', icon: 'equation', tip: 'Insert Equation', enabled: () => normal() && hasSlide(), run: () => L.dlg.equation() });
   C('slidesFromFiles', { label: 'Slides from &Files...', icon: 'insertSlides', run: () => L.dlg.slideFinder() });
   C('slidesFromOutline', { label: 'Slides from Out&line...', icon: 'outlineTxt', run: () => A().slidesFromOutline() });
   C('insertClipArt', { label: '&Clip Art...', icon: 'clipart', tip: 'Insert Clip Art', run: () => L.panes.task.show('clipart') });

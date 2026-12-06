@@ -482,6 +482,7 @@
           if (target === 'table') { rg.tbl.tblPr.borders = Object.assign({}, rg.tbl.tblPr.borders || {}); for (const k of ['top', 'bottom', 'left', 'right', 'insideH', 'insideV']) rg.tbl.tblPr.borders[k] = bd[k] || { val: 'nil' }; for (const r of rg.tbl.rows) for (const c of r.cells) delete c.tcPr.borders; }
           else {
             const map = rg.map;
+            const selected = new Set(rg.cells);
             for (let r = rg.r0; r <= rg.r1; r++) for (const m of map[r]) {
               if (!rg.cells.includes(m.cell)) continue;
               const cb = {};
@@ -489,6 +490,10 @@
               cb.left = m.c0 === rg.c0 ? bd.left : bd.insideV; cb.right = m.c0 + m.span - 1 >= rg.c1 ? bd.right : bd.insideV;
               for (const k in cb) if (!cb[k]) cb[k] = { val: 'nil' };
               m.cell.tcPr.borders = cb;
+              if (!m.hidden) {
+                const p = { r, c0: m.c0, c1: m.c0 + m.span - 1, r1: r + (m.rowspan || 1) - 1 };
+                for (const s of ['top', 'bottom', 'left', 'right']) L.tables.shareOutside(map, selected, p, s, cb[s]);
+              }
             }
           }
         }

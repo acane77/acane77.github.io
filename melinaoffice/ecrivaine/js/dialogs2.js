@@ -843,7 +843,7 @@
     for (const r of p.runs) if (r !== n && r.t === 'text' && !(r.rPr && r.rPr.del)) any += r.text || '';
     if (!any.trim()) p.runs.splice(i + 1, 1);
   }
-  /** Right-click: Change to Inline / Change to Display. The OMML is wrapped or unwrapped; it is not rebuilt. */
+  /** Right-click: Change to Inline / Change to Display, in the body and in a text box. The OMML is wrapped or unwrapped; it is not rebuilt. */
   G.setEquationDisplay = function (display) {
     const it = selectedEquation();
     if (!it || !it.xml || !L.omml || !!it.para === !!display) return;
@@ -862,10 +862,10 @@
     });
   };
   const JC_NAME = { left: 'Left', right: 'Right', center: 'Centered', centerGroup: 'Centered as Group' };
-  /** Justification is Word's m:jc. It applies only to a display equation on a justified paragraph. */
+  /** Justification is Word's m:jc, on a display equation in the body and in a text box. */
   G.setEquationJc = function (jc) {
     const it = selectedEquation();
-    if (!it || !it.para || !it.xml || !L.omml || !L.omml.setJc) return;
+    if (!it || !it.xml || !it.para || !L.omml || !L.omml.setJc) return;
     if (L.omml.jcOf(it.xml) === jc && /<m:jc\b/.test(it.xml)) return;
     const xml = L.omml.setJc(it.xml, jc);
     if (!xml || xml === it.xml) return;
@@ -874,23 +874,23 @@
     E.edit(L.N(JC_NAME[jc] || 'Justification'), () => {
       D.touch(p);
       it.xml = xml;
+      it.text = mathPlain(xml);
       return { a: { p, o: start }, f: { p, o: start + 1 } };
     });
   };
-  /** Equation commands for the right-click menu. Justification is grey unless this paragraph is justified. */
+  /** Equation commands for the right-click menu, the same in the body and in a text box. */
   G.equationItems = function (display) {
     const it = selectedEquation();
     const p = it && E.sel.f.p;
     const jcName = (p && D.pProps(D.doc, p).jc) || '';
     const justified = !!(L.R && L.R.isJustified && L.R.isJustified(jcName));
+    const menu = L.omml && L.omml.equationMenu ? L.omml.equationMenu({ display, justified }) : { showDisplay: true, justifyEnabled: justified && display };
     const cur = it && it.xml && L.omml && L.omml.jcOf ? L.omml.jcOf(it.xml) : 'centerGroup';
     const opt = (val, label) => ({ label, radio: true, checked: () => cur === val, run: () => G.setEquationJc(val) });
-    return [
-      { label: 'Edit &Equation...', run: () => G.editEquation() },
-      display ? { label: 'Change to In&line', run: () => G.setEquationDisplay(false) } : { label: 'Change to &Display', run: () => G.setEquationDisplay(true) },
-      { label: '&Justification', disabled: !justified || !display, sub: [opt('left', '&Left'), opt('right', '&Right'), opt('center', '&Centered'), opt('centerGroup', 'Centered as &Group')] },
-      '-',
-    ];
+    const items = [{ label: 'Edit &Equation...', run: () => G.editEquation() }];
+    if (menu.showDisplay) items.push(display ? { label: 'Change to In&line', run: () => G.setEquationDisplay(false) } : { label: 'Change to &Display', run: () => G.setEquationDisplay(true) });
+    items.push({ label: '&Justification', disabled: !menu.justifyEnabled, sub: [opt('left', '&Left'), opt('right', '&Right'), opt('center', '&Centered'), opt('centerGroup', 'Centered as &Group')] }, '-');
+    return items;
   };
   /**
    * Pages-style equation editor: LaTeX above, a live preview below.

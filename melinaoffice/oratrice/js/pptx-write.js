@@ -199,6 +199,7 @@
       x += pPrXML(p.pp || {}, 'a:pPr', p.lvl || 0, ctx, design, false) || '';
       for (const r of p.rs) {
         const props = L.txt.runProps(r);
+        if (r.fld === 'math' && r.omml && L.omml && L.omml.drawingMath) { x += L.omml.drawingMath(r.omml, r.t || '', rPrXML(props, 'a:rPr', ctx, design)); continue; }
         if (r.fld === 'math' && r.keep?.math) { x += L.properties.emit(r.keep.math, ctx) || `<a:r>${rPrXML(props, 'a:rPr', ctx, design)}<a:t>${X(r.t || '')}</a:t></a:r>`; continue; }
         if (r.fld) { x += `<a:fld id="${ctx.fieldId ? ctx.fieldId() : K.guid()}" type="${X(r.fld)}">${rPrXML(props, 'a:rPr', ctx, design)}<a:t>${X(r.t || '')}</a:t></a:fld>`; continue; }
         const parts = String(r.t).split('\n');

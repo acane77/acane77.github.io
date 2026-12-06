@@ -397,10 +397,27 @@
   O.borders = function (sh, ranges, spec, label) {
     const line = spec.line || { style: 'thin' };
     const wb = sh.wb;
+    /* one side of one cell. v null removes that side. A missing cell is created only when a line is written. */
+    const touch = (r, c, k, v) => {
+      if (r < 0 || c < 0 || r >= MAXR || c >= MAXC) return;
+      const cell = sh.get(r, c);
+      const sid = cell && cell.s != null ? cell.s : LY.styleIdOf(sh, r, c, cell);
+      const st = wb.styles.get(sid);
+      const b = Object.assign({}, st.border || {});
+      if (v == null) { if (!b[k]) return; delete b[k]; }
+      else b[k] = Object.assign({}, v);
+      const ns = wb.styles.add(Object.assign({}, st, { border: Object.keys(b).length ? b : null }));
+      if (ns === sid && cell) return;
+      if (cell) { const n = dup(cell); n.s = ns; O.put(sh, r, c, n); }
+      else if (ns !== sid) O.put(sh, r, c, { v: null, s: ns });
+    };
     O.tx(wb, label || N('Borders'), () => {
       for (const rg0 of ranges) {
-        const rg = O.clip(sh, rg0);
-        if (rg0.r2 >= MAXR - 1 || rg0.c2 >= MAXC - 1) { if (rg.r2 - rg.r1 > 2000 || rg.c2 - rg.c1 > 200) continue; }
+        /* a finite selection is every cell in it, including blanks. Whole rows and columns stay on the used
+           range: formatting a million empty cells is not what that gesture asks for. */
+        const whole = rg0.r2 >= MAXR - 1 || rg0.c2 >= MAXC - 1;
+        const rg = whole ? O.clip(sh, rg0) : rg0;
+        if (whole && (rg.r2 - rg.r1 > 2000 || rg.c2 - rg.c1 > 200)) continue;
         for (let r = rg.r1; r <= rg.r2; r++) for (let c = rg.c1; c <= rg.c2; c++) {
           const cell = sh.get(r, c);
           const sid = cell && cell.s != null ? cell.s : LY.styleIdOf(sh, r, c, cell);
@@ -426,16 +443,20 @@
           const ns = wb.styles.add(Object.assign({}, st, { border: Object.keys(b).length ? b : null }));
           if (ns === sid && cell) continue;
           if (cell) { const n = dup(cell); n.s = ns; O.put(sh, r, c, n); } else if (ns !== sid) O.put(sh, r, c, { v: null, s: ns });
-          /* neighbours share edges: clear the opposite side when removing */
         }
-        if (spec.none || spec.outline || spec.all) {
-          /* the cells just outside the range lose the shared edge (so "No Border" really clears) */
-          const clearEdge = (r, c, k) => { const cell = sh.get(r, c); if (!cell || !cell.s) return; const st = wb.styles.get(cell.s); if (!st.border || !st.border[k]) return; if (!spec.none) return; const b = Object.assign({}, st.border); delete b[k]; const n = dup(cell); n.s = wb.styles.add(Object.assign({}, st, { border: Object.keys(b).length ? b : null })); O.put(sh, r, c, n); };
-          if (rg.r1 > 0) for (let c = rg.c1; c <= rg.c2; c++) clearEdge(rg.r1 - 1, c, 'b');
-          if (rg.r2 < MAXR - 1) for (let c = rg.c1; c <= rg.c2; c++) clearEdge(rg.r2 + 1, c, 't');
-          if (rg.c1 > 0) for (let r = rg.r1; r <= rg.r2; r++) clearEdge(r, rg.c1 - 1, 'r');
-          if (rg.c2 < MAXC - 1) for (let r = rg.r1; r <= rg.r2; r++) clearEdge(r, rg.c2 + 1, 'l');
-        }
+        /* the cell just outside the selection shares the perimeter. Write the same line there, or the old
+           line on that side stays and covers the one just set. A neighbour still inside the original
+           selection (a whole row clipped to the used range) is left for its own pass. */
+        const edgeVal = (named, perimeter) => (spec.none ? null : named !== undefined ? named : perimeter ? line : undefined);
+        const topV = edgeVal(spec.top, spec.all || spec.outline);
+        const botV = edgeVal(spec.bottom, spec.all || spec.outline);
+        const leftV = edgeVal(spec.left, spec.all || spec.outline);
+        const rightV = edgeVal(spec.right, spec.all || spec.outline);
+        const outside = (r, c) => r < rg0.r1 || r > rg0.r2 || c < rg0.c1 || c > rg0.c2;
+        if (topV !== undefined && rg.r1 > 0) for (let c = rg.c1; c <= rg.c2; c++) if (outside(rg.r1 - 1, c)) touch(rg.r1 - 1, c, 'b', topV);
+        if (botV !== undefined) for (let c = rg.c1; c <= rg.c2; c++) if (outside(rg.r2 + 1, c)) touch(rg.r2 + 1, c, 't', botV);
+        if (leftV !== undefined && rg.c1 > 0) for (let r = rg.r1; r <= rg.r2; r++) if (outside(r, rg.c1 - 1)) touch(r, rg.c1 - 1, 'r', leftV);
+        if (rightV !== undefined) for (let r = rg.r1; r <= rg.r2; r++) if (outside(r, rg.c2 + 1)) touch(r, rg.c2 + 1, 'l', rightV);
       }
     });
   };

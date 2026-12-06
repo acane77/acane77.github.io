@@ -177,6 +177,22 @@
 /* a word Spelling found, shown selected while the keyboard is in its dialog (textedit.js, TE.mark) */
 ::highlight(oratrice-mark) { background-color: Highlight; color: HighlightText; }
 .sl p.pa { margin: 0; padding: 0; min-height: 1lh; }
+.sl .r.math { white-space: normal; cursor: default; }
+.sl .r.math * { user-select: none; pointer-events: none; }
+.sl .r.math.mml { display: inline-block; max-width: 100%; vertical-align: middle; text-indent: 0; margin: 0; font-style: normal; font-weight: normal; text-decoration: none; }
+.sl .r.math.mml.mpara { display: inline-block; max-width: 100%; }
+.sl .r.math.mml.mpara.mbreak { display: block; width: 100%; vertical-align: baseline; }
+.sl .r.math.mml.mpara.jc-each { display: block; width: 100%; }
+.sl .r.math.mml.mpara.jc-each mtable { width: 100%; }
+.sl .r.math.mml.mpara.jc-each mtd { text-align: center; }
+.sl p.pa.eq-group { position: relative; }
+.sl p.pa.eq-group .eqnum { position: absolute; right: 0; top: 50%; transform: translateY(-50%); white-space: pre; }
+.sl .r.math.mml math { margin: 0; font-size: inherit; font-family: "Cambria Math", "STIX Two Math", "Latin Modern Math", "Noto Sans Math", math; font-style: normal; }
+.sl .mstack { display: inline-block; max-width: 100%; vertical-align: middle; text-align: left; text-align-last: left; }
+.eq-editor textarea { width: 100%; box-sizing: border-box; min-height: 96px; font-family: Consolas, "Courier New", monospace; }
+.eq-preview { min-height: 84px; margin: 2px 0 4px; padding: 16px 8px; border: 1px solid var(--face-2-line); background: #fff; color: #000; text-align: center; overflow: auto; }
+.eq-preview math { margin: 0; font-family: "Cambria Math", "STIX Two Math", "Latin Modern Math", "Noto Sans Math", math; }
+.eq-note { min-height: 1.2em; color: var(--ink-5); }
 .sl p.pa[data-bu]::before { content: attr(data-bu); display: inline-block; min-width: var(--bu-w, .6em); text-indent: 0; color: var(--bu-c, inherit); font-size: var(--bu-s, inherit); font-family: var(--bu-f, inherit); font-weight: normal; font-style: normal; text-decoration: none; line-height: 0; }
 .sl p.pa.bu-img[data-bu]::before { background: var(--bu-img) left center / var(--bu-s, 1em) var(--bu-s, 1em) no-repeat; height: var(--bu-s, 1em); vertical-align: -0.1em; line-height: 1; }
 .sl:not(.sl-edit) p.pa.empty::before, .sl .shp:not(.editing) p.pa.empty::before { visibility: hidden; }
@@ -339,6 +355,8 @@
 <script src="../common/presets.js"></script>
 <script src="../common/geometry.js"></script>
 <script src="js/model.js"></script>
+<script src="../common/omml.js"></script>
+<script src="../common/latexprev.js"></script>
 <script src="../common/icons.js"></script>
 <script src="js/render.js"></script>
 <script src="../common/metafile.js"></script>

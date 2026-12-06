@@ -86,11 +86,13 @@
   };
 
   /* ------------------------------------------------------------ borders */
-  const BW = { hair: 1, thin: 1, dotted: 1, dashed: 1, dashDot: 1, dashDotDot: 1, medium: 2, mediumDashed: 2, mediumDashDot: 2, mediumDashDotDot: 2, slantDashDot: 2, thick: 3, double: 3 };
+  /* thick is 2px, the same band as medium. The stored style stays thick. */
+  const BW = { hair: 1, thin: 1, dotted: 1, dashed: 1, dashDot: 1, dashDotDot: 1, medium: 2, mediumDashed: 2, mediumDashDot: 2, mediumDashDotDot: 2, slantDashDot: 2, thick: 2, double: 3 };
   const DASH = { hair: [1, 1], dotted: [1, 2], dashed: [3, 1], dashDot: [8, 3, 3, 3], dashDotDot: [8, 3, 3, 3, 3, 3], mediumDashed: [8, 3], mediumDashDot: [8, 3, 3, 3], mediumDashDotDot: [8, 3, 3, 3, 3, 3], slantDashDot: [10, 2, 4, 2] };
   RD.borderWidth = (b) => (b ? BW[b.style] || 1 : 0);
   /** draw a horizontal (h) or vertical edge line centred on (x1,y1)-(x2,y2) */
   function edge(ctx, wb, b, x1, y1, x2, y2, horiz, z) {
+    if (!b || !b.style || b.style === 'none') return;
     const col = M.colorHex(wb, b.color, '#000000');
     const st = b.style;
     const w = BW[st] || 1;
@@ -486,47 +488,72 @@
     }
     /* overflow text from cells left / right of the viewport */
     drawOffscreenOverflow(ctx, view, fr, p, X, Y, state, r0, r1, c0, c1);
-    /* pass 3: borders */
+    /* pass 3: one line per grid edge. The heavier line wins; a tie keeps the cell above or to the left,
+       so a line just set on the bottom or the right is not covered by the neighbour. A merge draws only
+       its outline (Excel stores that on the perimeter cells). A hidden row or column collapses onto the
+       visible cells beside it. */
+    const box = new Map();
+    const at = (r, c) => {
+      if (r < 0 || c < 0) return null;
+      const k = r * 16384 + c;
+      if (box.has(k)) return box.get(k);
+      const b = borderAt(r, c) || null;
+      box.set(k, b);
+      return b;
+    };
+    const hiddenRow = (r) => r >= r0 && r <= r1 && ys[r - r0 + 1] === ys[r - r0];
+    const hiddenCol = (c) => c >= c0 && c <= c1 && xs[c - c0 + 1] === xs[c - c0];
+    const sameMerge = (r, c, r2, c2) => {
+      if (r < 0 || c < 0 || r2 < 0 || c2 < 0) return false;
+      const a = mi.byCell.get(M.key(r, c)), bm = mi.byCell.get(M.key(r2, c2));
+      return !!(a && a === bm);
+    };
+    for (let r = r0; r <= r1 + 1; r++) {
+      if (r > r0 && hiddenRow(r - 1)) continue;
+      let belowR = r;
+      while (belowR <= r1 && hiddenRow(belowR)) belowR++;
+      const y = Y(r);
+      for (let c = c0; c <= c1; c++) {
+        if (hiddenCol(c)) continue;
+        const x1 = X(c), x2 = X(c + 1);
+        if (x2 <= x1) continue;
+        if (r > 0 && belowR <= r1 && sameMerge(r - 1, c, belowR, c)) continue;
+        const above = r > 0 ? at(r - 1, c) : null;
+        const below = belowR <= r1 ? at(belowR, c) : null;
+        const line = M.borderWins(above && above.b, below && below.t);
+        if (line) edge(ctx, wb, line, x1 - 1, y, x2, y, true, z);
+      }
+    }
+    for (let c = c0; c <= c1 + 1; c++) {
+      if (c > c0 && hiddenCol(c - 1)) continue;
+      let rightC = c;
+      while (rightC <= c1 && hiddenCol(rightC)) rightC++;
+      const x = X(c);
+      for (let r = r0; r <= r1; r++) {
+        if (hiddenRow(r)) continue;
+        const y1 = Y(r), y2 = Y(r + 1);
+        if (y2 <= y1) continue;
+        if (c > 0 && rightC <= c1 && sameMerge(r, c - 1, r, rightC)) continue;
+        const left = c > 0 ? at(r, c - 1) : null;
+        const right = rightC <= c1 ? at(r, rightC) : null;
+        const line = M.borderWins(left && left.r, right && right.l);
+        if (line) edge(ctx, wb, line, x, y1 - 1, x, y2, false, z);
+      }
+    }
     for (const it of items) {
       if (it.w <= 0 || it.h <= 0 || !it.st) continue;
       const b = borders(it.st, it.ts, it.cf);
-      if (!b && !it.m) continue;
-      const { x, y, w, h, m } = it;
+      if (!b || !b.d || (!b.du && !b.dd)) continue;
+      const { x, y, w, h } = it;
       const right = x + w, bottom = y + h;
-      if (m) {
-        /* Excel stores a merge's outline on its perimeter cells, including blank ones. Each cell
-           supplies only its own segment; internal edges stay hidden and styles can vary along a side.
-           Limit the walks to this pane, so even a whole-column merge visits only visible rows. */
-        for (let c = Math.max(m.c1, c0); c <= Math.min(m.c2, c1); c++) {
-          const x1 = X(c), x2 = X(c + 1);
-          if (x2 <= x1) continue;
-          const top = borderAt(m.r1, c), bot = borderAt(m.r2, c);
-          if (top && top.t) edge(ctx, wb, top.t, x1 - 1, y, x2, y, true, z);
-          if (bot && bot.b) edge(ctx, wb, bot.b, x1 - 1, bottom, x2, bottom, true, z);
-        }
-        for (let r = Math.max(m.r1, r0); r <= Math.min(m.r2, r1); r++) {
-          const y1 = Y(r), y2 = Y(r + 1);
-          if (y2 <= y1) continue;
-          const left = borderAt(r, m.c1), rt = borderAt(r, m.c2);
-          if (left && left.l) edge(ctx, wb, left.l, x, y1 - 1, x, y2, false, z);
-          if (rt && rt.r) edge(ctx, wb, rt.r, right, y1 - 1, right, y2, false, z);
-        }
-      } else {
-        if (b.t) edge(ctx, wb, b.t, x - 1, y, right, y, true, z);
-        if (b.b) edge(ctx, wb, b.b, x - 1, bottom, right, bottom, true, z);
-        if (b.l) edge(ctx, wb, b.l, x, y - 1, x, bottom, false, z);
-        if (b.r) edge(ctx, wb, b.r, right, y - 1, right, bottom, false, z);
-      }
-      if (b && b.d) {
-        ctx.save();
-        ctx.strokeStyle = M.colorHex(wb, b.d.color, '#000000');
-        ctx.lineWidth = RD.borderWidth(b.d);
-        ctx.beginPath();
-        if (b.du) { ctx.moveTo(x, bottom - 1); ctx.lineTo(right - 1, y); }
-        if (b.dd) { ctx.moveTo(x, y); ctx.lineTo(right - 1, bottom - 1); }
-        ctx.stroke();
-        ctx.restore();
-      }
+      ctx.save();
+      ctx.strokeStyle = M.colorHex(wb, b.d.color, '#000000');
+      ctx.lineWidth = RD.borderWidth(b.d);
+      ctx.beginPath();
+      if (b.du) { ctx.moveTo(x, bottom - 1); ctx.lineTo(right - 1, y); }
+      if (b.dd) { ctx.moveTo(x, y); ctx.lineTo(right - 1, bottom - 1); }
+      ctx.stroke();
+      ctx.restore();
     }
     /* pass 3b: sparklines (Excel 2010 workbooks) */
     if (sh.sparklines && sh.sparklines.length) drawSparklines(ctx, sh, X, Y, r0, r1, c0, c1, z);

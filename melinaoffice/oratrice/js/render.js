@@ -233,6 +233,18 @@
     parts.forEach((t, i) => { if (i) el.appendChild(h('br')); if (t) el.appendChild(document.createTextNode(t)); });
   }
   const mathTrees = new WeakMap();
+  function mathXmlOf(r) {
+    if (r.omml) return r.omml;
+    return L.omml && r.keep && r.keep.math ? L.omml.mathRoot(r.keep.math.xml) : '';
+  }
+  function otherText(p) {
+    let text = '';
+    for (const r of p.rs) if (r.fld !== 'math') text += r.t || '';
+    return text;
+  }
+  /* the same tests Ecrivaine uses: a lone equation, or one with only its number */
+  function mathLine(p) { return otherText(p).replace(/[\s()[\]0-9.,:;\-–]/g, '').length === 0; }
+  function mathNumbered(p) { return mathLine(p) && /\d/.test(otherText(p)); }
   function appendMath(el, fragment) {
     let root = mathTrees.get(fragment);
     if (!root) { root = L.opc.parse(fragment.xml); mathTrees.set(fragment, root); }
@@ -311,6 +323,42 @@
       } else {
         for (const r of p.rs) {
           const rp = L.style.run(ps, r);
+          if (r.fld === 'math') {
+            const sp = h('span', { class: 'r math' });
+            const ownM = L.txt.runProps(r);
+            if (Object.keys(ownM).length) sp.dataset.r = JSON.stringify(ownM);
+            sp.dataset.fld = 'math';
+            sp.dataset.mt = r.t || '';
+            if (r.omml) sp.dataset.omml = r.omml;
+            sp.contentEditable = 'false';
+            R.runStyle(sp, rp, design, ctx, scale);
+            const xml = mathXmlOf(r);
+            let mres = null;
+            if (xml && L.omml) { try { mres = L.omml.toMathML(xml); } catch (e) { mres = null; } }
+            if (mres && mres.math) {
+              sp.classList.add('mml');
+              const withText = !!(mres.display && !mathLine(p));
+              let each = false;
+              if (mres.display && L.omml.place) {
+                sp.classList.add('mpara');
+                const pjc = ALIGN[ps.algn] || 'left';
+                const place = L.omml.place(mres.jc || 'centerGroup', { justified: pjc === 'justify', withText, numbered: mathNumbered(p), paraAlign: pjc });
+                if (place.breakLine) sp.classList.add('mbreak');
+                if (place.group) el.classList.add('eq-group');
+                each = place.each;
+                sp.style.textAlign = place.align;
+                sp.style.textAlignLast = place.align;
+                if (place.paraAlign) { el.style.textAlign = place.paraAlign; el.style.textAlignLast = place.paraAlign; }
+              }
+              const mm = mres.math.cloneNode(true);
+              if (each && mm.querySelector('mtable')) sp.classList.add('jc-each');
+              if (withText) { mm.removeAttribute('display'); mm.style.fontSize = L.round(size(rp.sz || 18), 2) + 'px'; }
+              sp.appendChild(mm);
+            } else if (r.keep && r.keep.math) appendMath(sp, r.keep.math);
+            else appendText(sp, r.t || '');
+            el.appendChild(sp);
+            continue;
+          }
           const own = L.txt.runProps(r);
           const latin = L.style.font(rp.font, design);
           const ea = L.style.fontEA(rp.fontEA, design);
@@ -318,7 +366,7 @@
           const zh = L.chineseLang(r.lang) || L.chineseDoc(ctx && ctx.pres);
           const parts = !r.fld && ea && L.fontKey(latin) !== L.fontKey(ea) && L.hasEAText(raw, zh) ? L.splitEA(raw, zh) : null;
           const emit = (text, face, eaFace) => {
-            const sp = h('span', { class: 'r' });
+            const sp = h('span', { class: 'r' + (el.classList.contains('eq-group') ? ' eqnum' : '') });
             if (Object.keys(own).length) sp.dataset.r = JSON.stringify(own);
             if (r.fld) { sp.dataset.fld = r.fld; sp.contentEditable = 'false'; }
             const draw = Object.assign({}, rp, { font: face });
@@ -365,6 +413,7 @@
     if (tx.anchorCtr) inner.style.alignSelf = 'center';
     if (tx.cols > 1) { inner.style.columnCount = tx.cols; inner.style.columnGap = L.round(tx.colGap || 0, 2) + 'px'; }
     R.paragraphs(sh, tx, design, ctx, inner, opts);
+    if (L.omml && L.omml.fit) L.omml.fit(inner, bw);
     outer.appendChild(inner);
     return outer;
   };
@@ -531,6 +580,29 @@
       const style = b.dash && b.dash !== 'solid' ? (/dot/i.test(b.dash) && !/dash/i.test(b.dash) ? 'dotted' : 'dashed') : 'solid';
       return `${L.round(w, 2)}px ${style} ${L.color.rgba(R.col(b.c, design), b.a)}`;
     };
+    /* one line per shared edge. A heavier line wins; the same weight keeps the cell above or to the left. */
+    const rank = (b) => {
+      if (!b || b.t === 'none' || !b.c) return 0;
+      const st = b.dash && b.dash !== 'solid' ? (/dot/i.test(b.dash) && !/dash/i.test(b.dash) ? 2 : 5) : (b.w >= 2.25 ? 12 : b.w >= 1.5 ? 11 : 6);
+      return st * 1000 + (b.w == null ? 1 : b.w) * 10;
+    };
+    const wins = (a, b) => { const wa = rank(a), wb = rank(b); if (!wa && !wb) return null; if (wb > wa) return b; return a || b; };
+    const shown = (r, c) => {
+      if (r < 0 || c < 0 || r >= t.rows.length || c >= t.cols.length) return null;
+      let cell = t.rows[r].cells[c];
+      if (!cell) return null;
+      while (r > 0 && t.rows[r].cells[c] && t.rows[r].cells[c].vm) r--;
+      cell = t.rows[r].cells[c];
+      while (c > 0 && cell && cell.hm) { c--; cell = t.rows[r].cells[c]; }
+      return cell || null;
+    };
+    const paintCache = new Map();
+    const bdOf = (cell) => {
+      if (!cell) return {};
+      let bd = paintCache.get(cell);
+      if (!bd) { bd = (L.properties.cellPaint(cell, design).bd) || {}; paintCache.set(cell, bd); }
+      return bd;
+    };
     t.rows.forEach((row, ri) => {
       const tr = h('tr');
       tr.style.height = L.round(row.h, 2) + 'px';
@@ -547,8 +619,13 @@
         td.style.verticalAlign = cell.tx && cell.tx.anchor === 'ctr' ? 'middle' : cell.tx && cell.tx.anchor === 'b' ? 'bottom' : 'top';
         const paint = L.properties.cellPaint(cell, design);
         td.style.background = R.fillCSS(paint.fill, design);
-        const bd = paint.bd;
-        td.style.borderLeft = bdCSS(bd.l); td.style.borderRight = bdCSS(bd.r); td.style.borderTop = bdCSS(bd.t); td.style.borderBottom = bdCSS(bd.b);
+        const bd = paint.bd || {};
+        paintCache.set(cell, bd);
+        const up = shown(ri - 1, ci), down = shown(ri + (cell.rs || 1), ci), leftN = shown(ri, ci - 1), rightN = shown(ri, ci + (cell.gs || 1));
+        td.style.borderTop = bdCSS(wins(up && up !== cell ? bdOf(up).b : null, bd.t));
+        td.style.borderBottom = bdCSS(wins(bd.b, down && down !== cell ? bdOf(down).t : null));
+        td.style.borderLeft = bdCSS(wins(leftN && leftN !== cell ? bdOf(leftN).r : null, bd.l));
+        td.style.borderRight = bdCSS(wins(bd.r, rightN && rightN !== cell ? bdOf(rightN).l : null));
         const tx = cell.tx || L.txt.body();
         if (tx.vert && tx.vert !== 'horz') {
           const w = t.cols.slice(ci, ci + (cell.gs || 1)).reduce((a, b) => a + b, 0);

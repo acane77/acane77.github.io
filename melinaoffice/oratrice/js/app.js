@@ -70,7 +70,7 @@
           'taskPane', 'slidesPane', { label: '&Toolbars', sub: ['tb_standard', 'tb_formatting', 'tb_drawing', 'tb_outlining', 'tb_picture', 'tb_tables', 'tb_wordart', 'tb_vbForm', '-', 'customize'] }, 'ruler', 'gridGuides', '-', 'headerFooter', '-', 'zoomDlg', '-', 'vbIde', 'runForm'],
       },
       {
-        label: '&Insert', items: ['newSlide', 'duplicateSlide', '-', 'insertSlideNumber', 'insertDateTime', 'insertSymbol', '-', 'slidesFromFiles', 'slidesFromOutline', '-',
+        label: '&Insert', items: ['newSlide', 'duplicateSlide', '-', 'insertSlideNumber', 'insertDateTime', 'insertSymbol', 'insertEquation', '-', 'slidesFromFiles', 'slidesFromOutline', '-',
           { label: '&Picture', icon: 'picture', sub: ['insertClipArt', 'insertPicture', 'photoAlbum', '-', { label: '&AutoShapes', icon: 'autoshapes', run: () => openAutoShapes() }, 'insertWordArt'] },
           'insertDiagram', 'textBox', 'insertMedia', 'insertChart', 'insertTable', '-', 'hyperlink'],
       },
@@ -186,7 +186,15 @@
   A.menus = {
     color: (kind) => colorDD(kind), autoShapes: (r) => openAutoShapes(r), draw: (r) => drawMenu(r), lineStyle: (r) => lineStyleMenu(r), dash: (r) => dashMenu(r), arrow: (r) => arrowMenu(r), shadow: (r) => shadowMenu(r),
     picColor: (r) => ui.openMenu([{ label: '&Automatic', run: () => A.picMode('') }, { label: '&Grayscale', run: () => A.picMode('gray') }, { label: '&Black & White', run: () => A.picMode('bw') }, { label: '&Washout', run: () => A.picMode('wash') }], r),
-    tableBorders: (r) => ui.openMenu([{ custom: (close) => { const g = h('div', { class: 'shape-grid', style: 'grid-template-columns:repeat(4,24px)' }); for (const [k, ic, n] of [['all', 'bordersAll', 'All Borders'], ['out', 'bordersOut', 'Outside Borders'], ['in', 'bordersIn', 'Inside Borders'], ['none', 'bordersNone', 'No Border'], ['t', 'bordersTop', 'Top Border'], ['b', 'bordersBottom', 'Bottom Border'], ['l', 'bordersLeft', 'Left Border'], ['r', 'bordersRight', 'Right Border']]) { const bt = h('button', { type: 'button', 'data-tip': n, 'aria-label': n, html: L.icons.get(ic) }); bt.addEventListener('click', () => { close(); A.tableBorders(k); }); g.appendChild(bt); } return g; } }], r),
+    tableBorders: (r) => {
+      const item = (k, icon, label) => ({ label, icon, checked: () => A.tableBorderOn(k), run: () => A.tableBorders(k) });
+      ui.openMenu([
+        item('b', 'bordersBottom', 'Bottom Border'), item('t', 'bordersTop', 'Top Border'), item('l', 'bordersLeft', 'Left Border'), item('r', 'bordersRight', 'Right Border'), '-',
+        item('none', 'bordersNone', 'No Border'), item('all', 'bordersAll', 'All Borders'), item('out', 'bordersOut', 'Outside Borders'), item('in', 'bordersIn', 'Inside Borders'), '-',
+        item('insideH', 'bordersInH', 'Inside Horizontal Border'), item('insideV', 'bordersInV', 'Inside Vertical Border'), '-',
+        'tableBordersFill',
+      ], r, { cls: 'border-menu' });
+    },
     tableFill: (r, b) => ui.colorMenu(b, { mode: 'fill', effects: true }, async (v) => { if (v && v.none) A.tableFill({ t: 'none' }); else if (v && v.effects) { const f = await L.dlg.fillEffects({ t: 'solid', c: 'accent1' }); if (f) A.tableFill(f); } else if (typeof v === 'string') A.tableFill({ t: 'solid', c: v, a: 1 }); }),
     waShape: (r) => ui.openMenu(L.render.WARPS.map(([k, n]) => ({ label: n, run: () => A.waSet({ warp: k }), checked: () => { const s = E.primary(); return !!(s && s.wa && (s.wa.warp || 'textPlain') === k); } })), r),
   };
@@ -1554,6 +1562,65 @@ addEventListener('resize',fit);fit();show(0);<\/script></body></html>`], { type:
     const cell = c && c.sh.tbl.rows[c.r0] && c.sh.tbl.rows[c.r0].cells[c.c0];
     return cell ? (cell.tx && cell.tx.vert) || 'horz' : null;
   };
+  function anchorAt(t, r, q) {
+    if (!t || r < 0 || q < 0 || r >= t.rows.length || q >= t.cols.length) return null;
+    let cell = t.rows[r].cells[q];
+    if (!cell) return null;
+    while (r > 0 && t.rows[r].cells[q] && t.rows[r].cells[q].vm) r--;
+    cell = t.rows[r].cells[q];
+    while (q > 0 && cell && cell.hm) { q--; cell = t.rows[r].cells[q]; }
+    return cell ? { cell, r, q } : null;
+  }
+  function cellEdges(c, a) {
+    const rs = a.cell.rs || 1, gs = a.cell.gs || 1;
+    return {
+      perim: { t: a.r === c.r0, b: a.r + rs - 1 === c.r1, l: a.q === c.c0, r: a.q + gs - 1 === c.c1 },
+      inside: {
+        t: a.r > c.r0 && a.r <= c.r1,
+        b: a.r + rs - 1 < c.r1 && a.r + rs - 1 >= c.r0,
+        l: a.q > c.c0 && a.q <= c.c1,
+        r: a.q + gs - 1 < c.c1 && a.q + gs - 1 >= c.c0,
+      },
+      rs, gs,
+    };
+  }
+  /** true when this command writes that side of the anchor */
+  function sideWant(kind, side, perim, inside) {
+    if (kind === 'all' || kind === 'none') return true;
+    if (kind === 'out') return !!perim[side];
+    if (kind === 'in') return !!inside[side];
+    if (kind === 'insideH') return (side === 't' || side === 'b') && !!inside[side];
+    if (kind === 'insideV') return (side === 'l' || side === 'r') && !!inside[side];
+    return kind === side && !!perim[side];
+  }
+  function eachAnchor(c, fn) {
+    const t = c.sh.tbl, seen = new Set();
+    for (let r = c.r0; r <= c.r1; r++) for (let q = c.c0; q <= c.c1; q++) {
+      const a = anchorAt(t, r, q);
+      if (!a || seen.has(a.cell)) continue;
+      seen.add(a.cell);
+      fn(a);
+    }
+  }
+  const borderLive = (b) => !!(b && b.t !== 'none' && b.c);
+  /** every edge this command would paint is already a line; No Border when none of them is */
+  A.tableBorderOn = function (kind) {
+    const c = tableCtx();
+    if (!c) return false;
+    let targets = 0, present = 0;
+    eachAnchor(c, (a) => {
+      const { perim, inside } = cellEdges(c, a);
+      const bd = a.cell.bd || {};
+      for (const side of ['l', 'r', 't', 'b']) {
+        if (!sideWant(kind, side, perim, inside)) continue;
+        targets++;
+        if (borderLive(bd[side])) present++;
+      }
+    });
+    if (!targets) return false;
+    if (kind === 'none') return present === 0;
+    return present === targets;
+  };
   A.tableBorders = function (kind) {
     const c = tableCtx();
     if (!c) return;
@@ -1563,18 +1630,23 @@ addEventListener('resize',fit);fit();show(0);<\/script></body></html>`], { type:
     if (snap) TE.detach();
     L.hist.push(L.N('Borders'));
     const t = c.sh.tbl;
-    for (let r = c.r0; r <= c.r1; r++) for (let q = c.c0; q <= c.c1; q++) {
-      const cell = t.rows[r].cells[q];
+    const opp = { t: 'b', b: 't', l: 'r', r: 'l' };
+    eachAnchor(c, (a) => {
+      const cell = a.cell;
+      const { perim, inside, rs, gs } = cellEdges(c, a);
       cell.bd = cell.bd || {};
-      const edge = { t: r === c.r0, b: r === c.r1, l: q === c.c0, r: q === c.c1 };
       for (const side of ['l', 'r', 't', 'b']) {
-        let on;
-        if (kind === 'all') on = true; else if (kind === 'none') on = false;
-        else if (kind === 'out') on = edge[side] ? true : undefined; else if (kind === 'in') on = !edge[side] ? true : undefined;
-        else on = kind === side && edge[side] ? true : undefined;
-        if (on === true) cell.bd[side] = L.clone(b); else if (on === false) cell.bd[side] = L.clone(none);
+        if (!sideWant(kind, side, perim, inside)) continue;
+        const val = L.clone(kind === 'none' ? none : b);
+        cell.bd[side] = val;
+        let nr = a.r, nq = a.q;
+        if (side === 't') nr = a.r - 1; else if (side === 'b') nr = a.r + rs; else if (side === 'l') nq = a.q - 1; else nq = a.q + gs;
+        if (nr < c.r0 || nr > c.r1 || nq < c.c0 || nq > c.c1) {
+          const nb = anchorAt(t, nr, nq);
+          if (nb && nb.cell !== cell) { nb.cell.bd = nb.cell.bd || {}; nb.cell.bd[opp[side]] = L.clone(val); }
+        }
       }
-    }
+    });
     E.render({ keepEdit: false });
     if (snap) TE.resume(snap);
     E.touched();
@@ -1994,7 +2066,11 @@ addEventListener('resize',fit);fit();show(0);<\/script></body></html>`], { type:
     ui.contextMenu(e, items);
   };
   A.contextSlide = (e) => ui.contextMenu(e, ['cut', 'copy', 'paste', '-', 'ruler', 'gridGuides', '-', 'slideDesign', 'slideLayout', 'background', '-', 'transitionPane', 'newSlide']);
-  A.contextText = (e) => ui.contextMenu(e, ['cut', 'copy', 'paste', '-', 'fontDlg', 'bulletsDlg', 'lineSpacing', '-', ...(L.dlg.linkAtCaret() ? [{ label: '&Edit Hyperlink...', cmd: 'hyperlink' }, 'removeHyperlink'] : ['hyperlink']), '-', { label: 'Exit Edit Text', run: () => { const id = TE.target().sh.id; TE.end(); E.select([id]); } }]);
+  A.contextText = (e) => {
+    const hit = L.te.mathFrom && L.te.mathFrom(e.target);
+    const eq = hit && L.dlg.equationItems ? L.dlg.equationItems(hit) : [];
+    ui.contextMenu(e, [...eq, 'cut', 'copy', 'paste', '-', 'fontDlg', 'bulletsDlg', 'lineSpacing', '-', ...(L.dlg.linkAtCaret() ? [{ label: '&Edit Hyperlink...', cmd: 'hyperlink' }, 'removeHyperlink'] : ['hyperlink']), '-', { label: 'Exit Edit Text', run: () => { const id = TE.target().sh.id; TE.end(); E.select([id]); } }]);
+  };
   A.contextThumb = (e) => ui.contextMenu(e, ['cut', 'copy', 'paste', '-', 'newSlide', 'deleteSlide', 'duplicateSlide', '-', 'slideDesign', 'slideLayout', 'background', 'transitionPane', '-', 'hideSlide']);
 
   /* ================= keyboard ================= */

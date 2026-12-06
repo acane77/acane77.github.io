@@ -173,85 +173,9 @@
     }
     return m;
   };
-  /* Word breaks a line of math before a binary operator when the line is wider than its column or cell (brkBin before). */
-  const MATH_BREAK = new Set(['=', '+', '-', '\u2212', '\u00b1', '\u2213', '\u00d7', '\u00f7', '\u22c5', '\u00b7', '<', '>', '\u2264', '\u2265', '\u2260', '\u2248', '\u2261', '\u223c', '\u221d', '\u2208', '\u2209', '\u2192', '\u21d2']);
-  const mathAtoms = (math) => {
-    let nodes = [...math.childNodes].filter((n) => n.nodeType === 1);
-    if (nodes.length === 1 && nodes[0].localName === 'mrow') nodes = [...nodes[0].childNodes].filter((n) => n.nodeType === 1);
-    return nodes;
-  };
-  const mathBreakOp = (n) => n.localName === 'mo' && MATH_BREAK.has((n.textContent || '').replace(/\s/g, ''));
-  /** natural edges of the top-level atoms; a size-contained cell reports 0, so this is measured on its own */
-  function mathEdges(el, math) {
-    const host = document.createElement('span');
-    host.className = el.className;
-    host.style.cssText = 'position:absolute;left:0;top:0;visibility:hidden;width:max-content;white-space:nowrap';
-    const from = getComputedStyle(el);
-    host.style.fontSize = from.fontSize;
-    host.style.fontFamily = from.fontFamily;
-    const clone = math.cloneNode(true);
-    host.appendChild(clone);
-    document.body.appendChild(host);
-    try {
-      const nodes = mathAtoms(clone);
-      const rects = nodes.map((n) => n.getBoundingClientRect());
-      if (rects.length < 2 || !rects.some((r) => r.width > 0)) return null;
-      const base = rects[0].left;
-      return rects.map((r) => ({ left: r.left - base, right: r.right - base }));
-    } finally { host.remove(); }
-  }
+  /* A line of math wider than its column or text box breaks before a binary operator (L.omml.fit). */
   R.fitMath = function (frag, frameW) {
-    if (!frameW || frameW < 20 || !document.body) return;
-    const pc = frag.querySelector(':scope > .pc') || frag;
-    const cs = getComputedStyle(pc);
-    const avail = Math.max(20, frameW - (parseFloat(cs.marginLeft) || 0) - (parseFloat(cs.marginRight) || 0) - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0));
-    for (const el of frag.querySelectorAll('.mml')) {
-      const math = [...el.children].find((n) => n.localName === 'math');
-      if (!math) continue;
-      if (el.clientWidth > 40 && el.scrollWidth <= el.clientWidth + 2 && el.clientWidth <= avail + 2) continue;
-      const nodes = mathAtoms(math);
-      if (nodes.length < 2) continue;
-      const edges = mathEdges(el, math);
-      if (!edges || edges.length !== nodes.length) continue;
-      const span = (i, j) => edges[j - 1].right - edges[i].left;
-      if (span(0, nodes.length) <= avail + 2) continue;
-      const lines = [];
-      let start = 0, lastOp = 0;
-      for (let i = 0; i < nodes.length; i++) {
-        if (i > start && span(start, i + 1) > avail + 2) {
-          const at = lastOp > start ? lastOp : i;
-          /* a binary operator stays with the atom after it, even when that pair is wider than the cell */
-          const glued = mathBreakOp(nodes[i - 1]) && (at === i - 1 || (at === i && start === i - 1)) && span(i - 1, i + 1) > avail + 2;
-          if (glued) {
-            if (i - 1 > start) lines.push(nodes.slice(start, i - 1));
-            lines.push(nodes.slice(i - 1, i + 1));
-            start = i + 1;
-            lastOp = start;
-            continue;
-          }
-          lines.push(nodes.slice(start, at));
-          start = at;
-          lastOp = start;
-          i = at - 1;
-          continue;
-        }
-        if (mathBreakOp(nodes[i]) && i > start) lastOp = i;
-      }
-      if (start < nodes.length) lines.push(nodes.slice(start));
-      if (lines.length < 2) continue;
-      const stack = document.createElement('span');
-      stack.className = 'mstack';
-      for (const line of lines) {
-        if (!line.length) continue;
-        const m = math.cloneNode(false);
-        for (const n of line) m.appendChild(n);
-        const row = document.createElement('span');
-        row.className = 'mln';
-        row.appendChild(m);
-        stack.appendChild(row);
-      }
-      el.replaceChildren(stack);
-    }
+    if (L.omml && L.omml.fit) L.omml.fit(frag, frameW);
   };
 
   /* ---------- colours ---------- */
@@ -297,6 +221,15 @@
     return `${L.round(width, 2)}px ${style} ${c || '#000'}`;
   };
   R.hasBorder = (b) => !!(b && b.val && b.val !== 'nil' && b.val !== 'none');
+  /* Word draws one line on a shared edge. A heavier style wins; the same weight keeps the cell above or to the left. */
+  const BORDER_RANK = { hair: 1, dotted: 2, dotDotDash: 3, dotDash: 4, dashed: 5, dashSmallGap: 5, single: 6, wave: 6, threeDEmboss: 6, threeDEngrave: 6, outset: 6, inset: 6, thick: 12, double: 13, triple: 13, doubleWave: 13, thinThickSmallGap: 13, thickThinSmallGap: 13, thinThickMediumGap: 13, thickThinMediumGap: 13, thinThickLargeGap: 13, thickThinLargeGap: 13 };
+  R.borderRank = (b) => (!b || !b.val || b.val === 'nil' || b.val === 'none' ? 0 : (BORDER_RANK[b.val] != null ? BORDER_RANK[b.val] : 6) * 1000 + (b.sz || 0.5) * 10);
+  R.borderWins = (aboveOrLeft, belowOrRight) => {
+    const wa = R.borderRank(aboveOrLeft), wb = R.borderRank(belowOrRight);
+    if (!wa && !wb) return null;
+    if (wb > wa) return belowOrRight;
+    return aboveOrLeft || belowOrRight;
+  };
   /* Browsers snap border widths to whole device pixels (a 0.5pt rule becomes 1px at 100%), so each table
      row grows by a fraction of a pixel; over a long table that is enough to push rows to another page.
      snapPx(w): the width the browser really draws for a w px border (measured once per width and DPR). */
@@ -1163,20 +1096,15 @@
             const pjc = ALIGN[pPr.jc] || 'left';
             const justified = pjc === 'justify';
             const jc = mres.jc || 'centerGroup';
-            /* On Justify, m:jc places the equation. Centered and Centered as Group both center it.
-               Off Justify the menu is grey. */
-            const align = justified ? R.mathAlign(jc) : (jc === 'left' ? 'left' : jc === 'right' ? 'right' : 'center');
-            if (withText) el.classList.add('mbreak');
-            if (justified && !withText && jc === 'centerGroup' && R.mathNumbered(p)) { pc.classList.add('eq-group'); groupNum = true; }
-            if (justified && jc === 'center') el.dataset.each = '1';
-            el.style.textAlign = align;
-            el.style.textAlignLast = align;
-            if (!withText && align === 'center' && pjc !== 'center') {
-              pc.style.textAlign = 'center';
-              pc.style.textAlignLast = 'center';
-            }
-            if (!withText && justified && align === 'left') { pc.style.textAlign = 'left'; pc.style.textAlignLast = 'left'; }
-            if (!withText && justified && align === 'right') { pc.style.textAlign = 'right'; pc.style.textAlignLast = 'right'; }
+            /* On Justify, m:jc places the equation, in the body and in a text box.
+               Off Justify the menu item is grey. Display and Inline stay on the menu, as in Word. */
+            const place = L.omml && L.omml.place ? L.omml.place(jc, { justified, withText, numbered: R.mathNumbered(p), paraAlign: pjc }) : { align: R.mathAlign(jc), group: justified && !withText && jc === 'centerGroup' && R.mathNumbered(p), each: justified && jc === 'center', breakLine: withText, paraAlign: null };
+            if (place.breakLine) el.classList.add('mbreak');
+            if (place.group) { pc.classList.add('eq-group'); groupNum = true; }
+            if (place.each) el.dataset.each = '1';
+            el.style.textAlign = place.align;
+            el.style.textAlignLast = place.align;
+            if (place.paraAlign) { pc.style.textAlign = place.paraAlign; pc.style.textAlignLast = place.paraAlign; }
           }
           const mm = mres.math.cloneNode(true);
           if (withText) {

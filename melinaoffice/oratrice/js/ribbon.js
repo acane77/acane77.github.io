@@ -40,7 +40,7 @@
         { label: 'Illustrations', items: [{ drop: 'Shapes', icon: 'autoshapes', size: 'large', menu: (r) => A().menus.autoShapes(r) }, { cmd: 'insertDiagram', size: 'large', label: 'IntelliArt' }, { cmd: 'insertChart', size: 'large', label: 'Chart' }] },
         { label: 'Links', items: [{ cmd: 'hyperlink', size: 'large', label: 'Hyperlink' }, { cmd: 'actionSettings', size: 'large', label: 'Action' }] },
         { label: 'Text', items: [{ cmd: 'textBox', size: 'large', label: 'Text Box' }, { cmd: 'headerFooter', size: 'large', label: 'Header & Footer' }, { cmd: 'insertWordArt', size: 'large', label: 'LettersArt' }, 'insertDateTime', 'insertSlideNumber', 'vTextBox'] },
-        { label: 'Symbols', items: [{ cmd: 'insertSymbol', size: 'large', label: 'Symbol' }] },
+        { label: 'Symbols', items: [{ cmd: 'insertSymbol', size: 'large', label: 'Symbol' }, { cmd: 'insertEquation', size: 'large', label: 'Equation' }] },
         { label: 'Media', items: [{ cmd: 'insertMedia', size: 'large', label: 'Media' }] },
       ] },
       { id: 'design', label: 'Desi&gn', groups: [

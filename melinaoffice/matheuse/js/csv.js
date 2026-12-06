@@ -447,7 +447,21 @@
     for (let c = 0; c <= lastC; c++) html += `<col style="width:${M.colPx(sh, c)}px">`;
     html += '</colgroup>';
     const cssColor = (c, d) => M.colorHex(wb, c, d);
-    const bcss = (b) => (b && b.style ? `${b.style === 'thick' ? 3 : b.style === 'medium' || /^medium/.test(b.style) ? 2 : b.style === 'double' ? 3 : 1}px ${b.style === 'double' ? 'double' : /dash|dot/i.test(b.style) ? (/dot/i.test(b.style) ? 'dotted' : 'dashed') : 'solid'} ${cssColor(b.color, '#000000')}` : '');
+    const bcss = (b) => (b && b.style && b.style !== 'none' ? `${b.style === 'thick' || b.style === 'medium' || /^medium/.test(b.style) ? 2 : b.style === 'double' ? 3 : 1}px ${b.style === 'double' ? 'double' : /dash|dot/i.test(b.style) ? (/dot/i.test(b.style) ? 'dotted' : 'dashed') : 'solid'} ${cssColor(b.color, '#000000')}` : '');
+    const tstyle = L.tstyle && wb.tables.length ? L.tstyle : null;
+    const borderCache = new Map();
+    const cellBorder = (r, c) => {
+      if (r < 0 || c < 0 || r > lastR || c > lastC) return null;
+      const k = r * 16384 + c;
+      if (borderCache.has(k)) return borderCache.get(k);
+      const cell = sh.get(r, c);
+      const st0 = LY ? LY.styleOf(sh, r, c, cell) : wb.styles.get(cell ? cell.s : 0);
+      let b0 = st0.border;
+      const ts = tstyle && tstyle.at(sh, r, c);
+      if (ts && ts.border) b0 = Object.assign({}, ts.border, b0 || {});
+      borderCache.set(k, b0 || null);
+      return b0 || null;
+    };
     for (let r = 0; r <= lastR; r++) {
       const hpx = M.ptToPx(M.rowPt(sh, r));
       if (!hpx) continue;
@@ -469,11 +483,18 @@
         if (f.u || f.strike) css.push(`text-decoration:${[f.u ? 'underline' : '', f.strike ? 'line-through' : ''].join(' ').trim()}`);
         if (f.color && !f.color.auto) css.push(`color:${cssColor(f.color, '#000000')}`);
         if (st.fill && st.fill.pattern && st.fill.pattern !== 'none') css.push(`background:${cssColor(st.fill.pattern === 'solid' ? st.fill.fg : st.fill.bg || st.fill.fg, '#FFFFFF')}`);
-        const b = st.border || {};
-        if (b.t) css.push('border-top:' + bcss(b.t));
-        if (b.b) css.push('border-bottom:' + bcss(b.b));
-        if (b.l) css.push('border-left:' + bcss(b.l));
-        if (b.r) css.push('border-right:' + bcss(b.r));
+        const r2 = m && m.r1 === r && m.c1 === c ? m.r2 : r, c2 = m && m.r1 === r && m.c1 === c ? m.c2 : c;
+        const ownT = cellBorder(r, c), ownB = cellBorder(r2, c), ownR = cellBorder(r, c2);
+        const above = cellBorder(r - 1, c), below = cellBorder(r2 + 1, c), leftC = cellBorder(r, c - 1), rightC = cellBorder(r, c2 + 1);
+        const top = M.borderWins(above && above.b, ownT && ownT.t);
+        const bot = M.borderWins(ownB && ownB.b, below && below.t);
+        const leftB = M.borderWins(leftC && leftC.r, ownT && ownT.l);
+        const rightB = M.borderWins(ownR && ownR.r, rightC && rightC.l);
+        const bt = bcss(top), bb = bcss(bot), bl = bcss(leftB), br = bcss(rightB);
+        if (bt) css.push('border-top:' + bt);
+        if (bb) css.push('border-bottom:' + bb);
+        if (bl) css.push('border-left:' + bl);
+        if (br) css.push('border-right:' + br);
         const a = st.align || {};
         const v = cell ? cell.v : null;
         const hal = a.h && a.h !== 'general' ? (a.h === 'centerContinuous' ? 'center' : a.h === 'distributed' || a.h === 'fill' ? 'left' : a.h) : typeof v === 'number' ? 'right' : typeof v === 'boolean' || M.isErr(v) ? 'center' : 'left';

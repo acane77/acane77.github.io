@@ -26,7 +26,7 @@
     toolbars: { standard: true, formatting: true, drawing: false, chart: 'auto', auditing: false, reviewing: false, picture: 'auto', borders: false, list: 'auto', vbForm: 'auto' },
     userName: 'Matheuse User', recent: [], defaultFont: LOCALE.font || '等线', defaultSize: LOCALE.sz || 10, sheetsInNew: 3, r1c1: false, calcMode: 'auto', iterate: false, iterateCount: 100, iterateDelta: 0.001, autoCalcFn: 'SUM',
   };
-  const A = (L.app = Object.assign(L.app || {}, { opts: L.clone(DEFAULT_OPTS), books: [], cur: -1, lastFill: '#FFFF00', lastFontColor: '#FF0000', lastBorder: 'bottom' }));
+  const A = (L.app = Object.assign(L.app || {}, { opts: L.clone(DEFAULT_OPTS), books: [], cur: -1, lastFill: '#FFFF00', lastFontColor: '#FF0000', lastBorder: 'bottom', borderPen: { style: 'thin', color: null } }));
   const book = () => A.books[A.cur];
   const wb = () => G().wb;
   const sh = () => G().sheet();
@@ -588,17 +588,38 @@
     ui.toolbarPrefs(A.opts);
     A.updateToolbars();
   }
+  /* the same line styles as Format Cells' Border tab, in that order */
+  const BORDER_LINES = [['hair', 'Hairline'], ['dotted', 'Dotted'], ['dashDotDot', 'Dash dot dot'], ['dashDot', 'Dash dot'], ['dashed', 'Dashed'], ['thin', 'Thin'],
+    ['mediumDashDotDot', 'Medium dash dot dot'], ['slantDashDot', 'Slanted dash dot'], ['mediumDashDot', 'Medium dash dot'], ['mediumDashed', 'Medium dashed'], ['medium', 'Medium'], ['thick', 'Thick'], ['double', 'Double']];
+  function borderStyleItems() {
+    return BORDER_LINES.map(([k, label]) => ({ label, radio: true, checked: () => A.borderPen.style === k, run: () => { A.borderPen.style = k; } }));
+  }
+  function borderColorItems() {
+    const c = A.borderPen.color;
+    const current = c && c.rgb ? '#' + String(c.rgb).slice(-6) : null;
+    return ui.colorItems({ mode: 'plain', automatic: true, grid: true, scheme: false, current }, (v) => {
+      if (v && v.auto) A.borderPen.color = null;
+      else if (typeof v === 'string' && v.charAt(0) === '#') A.borderPen.color = M.rgb(v);
+    });
+  }
   function borderPalette(el) {
-    const opts = [['none', 'bordersNone', 'No Border'], ['bottom', 'bordersBottom', 'Bottom Border'], ['left', 'bordersLeft', 'Left Border'], ['right', 'bordersRight', 'Right Border'],
-      ['bottomDouble', 'bordersBottomDouble', 'Bottom Double Border'], ['thickBottom', 'bordersThickBottom', 'Thick Bottom Border'], ['topBottom', 'bordersTopBottom', 'Top and Bottom Border'], ['topThickBottom', 'bordersTopThickBottom', 'Top and Thick Bottom Border'],
-      ['topDoubleBottom', 'bordersTopDoubleBottom', 'Top and Double Bottom Border'], ['all', 'bordersAll', 'All Borders'], ['outside', 'bordersOut', 'Outside Borders'], ['thickBox', 'bordersThickBox', 'Thick Box Border']];
+    const pick = (k) => { A.lastBorder = k; A.applyBorderPreset(k); };
+    const item = (k, icon, label) => ({ icon, label, run: () => pick(k) });
     const r = el.getBoundingClientRect();
-    ui.openMenu([{ custom: (close) => {
-      const g = h('div', { class: 'border-grid', style: 'grid-template-columns:repeat(4,24px)' });
-      for (const [k, ic, tip] of opts) { const b = h('button', { type: 'button', 'data-tip': tip, 'aria-label': tip, html: L.icons.get(ic) }); b.addEventListener('click', () => { close(); A.lastBorder = k; A.applyBorderPreset(k); }); g.appendChild(b); }
-      const box = h('div', null, g, h('button', { class: 'cp-wide', type: 'button', style: 'width:100%', text: 'Draw Borders...', onclick: () => { close(); L.dlg.formatCells(3); } }));
-      return box;
-    } }], { left: r.left, bottom: r.bottom }, { cls: 'grid-menu' });
+    ui.openMenu([
+      { heading: 'Borders' },
+      item('bottom', 'bordersBottom', '&Bottom Border'), item('top', 'bordersTop', '&Top Border'), item('left', 'bordersLeft', '&Left Border'), item('right', 'bordersRight', '&Right Border'),
+      '-',
+      item('none', 'bordersNone', '&No Border'), item('all', 'bordersAll', '&All Borders'), item('outside', 'bordersOut', '&Outside Borders'), item('thickBox', 'bordersThickBox', 'Thic&k Outside Borders'),
+      '-',
+      item('bottomDouble', 'bordersBottomDouble', 'Bottom &Double Border'), item('thickBottom', 'bordersThickBottom', 'Thick Botto&m Border'), item('topBottom', 'bordersTopBottom', 'To&p and Bottom Border'),
+      item('topThickBottom', 'bordersTopThickBottom', 'Top and Th&ick Bottom Border'), item('topDoubleBottom', 'bordersTopDoubleBottom', 'Top and Do&uble Bottom Border'),
+      '-',
+      { heading: 'Draw Borders' },
+      { icon: 'lineColor', label: 'Line &Color', sub: { cls: 'color-menu', items: borderColorItems } },
+      { icon: 'lineStyle', label: 'Line &Style', sub: borderStyleItems },
+      { label: 'Mor&e Borders...', run: () => L.dlg.formatCells(3) },
+    ], { left: r.left, bottom: r.bottom });
   }
   A.toolbarVisible = (id) => { const v = A.opts.toolbars[id]; if (v === 'auto') return id === 'chart' ? !!(G().selectedObject() && G().selectedObject().kind === 'chart') : id === 'picture' ? !!(G().selectedObject() && G().selectedObject().kind === 'image') : id === 'list' ? !!A.tableAt() : id === 'vbForm' ? !!(window.VO && VO.vbForms && VO.vbForms.runningNow && VO.vbForms.runningNow()) : false; return !!v; };
   /** what is selected, for the ribbon's contextual tabs: 'chart', 'picture', 'shape', 'list', 'vbForm' */
@@ -1014,12 +1035,17 @@
     O.format(sh(), G().ranges(), { font: { color: hex ? M.rgb(hex) : undefined } }, 'Font Color');
     G().paint();
   };
+  /* the pen from the Borders menu: edges that do not name a weight use its style; double and thick keep theirs. The colour follows either way. A thick line is drawn at 2px (js/render.js). */
+  function penLine(style) {
+    const line = { style: style || A.borderPen.style || 'thin' };
+    if (A.borderPen.color) line.color = A.borderPen.color;
+    return line;
+  }
   A.applyBorderPreset = function (k) {
     if (G().guardProtect('formatCells')) return;
-    const thin = { style: 'thin' }, thick = { style: 'thick' }, dbl = { style: 'double' }, med = { style: 'medium' };
     const spec = {
-      none: { none: true }, bottom: { bottom: thin }, left: { left: thin }, right: { right: thin }, top: { top: thin }, bottomDouble: { bottom: dbl }, thickBottom: { bottom: thick },
-      topBottom: { top: thin, bottom: thin }, topThickBottom: { top: thin, bottom: thick }, topDoubleBottom: { top: thin, bottom: dbl }, all: { all: true, line: thin }, outside: { outline: true, line: thin }, thickBox: { outline: true, line: thick }, medBox: { outline: true, line: med },
+      none: { none: true }, bottom: { bottom: penLine() }, left: { left: penLine() }, right: { right: penLine() }, top: { top: penLine() }, bottomDouble: { bottom: penLine('double') }, thickBottom: { bottom: penLine('thick') },
+      topBottom: { top: penLine(), bottom: penLine() }, topThickBottom: { top: penLine(), bottom: penLine('thick') }, topDoubleBottom: { top: penLine(), bottom: penLine('double') }, all: { all: true, line: penLine() }, outside: { outline: true, line: penLine() }, thickBox: { outline: true, line: penLine('thick') }, medBox: { outline: true, line: penLine('medium') },
     }[k];
     if (!spec) return;
     O.borders(sh(), G().ranges(), spec);

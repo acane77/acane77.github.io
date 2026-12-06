@@ -132,11 +132,11 @@
       out.push(cur);
       return cur;
     };
-    const addText = (txt, props, fld) => {
+    const addText = (txt, props, fld, extra) => {
       if (!txt && !fld) return;
       const last = cur.rs[cur.rs.length - 1];
       if (!fld && last && !last.fld && L.equal(T.runProps(last), props)) last.t += txt;
-      else cur.rs.push(Object.assign({ t: txt }, props, fld ? { fld } : {}));
+      else cur.rs.push(Object.assign({ t: txt }, props, fld ? { fld } : {}, extra || {}));
       lastProps = props;
     };
     const walk = (node, para) => {
@@ -149,7 +149,12 @@
           addText('\n', propsOf(n, para, lastProps));
           continue;
         }
-        if (n.dataset && n.dataset.fld) { addText(n.textContent, propsOf(n, para, lastProps), n.dataset.fld); continue; }
+        if (n.dataset && n.dataset.fld) {
+          const txt = n.dataset.fld === 'math' ? (n.dataset.mt != null ? n.dataset.mt : '') : n.textContent;
+          const extra = n.dataset.fld === 'math' && n.dataset.omml ? { omml: n.dataset.omml } : null;
+          addText(txt, propsOf(n, para, lastProps), n.dataset.fld, extra);
+          continue;
+        }
         if (isPara(n)) { newPara(n); walk(n, n); continue; }
         walk(n, para);
       }
@@ -188,11 +193,20 @@
     r.selectNodeContents(pEl);
     return measure(r, pEl);
   }
+  /* an equation counts as its stored text, not the MathML the browser draws inside it */
+  function countBox(node) {
+    if (node.nodeType === 3) return node.data.replace(ZW, '').length;
+    if (node.nodeType !== 1 && node.nodeType !== 11) return 0;
+    if (node.dataset && node.dataset.fld === 'math') return (node.dataset.mt || '').length;
+    if (node.tagName === 'BR') return 1;
+    let n = 0;
+    for (const c of node.childNodes) n += countBox(c);
+    return n;
+  }
   function measure(range, pEl) {
     const frag = range.cloneContents();
-    let n = frag.textContent.replace(ZW, '').length;
+    let n = countBox(frag);
     const brs = frag.querySelectorAll('br').length;
-    n += brs;
     /* do not count the trailing placeholder <br> */
     const all = pEl.querySelectorAll('br');
     if (all.length) {
@@ -234,7 +248,7 @@
     let last = null;
     for (let n = w.nextNode(); n; n = w.nextNode()) {
       if (n.nodeType === 1 && n.dataset && n.dataset.fld) {
-        const L2 = n.textContent.length;
+        const L2 = n.dataset.fld === 'math' ? (n.dataset.mt || '').length : n.textContent.length;
         if (remaining <= 0) return [n.parentNode, Array.prototype.indexOf.call(n.parentNode.childNodes, n)];
         if (remaining <= L2) return [n.parentNode, Array.prototype.indexOf.call(n.parentNode.childNodes, n) + 1];
         remaining -= L2;
@@ -453,11 +467,39 @@
   }
   TE.shrinkToFit = shrinkToFit;
 
+  /* an unedited equation keeps the a14:m it was opened with; typing beside it must not drop that */
+  function reattachMath(prev, next) {
+    const old = [];
+    for (const p of prev || []) for (const r of p.rs || []) if (r.fld === 'math' && r.keep && r.keep.math && !r.omml) old.push(r);
+    for (const p of next) for (const r of p.rs) {
+      if (r.fld !== 'math' || r.omml || (r.keep && r.keep.math)) continue;
+      const i = old.findIndex((o) => o.t === r.t);
+      if (i < 0) continue;
+      r.keep = old[i].keep;
+      old.splice(i, 1);
+    }
+  }
+  /** the equation element `node` is in, after the DOM has been read back */
+  TE.mathFrom = function (node) {
+    const el = node && node.closest ? node.closest('.math') : null;
+    const st = TE.state;
+    if (!el || !st || !st.root.contains(el)) return null;
+    TE.sync();
+    const pEl = el.closest('p');
+    const ps = [...st.root.children].filter((n) => n.tagName === 'P');
+    const pi = ps.indexOf(pEl);
+    if (pi < 0 || !TE.target()) return null;
+    const spans = [...pEl.querySelectorAll('.math')];
+    const run = (TE.target().tx.ps[pi].rs || []).filter((r) => r.fld === 'math')[spans.indexOf(el)];
+    return run ? { p: pi, run } : null;
+  };
   /** Read DOM into the model (no re-render). */
   TE.sync = function () {
     const t = TE.target();
     if (!t) return null;
-    const paras = TE.serialize(t.root, t.tx.ps);
+    const prev = t.tx.ps;
+    const paras = TE.serialize(t.root, prev);
+    reattachMath(prev, paras);
     paras.forEach(T.normalize);
     t.tx.ps = paras;
     return paras;

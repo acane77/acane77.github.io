@@ -1,4 +1,4 @@
-/* Ecrivaine — LaTeX for the equation editor. One parser builds a small tree; the preview draws MathML
+/* LaTeX for the equation editor, shared by Ecrivaine and Oratrice. One parser builds a small tree; the preview draws MathML
  * from it and Update writes OMML from it. The two are not converted through each other.
  * An unknown command or a broken group is a syntax error. */
 (function () {

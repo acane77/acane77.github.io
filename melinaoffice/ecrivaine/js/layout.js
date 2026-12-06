@@ -763,7 +763,20 @@
     if (tp.shd) tbl.style.backgroundColor = R.shadeCSS(tp.shd);
     const tb = el('tbody');
     tbl.appendChild(tb);
-    return { tbl, tb, tp, sp, grid };
+    return { tbl, tb, tp, sp, grid, map: null, bdCache: null };
+  }
+  /** the visible cell covering (r, c), walking a vertical merge up to its restart */
+  function hitAt(map, r, c) {
+    if (!map || r < 0 || r >= map.length || c < 0) return null;
+    const m0 = map[r].find((x) => c >= x.c0 && c < x.c0 + x.span);
+    if (!m0) return null;
+    if (!m0.hidden) return { m: m0, ri: r };
+    for (let k = r - 1; k >= 0; k--) {
+      const up = map[k].find((x) => x.c0 === m0.c0);
+      if (!up) return null;
+      if (!up.hidden) return { m: up, ri: k };
+    }
+    return null;
   }
   function cellBorders(tp, cs, tcPr, ri, rowspan, c0, span, nRows, nCols, contTop) {
     const tb = tp.borders || {};
@@ -804,6 +817,30 @@
       if (rs > 1) td.rowSpan = rs;
       const mar = Object.assign({}, shell.tp.cellMar, tcPr.mar || {});
       const bd = cellBorders(shell.tp, cs, tcPr, ri, m.rowspan, m.c0, m.span, nRows, nCols, contTop);
+      /* one line per shared edge: both cells emit the winner, so border-collapse cannot keep the old line */
+      if (shell.map) {
+        if (!contTop && shell.bdCache) shell.bdCache.set(ri + ':' + m.c0, { top: bd.top, bottom: bd.bottom, left: bd.left, right: bd.right });
+        const other = (hit) => (hit && hit.m.cell !== cell ? hit : null);
+        const modelBd = (hit) => {
+          const key = hit.ri + ':' + hit.m.c0;
+          let got = shell.bdCache && shell.bdCache.get(key);
+          if (!got) {
+            const tc = hit.m.cell.tcPr || {};
+            const csN = R.cellStyle(d, t, shell.sp, hit.ri, hit.m.c0, nRows, nCols);
+            got = cellBorders(shell.tp, csN, tc, hit.ri, hit.m.rowspan, hit.m.c0, hit.m.span, nRows, nCols, false);
+            if (shell.bdCache) shell.bdCache.set(key, got);
+          }
+          return got;
+        };
+        const above = !contTop && ri > 0 ? other(hitAt(shell.map, ri - 1, m.c0)) : null;
+        const below = other(hitAt(shell.map, ri + (m.rowspan || 1), m.c0));
+        const left = m.c0 > 0 ? other(hitAt(shell.map, ri, m.c0 - 1)) : null;
+        const right = other(hitAt(shell.map, ri, m.c0 + m.span));
+        if (!contTop) bd.top = R.borderWins(above ? modelBd(above).bottom : null, bd.top);
+        bd.bottom = R.borderWins(bd.bottom, below ? modelBd(below).top : null);
+        bd.left = R.borderWins(left ? modelBd(left).right : null, bd.left);
+        bd.right = R.borderWins(bd.right, right ? modelBd(right).left : null);
+      }
       const st = [`padding:${px(mar.t || 0)}px ${px(mar.r || 0)}px ${px(mar.b || 0)}px ${px(mar.l || 0)}px`,
         `border-top:${R.borderCSS(bd.top)}`, `border-bottom:${R.borderCSS(bd.bottom)}`, `border-left:${R.borderCSS(bd.left)}`, `border-right:${R.borderCSS(bd.right)}`];
       const shd = tcPr.shd || cs.tcPr.shd;
@@ -879,6 +916,8 @@
     const scale = LY.scale();
     const shell = tableShell(t, ctx, frame.width || frame.el.clientWidth);
     const map = R.tblMap(t);
+    shell.map = map;
+    shell.bdCache = new Map();
     const startRow = sub ? sub.r : 0;
     let cellStates = sub ? sub.cells : null;
     /* (the page's notes: footnotes referenced in a table that stands in a column of the page) */
