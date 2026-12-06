@@ -42,7 +42,7 @@
  },
  "&1 None": {
   "where": [
-   "ecrivaine/js/dialogs.js:351"
+   "ecrivaine/js/dialogs.js:353"
   ]
  },
  "&1904 date system": {
@@ -127,7 +127,7 @@
  },
  "&Add to template": {
   "where": [
-   "ecrivaine/js/dialogs.js:996"
+   "ecrivaine/js/dialogs.js:998"
   ]
  },
  "&Add...": {
@@ -157,7 +157,7 @@
  },
  "&Aligned at:": {
   "where": [
-   "ecrivaine/js/dialogs.js:648"
+   "ecrivaine/js/dialogs.js:650"
   ]
  },
  "&Alignment": {
@@ -181,7 +181,7 @@
  },
  "&All caps": {
   "where": [
-   "ecrivaine/js/dialogs.js:165"
+   "ecrivaine/js/dialogs.js:167"
   ]
  },
  "&Allow:": {
@@ -211,7 +211,7 @@
  },
  "&Apply": {
   "where": [
-   "ecrivaine/js/dialogs.js:906",
+   "ecrivaine/js/dialogs.js:908",
    "ecrivaine/js/dialogs2.js:202",
    "ecrivaine/js/dialogs2.js:643",
    "oratrice/js/app.js:827"
@@ -219,7 +219,7 @@
  },
  "&Apply to:": {
   "where": [
-   "ecrivaine/js/dialogs.js:703"
+   "ecrivaine/js/dialogs.js:705"
   ]
  },
  "&Apply...": {
@@ -257,7 +257,7 @@
  },
  "&At:": {
   "where": [
-   "ecrivaine/js/dialogs.js:312"
+   "ecrivaine/js/dialogs.js:314"
   ]
  },
  "&Attach...": {
@@ -397,7 +397,7 @@
  },
  "&Bar": {
   "where": [
-   "ecrivaine/js/dialogs.js:350"
+   "ecrivaine/js/dialogs.js:352"
   ]
  },
  "&Basic Shapes": {
@@ -413,7 +413,7 @@
  },
  "&Before:": {
   "where": [
-   "ecrivaine/js/dialogs.js:312"
+   "ecrivaine/js/dialogs.js:314"
   ]
  },
  "&Begin style:": {
@@ -489,12 +489,12 @@
  },
  "&Border...": {
   "where": [
-   "ecrivaine/js/dialogs.js:1002"
+   "ecrivaine/js/dialogs.js:1004"
   ]
  },
  "&Borders": {
   "where": [
-   "ecrivaine/js/dialogs.js:459",
+   "ecrivaine/js/dialogs.js:461",
    "matheuse/js/commands.js:96"
   ]
  },
@@ -506,7 +506,7 @@
  },
  "&Borders...": {
   "where": [
-   "ecrivaine/js/dialogs.js:775"
+   "ecrivaine/js/dialogs.js:777"
   ]
  },
  "&Bottom": {
@@ -522,7 +522,7 @@
  },
  "&Bottom:": {
   "where": [
-   "ecrivaine/js/dialogs.js:773",
+   "ecrivaine/js/dialogs.js:775",
    "ecrivaine/js/dialogs2.js:666",
    "ecrivaine/js/dialogs3.js:101",
    "ecrivaine/js/dialogs3.js:102"
@@ -551,7 +551,7 @@
  },
  "&Bulleted": {
   "where": [
-   "ecrivaine/js/dialogs.js:544"
+   "ecrivaine/js/dialogs.js:546"
   ]
  },
  "&Bullets and Numbering...": {
@@ -561,7 +561,7 @@
  },
  "&By:": {
   "where": [
-   "ecrivaine/js/dialogs.js:219"
+   "ecrivaine/js/dialogs.js:221"
   ]
  },
  "&Callouts": {
@@ -597,7 +597,7 @@
  },
  "&Center": {
   "where": [
-   "ecrivaine/js/dialogs.js:350",
+   "ecrivaine/js/dialogs.js:352",
    "ecrivaine/js/dialogs2.js:658",
    "ecrivaine/js/dialogs2.js:681",
    "ecrivaine/js/dialogs3.js:55"
@@ -695,9 +695,9 @@
  },
  "&Color:": {
   "where": [
-   "ecrivaine/js/dialogs.js:428",
-   "ecrivaine/js/dialogs.js:461",
-   "ecrivaine/js/dialogs.js:905",
+   "ecrivaine/js/dialogs.js:430",
+   "ecrivaine/js/dialogs.js:463",
+   "ecrivaine/js/dialogs.js:907",
    "ecrivaine/js/dialogs3.js:101"
   ]
  },
@@ -794,7 +794,7 @@
  },
  "&Continuous": {
   "where": [
-   "ecrivaine/js/dialogs.js:782"
+   "ecrivaine/js/dialogs.js:784"
   ]
  },
  "&Copy": {
@@ -945,7 +945,7 @@
  },
  "&Decimal": {
   "where": [
-   "ecrivaine/js/dialogs.js:350"
+   "ecrivaine/js/dialogs.js:352"
   ]
  },
  "&Decimal places:": {
@@ -963,9 +963,9 @@
  },
  "&Default...": {
   "where": [
-   "ecrivaine/js/dialogs.js:226",
-   "ecrivaine/js/dialogs.js:787",
-   "ecrivaine/js/dialogs.js:1040",
+   "ecrivaine/js/dialogs.js:228",
+   "ecrivaine/js/dialogs.js:789",
+   "ecrivaine/js/dialogs.js:1042",
    "ecrivaine/js/dialogs2.js:120"
   ]
  },
@@ -1053,7 +1053,7 @@
  },
  "&Diagonal": {
   "where": [
-   "ecrivaine/js/dialogs.js:902"
+   "ecrivaine/js/dialogs.js:904"
   ]
  },
  "&Dictionary language:": {
@@ -1083,7 +1083,7 @@
  },
  "&Do not check spelling or grammar": {
   "where": [
-   "ecrivaine/js/dialogs.js:1036"
+   "ecrivaine/js/dialogs.js:1038"
   ]
  },
  "&Document Map": {
@@ -1093,12 +1093,12 @@
  },
  "&Don't add space between paragraphs of the same style": {
   "where": [
-   "ecrivaine/js/dialogs.js:297"
+   "ecrivaine/js/dialogs.js:299"
   ]
  },
  "&Don't hyphenate": {
   "where": [
-   "ecrivaine/js/dialogs.js:310"
+   "ecrivaine/js/dialogs.js:312"
   ]
  },
  "&Don't move or size with cells": {
@@ -1141,7 +1141,7 @@
  },
  "&Dropped": {
   "where": [
-   "ecrivaine/js/dialogs.js:838"
+   "ecrivaine/js/dialogs.js:840"
   ]
  },
  "&Duplicate Slide": {
@@ -1171,12 +1171,12 @@
   "where": [
    "ecrivaine/js/app.js:1241",
    "matheuse/js/app.js:850",
-   "oratrice/js/app.js:1870"
+   "oratrice/js/app.js:1997"
   ]
  },
  "&Edit Text": {
   "where": [
-   "oratrice/js/app.js:1864"
+   "oratrice/js/app.js:1991"
   ]
  },
  "&Edit Wrap Points": {
@@ -1196,7 +1196,7 @@
  },
  "&Emboss": {
   "where": [
-   "ecrivaine/js/dialogs.js:165",
+   "ecrivaine/js/dialogs.js:167",
    "oratrice/js/dialogs.js:146"
   ]
  },
@@ -1259,7 +1259,7 @@
  },
  "&Equal column width": {
   "where": [
-   "ecrivaine/js/dialogs.js:661"
+   "ecrivaine/js/dialogs.js:663"
   ]
  },
  "&Equation...": {
@@ -1421,17 +1421,17 @@
  "&Font...": {
   "where": [
    "ecrivaine/js/commands.js:312",
-   "ecrivaine/js/dialogs.js:643",
-   "ecrivaine/js/dialogs.js:644",
-   "ecrivaine/js/dialogs.js:999"
+   "ecrivaine/js/dialogs.js:645",
+   "ecrivaine/js/dialogs.js:646",
+   "ecrivaine/js/dialogs.js:1001"
   ]
  },
  "&Font:": {
   "where": [
    "common/dialogs.js:99",
-   "ecrivaine/js/dialogs.js:217",
-   "ecrivaine/js/dialogs.js:843",
-   "ecrivaine/js/dialogs.js:905"
+   "ecrivaine/js/dialogs.js:219",
+   "ecrivaine/js/dialogs.js:845",
+   "ecrivaine/js/dialogs.js:907"
   ]
  },
  "&Footer": {
@@ -1441,7 +1441,7 @@
  },
  "&Footer:": {
   "where": [
-   "ecrivaine/js/dialogs.js:775",
+   "ecrivaine/js/dialogs.js:777",
    "matheuse/js/dialogs3.js:393",
    "matheuse/js/dialogs3.js:401",
    "oratrice/js/app.js:1708"
@@ -1672,7 +1672,7 @@
  },
  "&Grouping": {
   "where": [
-   "oratrice/js/app.js:1866"
+   "oratrice/js/app.js:1993"
   ]
  },
  "&Growth": {
@@ -1682,7 +1682,7 @@
  },
  "&Gutter:": {
   "where": [
-   "ecrivaine/js/dialogs.js:773"
+   "ecrivaine/js/dialogs.js:775"
   ]
  },
  "&Header and Footer": {
@@ -1731,7 +1731,7 @@
  },
  "&Hidden": {
   "where": [
-   "ecrivaine/js/dialogs.js:165"
+   "ecrivaine/js/dialogs.js:167"
   ]
  },
  "&Hidden bookmarks": {
@@ -1803,7 +1803,7 @@
  },
  "&Horizontal Line...": {
   "where": [
-   "ecrivaine/js/dialogs.js:465"
+   "ecrivaine/js/dialogs.js:467"
   ]
  },
  "&Horizontal spacing:": {
@@ -1866,7 +1866,7 @@
  },
  "&Indent at:": {
   "where": [
-   "ecrivaine/js/dialogs.js:648"
+   "ecrivaine/js/dialogs.js:650"
   ]
  },
  "&Indent from left:": {
@@ -1881,7 +1881,7 @@
  },
  "&Indents and Spacing": {
   "where": [
-   "ecrivaine/js/dialogs.js:312"
+   "ecrivaine/js/dialogs.js:314"
   ]
  },
  "&Initials:": {
@@ -1968,7 +1968,7 @@
  },
  "&Keep lines together": {
   "where": [
-   "ecrivaine/js/dialogs.js:310"
+   "ecrivaine/js/dialogs.js:312"
   ]
  },
  "&Keep source formatting": {
@@ -1978,7 +1978,7 @@
  },
  "&Kerning for fonts:": {
   "where": [
-   "ecrivaine/js/dialogs.js:213"
+   "ecrivaine/js/dialogs.js:215"
   ]
  },
  "&Keyboard Shortcuts": {
@@ -2018,7 +2018,7 @@
  },
  "&Language...": {
   "where": [
-   "ecrivaine/js/dialogs.js:1003"
+   "ecrivaine/js/dialogs.js:1005"
   ]
  },
  "&Language:": {
@@ -2041,15 +2041,15 @@
  },
  "&Layout": {
   "where": [
-   "ecrivaine/js/dialogs.js:775",
+   "ecrivaine/js/dialogs.js:777",
    "oratrice/js/app.js:222"
   ]
  },
  "&Left": {
   "where": [
    "ecrivaine/js/commands.js:519",
-   "ecrivaine/js/dialogs.js:350",
-   "ecrivaine/js/dialogs.js:666",
+   "ecrivaine/js/dialogs.js:352",
+   "ecrivaine/js/dialogs.js:668",
    "ecrivaine/js/dialogs2.js:658"
   ]
  },
@@ -2071,15 +2071,15 @@
  },
  "&Left:": {
   "where": [
-   "ecrivaine/js/dialogs.js:312",
-   "ecrivaine/js/dialogs.js:747",
-   "ecrivaine/js/dialogs.js:773",
+   "ecrivaine/js/dialogs.js:314",
+   "ecrivaine/js/dialogs.js:749",
+   "ecrivaine/js/dialogs.js:775",
    "ecrivaine/js/dialogs2.js:666"
   ]
  },
  "&Legal style numbering": {
   "where": [
-   "ecrivaine/js/dialogs.js:587"
+   "ecrivaine/js/dialogs.js:589"
   ]
  },
  "&Length:": {
@@ -2133,7 +2133,7 @@
  },
  "&Lines to drop:": {
   "where": [
-   "ecrivaine/js/dialogs.js:843"
+   "ecrivaine/js/dialogs.js:845"
   ]
  },
  "&List": {
@@ -2262,7 +2262,7 @@
  },
  "&Margins": {
   "where": [
-   "ecrivaine/js/dialogs.js:773",
+   "ecrivaine/js/dialogs.js:775",
    "matheuse/js/print.js:600"
   ]
  },
@@ -2353,7 +2353,7 @@
  "&More Colors...": {
   "where": [
    "ecrivaine/js/app.js:101",
-   "ecrivaine/js/dialogs.js:461"
+   "ecrivaine/js/dialogs.js:463"
   ]
  },
  "&More...": {
@@ -2393,7 +2393,7 @@
  },
  "&Multiple pages:": {
   "where": [
-   "ecrivaine/js/dialogs.js:773"
+   "ecrivaine/js/dialogs.js:775"
   ]
  },
  "&My list has headers": {
@@ -2411,7 +2411,7 @@
   "where": [
    "common/dialogs.js:394",
    "common/dialogs.js:458",
-   "ecrivaine/js/dialogs.js:1009",
+   "ecrivaine/js/dialogs.js:1011",
    "ecrivaine/js/dialogs3.js:602"
   ]
  },
@@ -2495,8 +2495,8 @@
   "where": [
    "common/vb-forms.js:794",
    "ecrivaine/js/app.js:754",
-   "ecrivaine/js/dialogs.js:258",
-   "ecrivaine/js/dialogs.js:794"
+   "ecrivaine/js/dialogs.js:260",
+   "ecrivaine/js/dialogs.js:796"
   ]
  },
  "&No Fill": {
@@ -2506,7 +2506,7 @@
  },
  "&None": {
   "where": [
-   "ecrivaine/js/dialogs.js:838",
+   "ecrivaine/js/dialogs.js:840",
    "ecrivaine/js/dialogs2.js:660",
    "matheuse/js/app.js:642",
    "matheuse/js/dialogs.js:758"
@@ -2537,7 +2537,7 @@
  },
  "&Number of columns:": {
   "where": [
-   "ecrivaine/js/dialogs.js:703"
+   "ecrivaine/js/dialogs.js:705"
   ]
  },
  "&Number slides from:": {
@@ -2547,18 +2547,18 @@
  },
  "&Number style:": {
   "where": [
-   "ecrivaine/js/dialogs.js:644"
+   "ecrivaine/js/dialogs.js:646"
   ]
  },
  "&Numbered": {
   "where": [
-   "ecrivaine/js/dialogs.js:544",
+   "ecrivaine/js/dialogs.js:546",
    "oratrice/js/dialogs.js:214"
   ]
  },
  "&Numbering...": {
   "where": [
-   "ecrivaine/js/dialogs.js:1004"
+   "ecrivaine/js/dialogs.js:1006"
   ]
  },
  "&Object": {
@@ -2637,7 +2637,7 @@
    "ecrivaine/js/app.js:426",
    "ecrivaine/js/app.js:1212",
    "oratrice/js/app.js:156",
-   "oratrice/js/app.js:1866"
+   "oratrice/js/app.js:1993"
   ]
  },
  "&Ordinals (1st) with superscript": {
@@ -2675,7 +2675,7 @@
  },
  "&Outline level:": {
   "where": [
-   "ecrivaine/js/dialogs.js:312"
+   "ecrivaine/js/dialogs.js:314"
   ]
  },
  "&Outline levels": {
@@ -2690,7 +2690,7 @@
  },
  "&Outline|font effect": {
   "where": [
-   "ecrivaine/js/dialogs.js:165"
+   "ecrivaine/js/dialogs.js:167"
   ]
  },
  "&Outlining": {
@@ -2711,7 +2711,7 @@
  },
  "&Page Border": {
   "where": [
-   "ecrivaine/js/dialogs.js:460"
+   "ecrivaine/js/dialogs.js:462"
   ]
  },
  "&Page Break Preview": {
@@ -2741,7 +2741,7 @@
  },
  "&Paper": {
   "where": [
-   "ecrivaine/js/dialogs.js:774"
+   "ecrivaine/js/dialogs.js:776"
   ]
  },
  "&Paragraph marks": {
@@ -2752,7 +2752,7 @@
  "&Paragraph...": {
   "where": [
    "ecrivaine/js/commands.js:313",
-   "ecrivaine/js/dialogs.js:1000"
+   "ecrivaine/js/dialogs.js:1002"
   ]
  },
  "&Paragraphs": {
@@ -2779,12 +2779,12 @@
  },
  "&Paste as Oratrice objects": {
   "where": [
-   "oratrice/js/app.js:1821"
+   "oratrice/js/app.js:1949"
   ]
  },
  "&Paste as slides": {
   "where": [
-   "oratrice/js/app.js:1821"
+   "oratrice/js/app.js:1949"
   ]
  },
  "&Paste...": {
@@ -2863,7 +2863,7 @@
  },
  "&Position:": {
   "where": [
-   "ecrivaine/js/dialogs.js:219",
+   "ecrivaine/js/dialogs.js:221",
    "ecrivaine/js/dialogs2.js:59",
    "ecrivaine/js/dialogs2.js:223"
   ]
@@ -3102,7 +3102,7 @@
  },
  "&Reset": {
   "where": [
-   "ecrivaine/js/dialogs.js:549",
+   "ecrivaine/js/dialogs.js:551",
    "oratrice/js/dialogs.js:491"
   ]
  },
@@ -3144,8 +3144,8 @@
  "&Right": {
   "where": [
    "ecrivaine/js/commands.js:519",
-   "ecrivaine/js/dialogs.js:350",
-   "ecrivaine/js/dialogs.js:666",
+   "ecrivaine/js/dialogs.js:352",
+   "ecrivaine/js/dialogs.js:668",
    "ecrivaine/js/dialogs2.js:891"
   ]
  },
@@ -3173,9 +3173,9 @@
  },
  "&Right:": {
   "where": [
-   "ecrivaine/js/dialogs.js:312",
-   "ecrivaine/js/dialogs.js:747",
-   "ecrivaine/js/dialogs.js:773",
+   "ecrivaine/js/dialogs.js:314",
+   "ecrivaine/js/dialogs.js:749",
+   "ecrivaine/js/dialogs.js:775",
    "ecrivaine/js/dialogs2.js:666"
   ]
  },
@@ -3282,7 +3282,7 @@
  },
  "&Semitransparent": {
   "where": [
-   "ecrivaine/js/dialogs.js:901"
+   "ecrivaine/js/dialogs.js:903"
   ]
  },
  "&Send to Back": {
@@ -3292,7 +3292,7 @@
  },
  "&Sentence case.": {
   "where": [
-   "ecrivaine/js/dialogs.js:877",
+   "ecrivaine/js/dialogs.js:879",
    "oratrice/js/dialogs.js:259"
   ]
  },
@@ -3303,7 +3303,7 @@
  },
  "&Set": {
   "where": [
-   "ecrivaine/js/dialogs.js:357"
+   "ecrivaine/js/dialogs.js:359"
   ]
  },
  "&Set Language...": {
@@ -3329,7 +3329,7 @@
  },
  "&Shading": {
   "where": [
-   "ecrivaine/js/dialogs.js:461"
+   "ecrivaine/js/dialogs.js:463"
   ]
  },
  "&Shadow": {
@@ -3390,8 +3390,8 @@
  },
  "&Size:": {
   "where": [
-   "ecrivaine/js/dialogs.js:217",
-   "ecrivaine/js/dialogs.js:905",
+   "ecrivaine/js/dialogs.js:219",
+   "ecrivaine/js/dialogs.js:907",
    "ecrivaine/js/dialogs2.js:565",
    "matheuse/js/dialogs.js:197"
   ]
@@ -3456,7 +3456,7 @@
  },
  "&Spacing:": {
   "where": [
-   "ecrivaine/js/dialogs.js:219"
+   "ecrivaine/js/dialogs.js:221"
   ]
  },
  "&Special...": {
@@ -3466,7 +3466,7 @@
  },
  "&Special:": {
   "where": [
-   "ecrivaine/js/dialogs.js:312"
+   "ecrivaine/js/dialogs.js:314"
   ]
  },
  "&Specify height:": {
@@ -3526,7 +3526,7 @@
  },
  "&Start at:": {
   "where": [
-   "ecrivaine/js/dialogs.js:644",
+   "ecrivaine/js/dialogs.js:646",
    "ecrivaine/js/dialogs2.js:201",
    "oratrice/js/dialogs.js:214"
   ]
@@ -3586,7 +3586,7 @@
  },
  "&Style for following paragraph:": {
   "where": [
-   "ecrivaine/js/dialogs.js:973"
+   "ecrivaine/js/dialogs.js:975"
   ]
  },
  "&Style name:": {
@@ -3644,7 +3644,7 @@
  },
  "&Suppress line numbers": {
   "where": [
-   "ecrivaine/js/dialogs.js:310"
+   "ecrivaine/js/dialogs.js:312"
   ]
  },
  "&Symbol...": {
@@ -3679,7 +3679,7 @@
  },
  "&Tab stop position:": {
   "where": [
-   "ecrivaine/js/dialogs.js:355"
+   "ecrivaine/js/dialogs.js:357"
   ]
  },
  "&Table": {
@@ -3687,7 +3687,7 @@
    "ecrivaine/js/commands.js:433",
    "ecrivaine/js/commands.js:437",
    "ecrivaine/js/dialogs2.js:689",
-   "oratrice/js/app.js:1865"
+   "oratrice/js/app.js:1992"
   ]
  },
  "&Table...": {
@@ -3719,8 +3719,8 @@
  "&Tabs...": {
   "where": [
    "ecrivaine/js/commands.js:317",
-   "ecrivaine/js/dialogs.js:317",
-   "ecrivaine/js/dialogs.js:1001"
+   "ecrivaine/js/dialogs.js:319",
+   "ecrivaine/js/dialogs.js:1003"
   ]
  },
  "&Text": {
@@ -3752,7 +3752,7 @@
  },
  "&Text:": {
   "where": [
-   "ecrivaine/js/dialogs.js:905",
+   "ecrivaine/js/dialogs.js:907",
    "ecrivaine/js/dialogs2.js:565",
    "oratrice/js/dialogs.js:1101"
   ]
@@ -3774,7 +3774,7 @@
  },
  "&Three": {
   "where": [
-   "ecrivaine/js/dialogs.js:666"
+   "ecrivaine/js/dialogs.js:668"
   ]
  },
  "&Tight": {
@@ -3799,7 +3799,7 @@
  },
  "&Title Case": {
   "where": [
-   "ecrivaine/js/dialogs.js:877",
+   "ecrivaine/js/dialogs.js:879",
    "oratrice/js/dialogs.js:259"
   ]
  },
@@ -3843,7 +3843,7 @@
  },
  "&Top:": {
   "where": [
-   "ecrivaine/js/dialogs.js:773",
+   "ecrivaine/js/dialogs.js:775",
    "ecrivaine/js/dialogs2.js:666",
    "ecrivaine/js/dialogs3.js:102",
    "matheuse/js/dialogs3.js:393"
@@ -3884,7 +3884,7 @@
  },
  "&UPPERCASE": {
   "where": [
-   "ecrivaine/js/dialogs.js:877",
+   "ecrivaine/js/dialogs.js:879",
    "oratrice/js/dialogs.js:259"
   ]
  },
@@ -3896,7 +3896,7 @@
  },
  "&Underline style:": {
   "where": [
-   "ecrivaine/js/dialogs.js:218"
+   "ecrivaine/js/dialogs.js:220"
   ]
  },
  "&Underline:": {
@@ -4044,7 +4044,7 @@
  },
  "&Vertical alignment:": {
   "where": [
-   "ecrivaine/js/dialogs.js:775",
+   "ecrivaine/js/dialogs.js:777",
    "ecrivaine/js/dialogs3.js:102"
   ]
  },
@@ -4099,7 +4099,7 @@
  "&Washout": {
   "where": [
    "ecrivaine/js/app.js:300",
-   "ecrivaine/js/dialogs.js:895",
+   "ecrivaine/js/dialogs.js:897",
    "ecrivaine/js/ribbon.js:99",
    "oratrice/js/app.js:188"
   ]
@@ -4133,7 +4133,7 @@
  },
  "&Widow/Orphan control": {
   "where": [
-   "ecrivaine/js/dialogs.js:310"
+   "ecrivaine/js/dialogs.js:312"
   ]
  },
  "&Width/Height": {
@@ -4143,7 +4143,7 @@
  },
  "&Width:": {
   "where": [
-   "ecrivaine/js/dialogs.js:428",
+   "ecrivaine/js/dialogs.js:430",
    "ecrivaine/js/dialogs3.js:98",
    "oratrice/js/app.js:1602",
    "oratrice/js/dialogs.js:633"
@@ -4202,8 +4202,8 @@
   "where": [
    "common/vb-forms.js:794",
    "ecrivaine/js/app.js:754",
-   "ecrivaine/js/dialogs.js:258",
-   "ecrivaine/js/dialogs.js:794"
+   "ecrivaine/js/dialogs.js:260",
+   "ecrivaine/js/dialogs.js:796"
   ]
  },
  "&Zero values": {
@@ -4225,7 +4225,7 @@
  },
  "&lowercase": {
   "where": [
-   "ecrivaine/js/dialogs.js:877",
+   "ecrivaine/js/dialogs.js:879",
    "oratrice/js/dialogs.js:259"
   ]
  },
@@ -4267,8 +4267,8 @@
  },
  "(No Theme)": {
   "where": [
-   "ecrivaine/js/dialogs.js:922",
-   "ecrivaine/js/dialogs.js:932"
+   "ecrivaine/js/dialogs.js:924",
+   "ecrivaine/js/dialogs.js:934"
   ]
  },
  "(No headings)": {
@@ -4308,8 +4308,8 @@
  },
  "(Use Asian text font)": {
   "where": [
-   "ecrivaine/js/dialogs.js:109",
-   "ecrivaine/js/dialogs.js:136",
+   "ecrivaine/js/dialogs.js:111",
+   "ecrivaine/js/dialogs.js:138",
    "oratrice/js/dialogs.js:67",
    "oratrice/js/dialogs.js:96"
   ]
@@ -4356,17 +4356,17 @@
  },
  "(no style)": {
   "where": [
-   "ecrivaine/js/dialogs.js:584",
-   "ecrivaine/js/dialogs.js:970",
-   "ecrivaine/js/dialogs.js:972"
+   "ecrivaine/js/dialogs.js:586",
+   "ecrivaine/js/dialogs.js:972",
+   "ecrivaine/js/dialogs.js:974"
   ]
  },
  "(none)": {
   "where": [
    "common/dialogs.js:432",
    "ecrivaine/js/dialogs.js:93",
-   "ecrivaine/js/dialogs.js:215",
-   "ecrivaine/js/dialogs.js:279"
+   "ecrivaine/js/dialogs.js:217",
+   "ecrivaine/js/dialogs.js:281"
   ]
  },
  "(normal text)": {
@@ -4386,7 +4386,7 @@
  },
  "(this style)": {
   "where": [
-   "ecrivaine/js/dialogs.js:971"
+   "ecrivaine/js/dialogs.js:973"
   ]
  },
  "(unchanged)": {
@@ -4509,7 +4509,7 @@
  },
  "1.5 lines": {
   "where": [
-   "ecrivaine/js/dialogs.js:287"
+   "ecrivaine/js/dialogs.js:289"
   ]
  },
  "1/4 Em Space": {
@@ -4570,7 +4570,7 @@
  },
  "1st, 2nd, 3rd, ...": {
   "where": [
-   "ecrivaine/js/dialogs.js:576"
+   "ecrivaine/js/dialogs.js:578"
   ]
  },
  "2 Spokes": {
@@ -4580,7 +4580,7 @@
  },
  "2 pages per sheet": {
   "where": [
-   "ecrivaine/js/dialogs.js:747"
+   "ecrivaine/js/dialogs.js:749"
   ]
  },
  "2 pictures": {
@@ -4634,12 +4634,12 @@
  },
  "3-D emboss": {
   "where": [
-   "ecrivaine/js/dialogs.js:377"
+   "ecrivaine/js/dialogs.js:379"
   ]
  },
  "3-D engrave": {
   "where": [
-   "ecrivaine/js/dialogs.js:377"
+   "ecrivaine/js/dialogs.js:379"
   ]
  },
  "3-D model": {
@@ -5182,7 +5182,7 @@
  },
  "A macOS ribbon: a white toolbar, liquid-glass tabs and menus, and traffic-light windows.": {
   "where": [
-   "common/suite.js:524"
+   "common/suite.js:533"
   ]
  },
  "A macro connection to this workbook or sheet was not kept": {
@@ -5405,7 +5405,7 @@
  },
  "A style named {0} already exists.": {
   "where": [
-   "ecrivaine/js/dialogs.js:1014"
+   "ecrivaine/js/dialogs.js:1016"
   ]
  },
  "A table nested too deeply was replaced with its cell text": {
@@ -5522,7 +5522,7 @@
  },
  "A&ll": {
   "where": [
-   "ecrivaine/js/dialogs.js:414",
+   "ecrivaine/js/dialogs.js:416",
    "ecrivaine/js/dialogs3.js:594"
   ]
  },
@@ -5849,7 +5849,7 @@
  },
  "Add &line numbering": {
   "where": [
-   "ecrivaine/js/dialogs.js:778"
+   "ecrivaine/js/dialogs.js:780"
   ]
  },
  "Add Column": {
@@ -6185,7 +6185,7 @@
  },
  "Aft&er:": {
   "where": [
-   "ecrivaine/js/dialogs.js:312"
+   "ecrivaine/js/dialogs.js:314"
   ]
  },
  "After Previous": {
@@ -6221,7 +6221,7 @@
  },
  "Ali&gnment:": {
   "where": [
-   "ecrivaine/js/dialogs.js:312"
+   "ecrivaine/js/dialogs.js:314"
   ]
  },
  "Alig&nment": {
@@ -6285,13 +6285,13 @@
  "Align Left": {
   "where": [
    "ecrivaine/js/commands.js:356",
-   "ecrivaine/js/dialogs.js:981"
+   "ecrivaine/js/dialogs.js:983"
   ]
  },
  "Align Right": {
   "where": [
    "ecrivaine/js/commands.js:358",
-   "ecrivaine/js/dialogs.js:981"
+   "ecrivaine/js/dialogs.js:983"
   ]
  },
  "Align Top": {
@@ -6307,7 +6307,7 @@
  },
  "Alignment": {
   "where": [
-   "ecrivaine/js/dialogs.js:356",
+   "ecrivaine/js/dialogs.js:358",
    "ecrivaine/js/dialogs2.js:689",
    "ecrivaine/js/ribbon.js:93",
    "matheuse/js/dialogs.js:282"
@@ -6320,7 +6320,7 @@
  },
  "Alignment:": {
   "where": [
-   "ecrivaine/js/dialogs.js:648",
+   "ecrivaine/js/dialogs.js:650",
    "ecrivaine/js/panes.js:483"
   ]
  },
@@ -6698,7 +6698,7 @@
  },
  "Animated text effects are kept in the file; they display as plain text, as in later versions of Word.": {
   "where": [
-   "ecrivaine/js/dialogs.js:220"
+   "ecrivaine/js/dialogs.js:222"
   ]
  },
  "Animatio&n Schemes...": {
@@ -6742,7 +6742,7 @@
  },
  "Animations:": {
   "where": [
-   "ecrivaine/js/dialogs.js:220"
+   "ecrivaine/js/dialogs.js:222"
   ]
  },
  "Any Character": {
@@ -6764,11 +6764,6 @@
  "Any value": {
   "where": [
    "matheuse/js/dialogs2.js:94"
-  ]
- },
- "Apache License 2.0": {
-  "where": [
-   "index.html:190"
   ]
  },
  "Appear": {
@@ -6794,7 +6789,7 @@
  },
  "Appl&y to:": {
   "where": [
-   "ecrivaine/js/dialogs.js:459"
+   "ecrivaine/js/dialogs.js:461"
   ]
  },
  "Application and Parent are on every object, for navigation. Creator fails on every object: this app does not report the Microsoft Office creator code.": {
@@ -6867,7 +6862,7 @@
  },
  "Apply numbering to text, then use Update to Match Selection to add it to the style.": {
   "where": [
-   "ecrivaine/js/dialogs.js:1004"
+   "ecrivaine/js/dialogs.js:1006"
   ]
  },
  "Apply slide layout:": {
@@ -6882,8 +6877,8 @@
  },
  "Apply t&o:": {
   "where": [
-   "ecrivaine/js/dialogs.js:460",
-   "ecrivaine/js/dialogs.js:461"
+   "ecrivaine/js/dialogs.js:462",
+   "ecrivaine/js/dialogs.js:463"
   ]
  },
  "Apply these changes to all other cells with the same settings": {
@@ -6931,7 +6926,7 @@
  },
  "Apply to:": {
   "where": [
-   "ecrivaine/js/dialogs.js:771"
+   "ecrivaine/js/dialogs.js:773"
   ]
  },
  "ApplyBulletDefault, ApplyNumberDefault": {
@@ -6985,8 +6980,8 @@
  "Arial Black": {
   "where": [
    "common/core.js:821",
-   "ecrivaine/js/dialogs.js:923",
    "ecrivaine/js/dialogs.js:925",
+   "ecrivaine/js/dialogs.js:927",
    "ecrivaine/js/drawing.js:133"
   ]
  },
@@ -7090,7 +7085,7 @@
  },
  "Asian te&xt font:": {
   "where": [
-   "ecrivaine/js/dialogs.js:217",
+   "ecrivaine/js/dialogs.js:219",
    "oratrice/js/dialogs.js:154"
   ]
  },
@@ -7111,7 +7106,7 @@
  },
  "At least": {
   "where": [
-   "ecrivaine/js/dialogs.js:287",
+   "ecrivaine/js/dialogs.js:289",
    "ecrivaine/js/dialogs2.js:671"
   ]
  },
@@ -7157,10 +7152,10 @@
  },
  "Auto": {
   "where": [
-   "ecrivaine/js/dialogs.js:284",
-   "ecrivaine/js/dialogs.js:285",
-   "ecrivaine/js/dialogs.js:780",
-   "ecrivaine/js/dialogs.js:894"
+   "ecrivaine/js/dialogs.js:286",
+   "ecrivaine/js/dialogs.js:287",
+   "ecrivaine/js/dialogs.js:782",
+   "ecrivaine/js/dialogs.js:896"
   ]
  },
  "Auto (as the browser)": {
@@ -7411,7 +7406,7 @@
  },
  "Automatically &update": {
   "where": [
-   "ecrivaine/js/dialogs.js:997"
+   "ecrivaine/js/dialogs.js:999"
   ]
  },
  "Automatically &update document styles": {
@@ -7530,8 +7525,8 @@
  },
  "B&y:": {
   "where": [
-   "ecrivaine/js/dialogs.js:219",
-   "ecrivaine/js/dialogs.js:312"
+   "ecrivaine/js/dialogs.js:221",
+   "ecrivaine/js/dialogs.js:314"
   ]
  },
  "B5 (ISO)": {
@@ -7541,7 +7536,7 @@
  },
  "B5 (JIS)": {
   "where": [
-   "ecrivaine/js/dialogs.js:735",
+   "ecrivaine/js/dialogs.js:737",
    "matheuse/js/print.js:13"
   ]
  },
@@ -7780,18 +7775,18 @@
  },
  "Blank Document": {
   "where": [
-   "common/suite.js:523",
+   "common/suite.js:532",
    "ecrivaine/js/dialogs3.js:757"
   ]
  },
  "Blank Presentation": {
   "where": [
-   "common/suite.js:523"
+   "common/suite.js:532"
   ]
  },
  "Blank Workbook": {
   "where": [
-   "common/suite.js:523"
+   "common/suite.js:532"
   ]
  },
  "Blank document": {
@@ -7811,7 +7806,7 @@
  },
  "Blends": {
   "where": [
-   "ecrivaine/js/dialogs.js:923"
+   "ecrivaine/js/dialogs.js:925"
   ]
  },
  "Blinds": {
@@ -7838,7 +7833,7 @@
  },
  "Blinking Background": {
   "where": [
-   "ecrivaine/js/dialogs.js:215"
+   "ecrivaine/js/dialogs.js:217"
   ]
  },
  "Block Arc": {
@@ -7884,33 +7879,33 @@
  },
  "Blueprint": {
   "where": [
-   "ecrivaine/js/dialogs.js:923",
+   "ecrivaine/js/dialogs.js:925",
    "oratrice/js/model.js:150"
   ]
  },
  "Bo&x": {
   "where": [
-   "ecrivaine/js/dialogs.js:414"
+   "ecrivaine/js/dialogs.js:416"
   ]
  },
  "Body text": {
   "where": [
    "ecrivaine/js/app.js:302",
-   "ecrivaine/js/dialogs.js:276"
+   "ecrivaine/js/dialogs.js:278"
   ]
  },
  "Bold": {
   "where": [
    "ecrivaine/js/commands.js:329",
-   "ecrivaine/js/dialogs.js:160",
-   "ecrivaine/js/dialogs.js:981",
-   "ecrivaine/js/dialogs.js:991"
+   "ecrivaine/js/dialogs.js:162",
+   "ecrivaine/js/dialogs.js:983",
+   "ecrivaine/js/dialogs.js:993"
   ]
  },
  "Bold Italic": {
   "where": [
-   "ecrivaine/js/dialogs.js:159",
-   "ecrivaine/js/dialogs.js:160",
+   "ecrivaine/js/dialogs.js:161",
+   "ecrivaine/js/dialogs.js:162",
    "matheuse/js/dialogs.js:180",
    "matheuse/js/dialogs2.js:472"
   ]
@@ -7950,13 +7945,13 @@
  },
  "Book Antiqua": {
   "where": [
-   "ecrivaine/js/dialogs.js:924",
+   "ecrivaine/js/dialogs.js:926",
    "oratrice/js/model.js:189"
   ]
  },
  "Book fold": {
   "where": [
-   "ecrivaine/js/dialogs.js:747"
+   "ecrivaine/js/dialogs.js:749"
   ]
  },
  "Bookmark": {
@@ -8057,8 +8052,8 @@
  },
  "Borders and Shading": {
   "where": [
-   "ecrivaine/js/dialogs.js:464",
-   "ecrivaine/js/dialogs.js:473"
+   "ecrivaine/js/dialogs.js:466",
+   "ecrivaine/js/dialogs.js:475"
   ]
  },
  "Borders, Shading": {
@@ -8070,7 +8065,7 @@
  "Bottom": {
   "where": [
    "common/charts.js:397",
-   "ecrivaine/js/dialogs.js:756",
+   "ecrivaine/js/dialogs.js:758",
    "ecrivaine/js/dialogs3.js:68",
    "ecrivaine/js/dialogs3.js:91"
   ]
@@ -8078,7 +8073,7 @@
  "Bottom Border": {
   "where": [
    "ecrivaine/js/app.js:212",
-   "ecrivaine/js/dialogs.js:398",
+   "ecrivaine/js/dialogs.js:400",
    "matheuse/js/app.js:592",
    "oratrice/js/app.js:189"
   ]
@@ -8234,7 +8229,7 @@
  },
  "Browse": {
   "where": [
-   "common/suite.js:457"
+   "common/suite.js:466"
   ]
  },
  "Browse by Comment": {
@@ -8359,12 +8354,12 @@
  },
  "Bullet": {
   "where": [
-   "ecrivaine/js/dialogs.js:576"
+   "ecrivaine/js/dialogs.js:578"
   ]
  },
  "Bullet character:": {
   "where": [
-   "ecrivaine/js/dialogs.js:643"
+   "ecrivaine/js/dialogs.js:645"
   ]
  },
  "Bullet text": {
@@ -8398,7 +8393,7 @@
  "Bullets and Numbering": {
   "where": [
    "ecrivaine/js/commands.js:80",
-   "ecrivaine/js/dialogs.js:547",
+   "ecrivaine/js/dialogs.js:549",
    "oratrice/js/dialogs.js:217",
    "oratrice/js/dialogs.js:229"
   ]
@@ -8517,7 +8512,7 @@
  },
  "C&ontinue previous list": {
   "where": [
-   "ecrivaine/js/dialogs.js:536"
+   "ecrivaine/js/dialogs.js:538"
   ]
  },
  "C&onvert...": {
@@ -8542,7 +8537,7 @@
  },
  "C&ustom": {
   "where": [
-   "ecrivaine/js/dialogs.js:414"
+   "ecrivaine/js/dialogs.js:416"
   ]
  },
  "C&ustom Footer...": {
@@ -8761,7 +8756,7 @@
  },
  "Cannot change part of a merged cell.": {
   "where": [
-   "matheuse/js/clipboard.js:188"
+   "matheuse/js/clipboard.js:202"
   ]
  },
  "Cannot detect a table around the active cell.\n\nSelect the range you want to AutoFormat.": {
@@ -8826,7 +8821,7 @@
  },
  "Capsules": {
   "where": [
-   "ecrivaine/js/dialogs.js:923"
+   "ecrivaine/js/dialogs.js:925"
   ]
  },
  "Caption": {
@@ -8920,8 +8915,8 @@
  },
  "Cell": {
   "where": [
-   "ecrivaine/js/dialogs.js:442",
-   "ecrivaine/js/dialogs.js:456",
+   "ecrivaine/js/dialogs.js:444",
+   "ecrivaine/js/dialogs.js:458",
    "matheuse/js/dialogs.js:500",
    "matheuse/js/dialogs3.js:310"
   ]
@@ -9041,8 +9036,8 @@
  "Center": {
   "where": [
    "ecrivaine/js/commands.js:357",
-   "ecrivaine/js/dialogs.js:756",
-   "ecrivaine/js/dialogs.js:981",
+   "ecrivaine/js/dialogs.js:758",
+   "ecrivaine/js/dialogs.js:983",
    "ecrivaine/js/dialogs2.js:53"
   ]
  },
@@ -9075,8 +9070,8 @@
  },
  "Centered": {
   "where": [
-   "ecrivaine/js/dialogs.js:275",
-   "ecrivaine/js/dialogs.js:579",
+   "ecrivaine/js/dialogs.js:277",
+   "ecrivaine/js/dialogs.js:581",
    "ecrivaine/js/dialogs3.js:64",
    "ecrivaine/js/dialogs3.js:68"
   ]
@@ -9109,7 +9104,7 @@
  },
  "Cha&racter Spacing": {
   "where": [
-   "ecrivaine/js/dialogs.js:219"
+   "ecrivaine/js/dialogs.js:221"
   ]
  },
  "Change &Layout...": {
@@ -9136,8 +9131,8 @@
   "where": [
    "ecrivaine/js/commands.js:321",
    "ecrivaine/js/commands.js:601",
-   "ecrivaine/js/dialogs.js:878",
-   "ecrivaine/js/dialogs.js:882"
+   "ecrivaine/js/dialogs.js:880",
+   "ecrivaine/js/dialogs.js:884"
   ]
  },
  "Change Chart Type": {
@@ -9260,7 +9255,7 @@
  },
  "Character": {
   "where": [
-   "ecrivaine/js/dialogs.js:968",
+   "ecrivaine/js/dialogs.js:970",
    "ecrivaine/js/dialogs3.js:61",
    "ecrivaine/js/dialogs3.js:711"
   ]
@@ -9443,7 +9438,7 @@
  },
  "Check Box": {
   "where": [
-   "ecrivaine/js/editor.js:1384"
+   "ecrivaine/js/editor.js:1451"
   ]
  },
  "Check grammar as you type": {
@@ -9626,12 +9621,12 @@
  },
  "Choose Blank or a template:": {
   "where": [
-   "common/suite.js:1038"
+   "common/suite.js:1047"
   ]
  },
  "Choose a Theme:": {
   "where": [
-   "ecrivaine/js/dialogs.js:934"
+   "ecrivaine/js/dialogs.js:936"
   ]
  },
  "Choose a Visual Basic form (.frm).": {
@@ -9689,7 +9684,7 @@
  },
  "Cl&ear": {
   "where": [
-   "ecrivaine/js/dialogs.js:357"
+   "ecrivaine/js/dialogs.js:359"
   ]
  },
  "Cl&ose": {
@@ -9699,7 +9694,7 @@
  },
  "Classic": {
   "where": [
-   "common/suite.js:530",
+   "common/suite.js:539",
    "ecrivaine/js/dialogs2.js:278"
   ]
  },
@@ -9720,7 +9715,7 @@
  },
  "Classic 7": {
   "where": [
-   "common/suite.js:528"
+   "common/suite.js:537"
   ]
  },
  "Classic FormatConditions, cell is and expression, are implemented. Data bars, colour scales and icon sets stay display-only. Sort is the three-key sort. SortFields fails.": {
@@ -9730,7 +9725,7 @@
  },
  "Classic XP": {
   "where": [
-   "common/suite.js:529"
+   "common/suite.js:538"
   ]
  },
  "Classic cell-is and expression rules.": {
@@ -9748,14 +9743,14 @@
  "Clear": {
   "where": [
    "ecrivaine/js/commands.js:251",
-   "ecrivaine/js/dialogs.js:379",
+   "ecrivaine/js/dialogs.js:381",
    "ecrivaine/js/dom-console.js:708",
    "matheuse/js/dom-console.js:714"
   ]
  },
  "Clear &All": {
   "where": [
-   "ecrivaine/js/dialogs.js:357"
+   "ecrivaine/js/dialogs.js:359"
   ]
  },
  "Clear All": {
@@ -9873,7 +9868,7 @@
  },
  "Click on diagram or use buttons to apply borders": {
   "where": [
-   "ecrivaine/js/dialogs.js:428"
+   "ecrivaine/js/dialogs.js:430"
   ]
  },
  "Click on the cells to apply formatting": {
@@ -10110,7 +10105,7 @@
  },
  "Col #:": {
   "where": [
-   "ecrivaine/js/dialogs.js:685"
+   "ecrivaine/js/dialogs.js:687"
   ]
  },
  "Col {0}": {
@@ -10352,8 +10347,8 @@
   "where": [
    "ecrivaine/js/app.js:170",
    "ecrivaine/js/app.js:289",
-   "ecrivaine/js/dialogs.js:702",
-   "ecrivaine/js/dialogs.js:709"
+   "ecrivaine/js/dialogs.js:704",
+   "ecrivaine/js/dialogs.js:711"
   ]
  },
  "Columns to the &Left": {
@@ -10579,7 +10574,7 @@
  },
  "Compass": {
   "where": [
-   "ecrivaine/js/dialogs.js:924"
+   "ecrivaine/js/dialogs.js:926"
   ]
  },
  "Compatibility": {
@@ -10645,7 +10640,7 @@
  },
  "Condensed": {
   "where": [
-   "ecrivaine/js/dialogs.js:209"
+   "ecrivaine/js/dialogs.js:211"
   ]
  },
  "Condi&tional formats": {
@@ -10809,7 +10804,7 @@
  },
  "Continuous": {
   "where": [
-   "ecrivaine/js/dialogs.js:752",
+   "ecrivaine/js/dialogs.js:754",
    "ecrivaine/js/dialogs2.js:194",
    "ecrivaine/js/panes.js:481"
   ]
@@ -11173,7 +11168,7 @@
  },
  "Count &by:": {
   "where": [
-   "ecrivaine/js/dialogs.js:783"
+   "ecrivaine/js/dialogs.js:785"
   ]
  },
  "Count Nums": {
@@ -11274,7 +11269,7 @@
    "common/core.js:730",
    "common/core.js:822",
    "ecrivaine/js/autocorrect.js:230",
-   "ecrivaine/js/dialogs.js:509"
+   "ecrivaine/js/dialogs.js:511"
   ]
  },
  "Courtesy copies (cc):": {
@@ -11917,7 +11912,7 @@
  },
  "Custom size": {
   "where": [
-   "ecrivaine/js/dialogs.js:749"
+   "ecrivaine/js/dialogs.js:751"
   ]
  },
  "Custom toolbars were not kept": {
@@ -11932,7 +11927,7 @@
  },
  "Customi&ze...": {
   "where": [
-   "ecrivaine/js/dialogs.js:550"
+   "ecrivaine/js/dialogs.js:552"
   ]
  },
  "Customize": {
@@ -11943,17 +11938,17 @@
  },
  "Customize Bulleted List": {
   "where": [
-   "ecrivaine/js/dialogs.js:647"
+   "ecrivaine/js/dialogs.js:649"
   ]
  },
  "Customize Numbered List": {
   "where": [
-   "ecrivaine/js/dialogs.js:647"
+   "ecrivaine/js/dialogs.js:649"
   ]
  },
  "Customize Outline Numbered List": {
   "where": [
-   "ecrivaine/js/dialogs.js:647"
+   "ecrivaine/js/dialogs.js:649"
   ]
  },
  "Custom|number format": {
@@ -12065,7 +12060,7 @@
  },
  "DRAFT": {
   "where": [
-   "ecrivaine/js/dialogs.js:914"
+   "ecrivaine/js/dialogs.js:916"
   ]
  },
  "Da&te": {
@@ -12184,7 +12179,7 @@
  },
  "Dash dot stroked": {
   "where": [
-   "ecrivaine/js/dialogs.js:377"
+   "ecrivaine/js/dialogs.js:379"
   ]
  },
  "Dash style is not stored on the line.": {
@@ -12194,7 +12189,7 @@
  },
  "Dashed": {
   "where": [
-   "ecrivaine/js/dialogs.js:377",
+   "ecrivaine/js/dialogs.js:379",
    "matheuse/js/dialogs.js:213"
   ]
  },
@@ -12367,7 +12362,7 @@
  },
  "De&fault tab stops:": {
   "where": [
-   "ecrivaine/js/dialogs.js:355"
+   "ecrivaine/js/dialogs.js:357"
   ]
  },
  "De&lete Sheet": {
@@ -12455,17 +12450,17 @@
  },
  "Default Font": {
   "where": [
-   "ecrivaine/js/dialogs.js:261"
+   "ecrivaine/js/dialogs.js:263"
   ]
  },
  "Default Language": {
   "where": [
-   "ecrivaine/js/dialogs.js:1040"
+   "ecrivaine/js/dialogs.js:1042"
   ]
  },
  "Default Tabs": {
   "where": [
-   "ecrivaine/js/dialogs.js:363"
+   "ecrivaine/js/dialogs.js:365"
   ]
  },
  "Default cell margins": {
@@ -12485,7 +12480,7 @@
  },
  "Default tray (Automatically Select). Paper source is chosen in the print dialog of the program that prints the PDF.": {
   "where": [
-   "ecrivaine/js/dialogs.js:774"
+   "ecrivaine/js/dialogs.js:776"
   ]
  },
  "Define / paste name": {
@@ -12804,7 +12799,7 @@
  },
  "Detect &language automatically": {
   "where": [
-   "ecrivaine/js/dialogs.js:1037"
+   "ecrivaine/js/dialogs.js:1039"
   ]
  },
  "Detect automatically ({0})": {
@@ -12943,7 +12938,7 @@
  },
  "Different &odd and even": {
   "where": [
-   "ecrivaine/js/dialogs.js:753"
+   "ecrivaine/js/dialogs.js:755"
   ]
  },
  "Different &odd and even pages": {
@@ -12953,7 +12948,7 @@
  },
  "Different first &page": {
   "where": [
-   "ecrivaine/js/dialogs.js:754",
+   "ecrivaine/js/dialogs.js:756",
    "matheuse/js/dialogs3.js:402"
   ]
  },
@@ -12989,7 +12984,7 @@
  },
  "Discard the changes": {
   "where": [
-   "common/suite.js:1204"
+   "common/suite.js:1213"
   ]
  },
  "Discard the unsaved changes": {
@@ -13055,7 +13050,7 @@
  },
  "Distance from te&xt:": {
   "where": [
-   "ecrivaine/js/dialogs.js:843"
+   "ecrivaine/js/dialogs.js:845"
   ]
  },
  "Distance from text": {
@@ -13124,7 +13119,7 @@
  },
  "Distributed": {
   "where": [
-   "ecrivaine/js/dialogs.js:275",
+   "ecrivaine/js/dialogs.js:277",
    "ecrivaine/js/panes.js:385",
    "matheuse/js/dialogs.js:154"
   ]
@@ -13152,32 +13147,32 @@
  },
  "Dk Dwn Diagonal": {
   "where": [
-   "ecrivaine/js/dialogs.js:379"
+   "ecrivaine/js/dialogs.js:381"
   ]
  },
  "Dk Grid": {
   "where": [
-   "ecrivaine/js/dialogs.js:379"
+   "ecrivaine/js/dialogs.js:381"
   ]
  },
  "Dk Horizontal": {
   "where": [
-   "ecrivaine/js/dialogs.js:379"
+   "ecrivaine/js/dialogs.js:381"
   ]
  },
  "Dk Trellis": {
   "where": [
-   "ecrivaine/js/dialogs.js:379"
+   "ecrivaine/js/dialogs.js:381"
   ]
  },
  "Dk Up Diagonal": {
   "where": [
-   "ecrivaine/js/dialogs.js:379"
+   "ecrivaine/js/dialogs.js:381"
   ]
  },
  "Dk Vertical": {
   "where": [
-   "ecrivaine/js/dialogs.js:379"
+   "ecrivaine/js/dialogs.js:381"
   ]
  },
  "Do not import column (s&kip)": {
@@ -13188,17 +13183,17 @@
  },
  "Do you want to change the default font to {0}, {1} pt?\nThis change will affect all new documents based on the NORMAL template.": {
   "where": [
-   "ecrivaine/js/dialogs.js:258"
+   "ecrivaine/js/dialogs.js:260"
   ]
  },
  "Do you want to change the default language to {0}?": {
   "where": [
-   "ecrivaine/js/dialogs.js:1040"
+   "ecrivaine/js/dialogs.js:1042"
   ]
  },
  "Do you want to change the default settings for page setup?\nThis change will affect all new documents.": {
   "where": [
-   "ecrivaine/js/dialogs.js:794"
+   "ecrivaine/js/dialogs.js:796"
   ]
  },
  "Do you want to convert the list to a normal range?": {
@@ -13361,19 +13356,19 @@
  "Dot dash": {
   "where": [
    "ecrivaine/js/dialogs.js:93",
-   "ecrivaine/js/dialogs.js:377"
+   "ecrivaine/js/dialogs.js:379"
   ]
  },
  "Dot dot dash": {
   "where": [
    "ecrivaine/js/dialogs.js:93",
-   "ecrivaine/js/dialogs.js:377"
+   "ecrivaine/js/dialogs.js:379"
   ]
  },
  "Dotted": {
   "where": [
    "ecrivaine/js/dialogs.js:93",
-   "ecrivaine/js/dialogs.js:377",
+   "ecrivaine/js/dialogs.js:379",
    "matheuse/js/dialogs.js:213"
   ]
  },
@@ -13390,7 +13385,7 @@
  "Double": {
   "where": [
    "ecrivaine/js/dialogs.js:93",
-   "ecrivaine/js/dialogs.js:377",
+   "ecrivaine/js/dialogs.js:379",
    "matheuse/js/dialogs.js:184",
    "matheuse/js/dialogs.js:213"
   ]
@@ -13452,13 +13447,13 @@
  },
  "Double strikethrou&gh": {
   "where": [
-   "ecrivaine/js/dialogs.js:165"
+   "ecrivaine/js/dialogs.js:167"
   ]
  },
  "Double wave": {
   "where": [
    "ecrivaine/js/dialogs.js:93",
-   "ecrivaine/js/dialogs.js:377"
+   "ecrivaine/js/dialogs.js:379"
   ]
  },
  "Double-click a command to run it.": {
@@ -13478,7 +13473,7 @@
  },
  "Double|line spacing": {
   "where": [
-   "ecrivaine/js/dialogs.js:287"
+   "ecrivaine/js/dialogs.js:289"
   ]
  },
  "Doughnut": {
@@ -13522,7 +13517,7 @@
  },
  "Drag and Drop": {
   "where": [
-   "ecrivaine/js/editor.js:1218"
+   "ecrivaine/js/editor.js:1282"
   ]
  },
  "Drag in the worksheet to insert the AutoShape. Press Esc to cancel.": {
@@ -13638,14 +13633,14 @@
  },
  "Drop Cap": {
   "where": [
-   "ecrivaine/js/dialogs.js:843",
-   "ecrivaine/js/dialogs.js:846",
+   "ecrivaine/js/dialogs.js:845",
+   "ecrivaine/js/dialogs.js:848",
    "ecrivaine/js/dom.js:1346"
   ]
  },
  "Drop a .pptx to open it, or pictures to insert them": {
   "where": [
-   "oratrice/js/app.js:2008"
+   "oratrice/js/app.js:2135"
   ]
  },
  "Drop a document here or pick an app on the left side to create one.": {
@@ -13931,7 +13926,7 @@
  },
  "Edge": {
   "where": [
-   "ecrivaine/js/dialogs.js:924"
+   "ecrivaine/js/dialogs.js:926"
   ]
  },
  "Edit": {
@@ -14125,7 +14120,7 @@
  },
  "Effects": {
   "where": [
-   "ecrivaine/js/dialogs.js:218",
+   "ecrivaine/js/dialogs.js:220",
    "matheuse/js/dialogs.js:200",
    "oratrice/js/dialogs.js:158"
   ]
@@ -14239,7 +14234,7 @@
  },
  "En&grave": {
   "where": [
-   "ecrivaine/js/dialogs.js:165"
+   "ecrivaine/js/dialogs.js:167"
   ]
  },
  "Enable Auto&Complete for cell values": {
@@ -14564,24 +14559,24 @@
  },
  "Envelope #10": {
   "where": [
-   "ecrivaine/js/dialogs.js:735",
+   "ecrivaine/js/dialogs.js:737",
    "matheuse/js/print.js:13"
   ]
  },
  "Envelope C5": {
   "where": [
-   "ecrivaine/js/dialogs.js:735"
+   "ecrivaine/js/dialogs.js:737"
   ]
  },
  "Envelope DL": {
   "where": [
-   "ecrivaine/js/dialogs.js:735",
+   "ecrivaine/js/dialogs.js:737",
    "matheuse/js/print.js:13"
   ]
  },
  "Envelope Monarch": {
   "where": [
-   "ecrivaine/js/dialogs.js:735"
+   "ecrivaine/js/dialogs.js:737"
   ]
  },
  "Envelope options...": {
@@ -14803,7 +14798,7 @@
  },
  "Even page": {
   "where": [
-   "ecrivaine/js/dialogs.js:752",
+   "ecrivaine/js/dialogs.js:754",
    "ecrivaine/js/panes.js:481"
   ]
  },
@@ -14844,7 +14839,7 @@
  },
  "Exactly": {
   "where": [
-   "ecrivaine/js/dialogs.js:287",
+   "ecrivaine/js/dialogs.js:289",
    "ecrivaine/js/dialogs2.js:671"
   ]
  },
@@ -14885,7 +14880,7 @@
  },
  "Executive": {
   "where": [
-   "ecrivaine/js/dialogs.js:735",
+   "ecrivaine/js/dialogs.js:737",
    "matheuse/js/print.js:13"
   ]
  },
@@ -14896,7 +14891,7 @@
  },
  "Exit Edit Text": {
   "where": [
-   "oratrice/js/app.js:1870"
+   "oratrice/js/app.js:1997"
   ]
  },
  "Expand": {
@@ -14913,7 +14908,7 @@
  },
  "Expanded": {
   "where": [
-   "ecrivaine/js/dialogs.js:209"
+   "ecrivaine/js/dialogs.js:211"
   ]
  },
  "Expands an array to the specified dimensions.": {
@@ -14923,7 +14918,7 @@
  },
  "Expedition": {
   "where": [
-   "ecrivaine/js/dialogs.js:924"
+   "ecrivaine/js/dialogs.js:926"
   ]
  },
  "Expense Statement": {
@@ -15050,8 +15045,8 @@
  },
  "F&ormat ▾": {
   "where": [
-   "ecrivaine/js/dialogs.js:1006",
-   "ecrivaine/js/dialogs.js:1010",
+   "ecrivaine/js/dialogs.js:1008",
+   "ecrivaine/js/dialogs.js:1012",
    "ecrivaine/js/find.js:312"
   ]
  },
@@ -15365,7 +15360,7 @@
  },
  "Fill": {
   "where": [
-   "ecrivaine/js/dialogs.js:461",
+   "ecrivaine/js/dialogs.js:463",
    "ecrivaine/js/dialogs3.js:28",
    "ecrivaine/js/dialogs3.js:97",
    "matheuse/js/dialogs.js:153"
@@ -15702,7 +15697,7 @@
  },
  "First line": {
   "where": [
-   "ecrivaine/js/dialogs.js:279"
+   "ecrivaine/js/dialogs.js:281"
   ]
  },
  "First sheet": {
@@ -15717,7 +15712,7 @@
  },
  "First, Second, Third, ...": {
   "where": [
-   "ecrivaine/js/dialogs.js:576"
+   "ecrivaine/js/dialogs.js:578"
   ]
  },
  "Fit": {
@@ -15957,7 +15952,7 @@
  },
  "Fo&nt": {
   "where": [
-   "ecrivaine/js/dialogs.js:217"
+   "ecrivaine/js/dialogs.js:219"
   ]
  },
  "Fo&rmulas": {
@@ -15977,7 +15972,7 @@
  },
  "Follow number with:": {
   "where": [
-   "ecrivaine/js/dialogs.js:648"
+   "ecrivaine/js/dialogs.js:650"
   ]
  },
  "Followed Hyperlink": {
@@ -15995,7 +15990,7 @@
  },
  "Font &color:": {
   "where": [
-   "ecrivaine/js/dialogs.js:218"
+   "ecrivaine/js/dialogs.js:220"
   ]
  },
  "Font Color": {
@@ -16026,7 +16021,7 @@
  },
  "Font color: #{0}": {
   "where": [
-   "ecrivaine/js/dialogs.js:991",
+   "ecrivaine/js/dialogs.js:993",
    "ecrivaine/js/panes.js:378"
   ]
  },
@@ -16065,7 +16060,7 @@
  },
  "Font st&yle:": {
   "where": [
-   "ecrivaine/js/dialogs.js:217",
+   "ecrivaine/js/dialogs.js:219",
    "matheuse/js/dialogs.js:197",
    "matheuse/js/dialogs2.js:476"
   ]
@@ -16083,7 +16078,7 @@
  },
  "Font: {0}": {
   "where": [
-   "ecrivaine/js/dialogs.js:991",
+   "ecrivaine/js/dialogs.js:993",
    "ecrivaine/js/find.js:373",
    "ecrivaine/js/review.js:431"
   ]
@@ -16425,7 +16420,7 @@
    "common/minibar.js:105",
    "ecrivaine/js/app.js:290",
    "ecrivaine/js/commands.js:266",
-   "ecrivaine/js/dialogs.js:1009"
+   "ecrivaine/js/dialogs.js:1011"
   ]
  },
  "Formatting cells": {
@@ -16445,7 +16440,7 @@
  },
  "Formatting exceptions": {
   "where": [
-   "ecrivaine/js/dialogs.js:313"
+   "ecrivaine/js/dialogs.js:315"
   ]
  },
  "Formatting in use": {
@@ -16637,7 +16632,7 @@
  },
  "From &text:": {
   "where": [
-   "ecrivaine/js/dialogs.js:783"
+   "ecrivaine/js/dialogs.js:785"
   ]
  },
  "From AutoContent wizard...": {
@@ -16716,7 +16711,7 @@
  },
  "From edge: &Header:": {
   "where": [
-   "ecrivaine/js/dialogs.js:775"
+   "ecrivaine/js/dialogs.js:777"
   ]
  },
  "From existing document...": {
@@ -16802,6 +16797,11 @@
    "oratrice/js/commands.js:68"
   ]
  },
+ "GPL-3.0 / Apache-2.0": {
+  "where": [
+   "index.html:190"
+  ]
+ },
  "Gears": {
   "where": [
    "common/clipart.js:12"
@@ -16810,7 +16810,7 @@
  "General": {
   "where": [
    "common/dialogs.js:429",
-   "ecrivaine/js/dialogs.js:312",
+   "ecrivaine/js/dialogs.js:314",
    "ecrivaine/js/dialogs2.js:292",
    "ecrivaine/js/dialogs3.js:595"
   ]
@@ -16901,7 +16901,7 @@
  },
  "Glass buttons and dialogs. The menus stay the blue of Office 2003.": {
   "where": [
-   "common/suite.js:528"
+   "common/suite.js:537"
   ]
  },
  "Globe": {
@@ -17010,27 +17010,27 @@
  },
  "Golden Gate": {
   "where": [
-   "common/suite.js:524"
+   "common/suite.js:533"
   ]
  },
  "Golden Gate (Dark)": {
   "where": [
-   "common/suite.js:525"
+   "common/suite.js:534"
   ]
  },
  "Golden Gate (Follow VS Code Color Theme)": {
   "where": [
-   "common/suite.js:526"
+   "common/suite.js:535"
   ]
  },
  "Golden Gate in Puppertino dark colours. Pages, the sheet and slides stay light.": {
   "where": [
-   "common/suite.js:525"
+   "common/suite.js:534"
   ]
  },
  "Golden Gate in the colours of the current VS Code theme. Glass follows light or dark.": {
   "where": [
-   "common/suite.js:526"
+   "common/suite.js:535"
   ]
  },
  "Good afternoon! I'm Nikki. I'll keep you company while you work.": {
@@ -17153,7 +17153,7 @@
  },
  "Gri&d": {
   "where": [
-   "ecrivaine/js/dialogs.js:414"
+   "ecrivaine/js/dialogs.js:416"
   ]
  },
  "Grid and Guides": {
@@ -17229,7 +17229,7 @@
  },
  "Gutter pos&ition:": {
   "where": [
-   "ecrivaine/js/dialogs.js:773"
+   "ecrivaine/js/dialogs.js:775"
   ]
  },
  "H&eader:": {
@@ -17244,7 +17244,7 @@
  },
  "H&eight:": {
   "where": [
-   "ecrivaine/js/dialogs.js:774",
+   "ecrivaine/js/dialogs.js:776",
    "ecrivaine/js/dialogs3.js:98",
    "matheuse/js/drawing.js:522",
    "oratrice/js/dialogs.js:489"
@@ -17262,7 +17262,7 @@
  },
  "H&orizontal": {
   "where": [
-   "ecrivaine/js/dialogs.js:902"
+   "ecrivaine/js/dialogs.js:904"
   ]
  },
  "HG Gothic E": {
@@ -17308,7 +17308,7 @@
  },
  "Hanging": {
   "where": [
-   "ecrivaine/js/dialogs.js:279"
+   "ecrivaine/js/dialogs.js:281"
   ]
  },
  "Hanging Indent": {
@@ -17390,7 +17390,7 @@
  },
  "Headers and footers": {
   "where": [
-   "ecrivaine/js/dialogs.js:775"
+   "ecrivaine/js/dialogs.js:777"
   ]
  },
  "Headers and footers could not be read": {
@@ -17422,7 +17422,7 @@
  },
  "Heading 1 style": {
   "where": [
-   "ecrivaine/js/dialogs.js:931"
+   "ecrivaine/js/dialogs.js:933"
   ]
  },
  "Heading 1, 2, 3": {
@@ -17438,7 +17438,7 @@
  },
  "Heading 2 style": {
   "where": [
-   "ecrivaine/js/dialogs.js:931"
+   "ecrivaine/js/dialogs.js:933"
   ]
  },
  "Heading 3": {
@@ -17764,7 +17764,7 @@
  },
  "Hyperlink": {
   "where": [
-   "ecrivaine/js/dialogs.js:931",
+   "ecrivaine/js/dialogs.js:933",
    "ecrivaine/js/panes.js:107",
    "matheuse/js/dialogs.js:934",
    "matheuse/js/panes.js:136"
@@ -17819,7 +17819,7 @@
  },
  "I, II, III, ...": {
   "where": [
-   "ecrivaine/js/dialogs.js:576",
+   "ecrivaine/js/dialogs.js:578",
    "ecrivaine/js/dialogs2.js:93",
    "ecrivaine/js/dialogs2.js:148",
    "ecrivaine/js/dialogs2.js:191"
@@ -17928,7 +17928,7 @@
  },
  "In &margin": {
   "where": [
-   "ecrivaine/js/dialogs.js:838"
+   "ecrivaine/js/dialogs.js:840"
   ]
  },
  "In (no file):": {
@@ -18097,7 +18097,7 @@
  },
  "Indentation": {
   "where": [
-   "ecrivaine/js/dialogs.js:312"
+   "ecrivaine/js/dialogs.js:314"
   ]
  },
  "Indentation:": {
@@ -18128,7 +18128,7 @@
  },
  "Industrial": {
   "where": [
-   "ecrivaine/js/dialogs.js:925"
+   "ecrivaine/js/dialogs.js:927"
   ]
  },
  "Information": {
@@ -18725,7 +18725,7 @@
  },
  "Inset": {
   "where": [
-   "ecrivaine/js/dialogs.js:377"
+   "ecrivaine/js/dialogs.js:379"
   ]
  },
  "Inside": {
@@ -18747,13 +18747,13 @@
  "Inside Horizontal Border": {
   "where": [
    "ecrivaine/js/app.js:213",
-   "ecrivaine/js/dialogs.js:398"
+   "ecrivaine/js/dialogs.js:400"
   ]
  },
  "Inside Vertical Border": {
   "where": [
    "ecrivaine/js/app.js:213",
-   "ecrivaine/js/dialogs.js:398"
+   "ecrivaine/js/dialogs.js:400"
   ]
  },
  "Inside horizontal": {
@@ -18773,7 +18773,7 @@
  },
  "Inside:": {
   "where": [
-   "ecrivaine/js/dialogs.js:747"
+   "ecrivaine/js/dialogs.js:749"
   ]
  },
  "Insights": {
@@ -19033,9 +19033,9 @@
  "Italic": {
   "where": [
    "ecrivaine/js/commands.js:330",
-   "ecrivaine/js/dialogs.js:160",
-   "ecrivaine/js/dialogs.js:981",
-   "ecrivaine/js/dialogs.js:991"
+   "ecrivaine/js/dialogs.js:162",
+   "ecrivaine/js/dialogs.js:983",
+   "ecrivaine/js/dialogs.js:993"
   ]
  },
  "Item, Add": {
@@ -19146,7 +19146,7 @@
  },
  "Journal": {
   "where": [
-   "ecrivaine/js/dialogs.js:925"
+   "ecrivaine/js/dialogs.js:927"
   ]
  },
  "Justification": {
@@ -19156,15 +19156,15 @@
  },
  "Justified": {
   "where": [
-   "ecrivaine/js/dialogs.js:275",
-   "ecrivaine/js/dialogs.js:756",
+   "ecrivaine/js/dialogs.js:277",
+   "ecrivaine/js/dialogs.js:758",
    "ecrivaine/js/panes.js:385"
   ]
  },
  "Justify": {
   "where": [
    "ecrivaine/js/commands.js:359",
-   "ecrivaine/js/dialogs.js:981",
+   "ecrivaine/js/dialogs.js:983",
    "matheuse/js/app.js:932",
    "matheuse/js/dialogs.js:153"
   ]
@@ -19176,7 +19176,7 @@
  },
  "Keep with ne&xt": {
   "where": [
-   "ecrivaine/js/dialogs.js:310"
+   "ecrivaine/js/dialogs.js:312"
   ]
  },
  "Keep with next": {
@@ -19294,7 +19294,7 @@
  },
  "Land&scape": {
   "where": [
-   "ecrivaine/js/dialogs.js:746"
+   "ecrivaine/js/dialogs.js:748"
   ]
  },
  "Landscape": {
@@ -19306,8 +19306,8 @@
   "where": [
    "common/vb-dom-ref.js:84",
    "ecrivaine/js/app.js:468",
-   "ecrivaine/js/dialogs.js:1039",
-   "ecrivaine/js/dialogs.js:1040"
+   "ecrivaine/js/dialogs.js:1041",
+   "ecrivaine/js/dialogs.js:1042"
   ]
  },
  "Language:": {
@@ -19337,7 +19337,7 @@
  },
  "Las Vegas Lights": {
   "where": [
-   "ecrivaine/js/dialogs.js:215"
+   "ecrivaine/js/dialogs.js:217"
   ]
  },
  "Last &Viewed": {
@@ -19445,7 +19445,7 @@
  },
  "Layout:": {
   "where": [
-   "ecrivaine/js/dialogs.js:905",
+   "ecrivaine/js/dialogs.js:907",
    "ecrivaine/js/panes.js:487"
   ]
  },
@@ -19458,12 +19458,12 @@
  },
  "Le&vel": {
   "where": [
-   "ecrivaine/js/dialogs.js:648"
+   "ecrivaine/js/dialogs.js:650"
   ]
  },
  "Leader": {
   "where": [
-   "ecrivaine/js/dialogs.js:356"
+   "ecrivaine/js/dialogs.js:358"
   ]
  },
  "Leaf": {
@@ -19486,9 +19486,9 @@
  "Left": {
   "where": [
    "common/charts.js:397",
-   "ecrivaine/js/dialogs.js:275",
-   "ecrivaine/js/dialogs.js:579",
-   "ecrivaine/js/dialogs.js:742"
+   "ecrivaine/js/dialogs.js:277",
+   "ecrivaine/js/dialogs.js:581",
+   "ecrivaine/js/dialogs.js:744"
   ]
  },
  "Left (Indent)": {
@@ -19505,7 +19505,7 @@
  "Left Border": {
   "where": [
    "ecrivaine/js/app.js:213",
-   "ecrivaine/js/dialogs.js:398",
+   "ecrivaine/js/dialogs.js:400",
    "matheuse/js/app.js:592",
    "oratrice/js/app.js:189"
   ]
@@ -19610,7 +19610,7 @@
  },
  "Legal": {
   "where": [
-   "ecrivaine/js/dialogs.js:735",
+   "ecrivaine/js/dialogs.js:737",
    "matheuse/js/print.js:13"
   ]
  },
@@ -19648,7 +19648,7 @@
  },
  "Letter": {
   "where": [
-   "ecrivaine/js/dialogs.js:735",
+   "ecrivaine/js/dialogs.js:737",
    "ecrivaine/js/dialogs3.js:186",
    "matheuse/js/print.js:13"
   ]
@@ -19768,7 +19768,7 @@
  "Level {0}": {
   "where": [
    "ecrivaine/js/app.js:302",
-   "ecrivaine/js/dialogs.js:276",
+   "ecrivaine/js/dialogs.js:278",
    "ecrivaine/js/panes.js:401"
   ]
  },
@@ -19789,7 +19789,7 @@
  },
  "Li&ne spacing:": {
   "where": [
-   "ecrivaine/js/dialogs.js:312"
+   "ecrivaine/js/dialogs.js:314"
   ]
  },
  "Lifted": {
@@ -19874,7 +19874,7 @@
  },
  "Lin&k level to style:": {
   "where": [
-   "ecrivaine/js/dialogs.js:644"
+   "ecrivaine/js/dialogs.js:646"
   ]
  },
  "Lin&ks...": {
@@ -19893,7 +19893,7 @@
  },
  "Line &Numbers...": {
   "where": [
-   "ecrivaine/js/dialogs.js:775"
+   "ecrivaine/js/dialogs.js:777"
   ]
  },
  "Line &Spacing...": {
@@ -19903,7 +19903,7 @@
  },
  "Line &between": {
   "where": [
-   "ecrivaine/js/dialogs.js:662"
+   "ecrivaine/js/dialogs.js:664"
   ]
  },
  "Line Break": {
@@ -19932,7 +19932,7 @@
  },
  "Line Numbers": {
   "where": [
-   "ecrivaine/js/dialogs.js:783"
+   "ecrivaine/js/dialogs.js:785"
   ]
  },
  "Line Spacing": {
@@ -19958,7 +19958,7 @@
  },
  "Line and &Page Breaks": {
   "where": [
-   "ecrivaine/js/dialogs.js:313"
+   "ecrivaine/js/dialogs.js:315"
   ]
  },
  "Line and Page Breaks:": {
@@ -20096,7 +20096,7 @@
  "List": {
   "where": [
    "common/smartart.js:465",
-   "ecrivaine/js/dialogs.js:968",
+   "ecrivaine/js/dialogs.js:970",
    "ecrivaine/js/dialogs3.js:711",
    "matheuse/js/app.js:576"
   ]
@@ -20138,7 +20138,7 @@
  },
  "List numbering": {
   "where": [
-   "ecrivaine/js/dialogs.js:544"
+   "ecrivaine/js/dialogs.js:546"
   ]
  },
  "List numbering could not be kept": {
@@ -20317,42 +20317,42 @@
  },
  "Lowered": {
   "where": [
-   "ecrivaine/js/dialogs.js:211"
+   "ecrivaine/js/dialogs.js:213"
   ]
  },
  "Lt Dwn Diagonal": {
   "where": [
-   "ecrivaine/js/dialogs.js:379"
+   "ecrivaine/js/dialogs.js:381"
   ]
  },
  "Lt Grid": {
   "where": [
-   "ecrivaine/js/dialogs.js:379"
+   "ecrivaine/js/dialogs.js:381"
   ]
  },
  "Lt Horizontal": {
   "where": [
-   "ecrivaine/js/dialogs.js:379"
+   "ecrivaine/js/dialogs.js:381"
   ]
  },
  "Lt Trellis": {
   "where": [
-   "ecrivaine/js/dialogs.js:379"
+   "ecrivaine/js/dialogs.js:381"
   ]
  },
  "Lt Up Diagonal": {
   "where": [
-   "ecrivaine/js/dialogs.js:379"
+   "ecrivaine/js/dialogs.js:381"
   ]
  },
  "Lt Vertical": {
   "where": [
-   "ecrivaine/js/dialogs.js:379"
+   "ecrivaine/js/dialogs.js:381"
   ]
  },
  "Luna windows and menus, on the classic blue toolbars.": {
   "where": [
-   "common/suite.js:529"
+   "common/suite.js:538"
   ]
  },
  "M&acros in:": {
@@ -20638,12 +20638,12 @@
  },
  "Marching Black Ants": {
   "where": [
-   "ecrivaine/js/dialogs.js:215"
+   "ecrivaine/js/dialogs.js:217"
   ]
  },
  "Marching Red Ants": {
   "where": [
-   "ecrivaine/js/dialogs.js:215"
+   "ecrivaine/js/dialogs.js:217"
   ]
  },
  "Margin": {
@@ -20659,7 +20659,7 @@
  },
  "Margins": {
   "where": [
-   "ecrivaine/js/dialogs.js:773",
+   "ecrivaine/js/dialogs.js:775",
    "ecrivaine/js/ribbon.js:45",
    "matheuse/js/dialogs3.js:426",
    "matheuse/js/ribbon.js:52"
@@ -20703,7 +20703,7 @@
  },
  "Mark selected text as:": {
   "where": [
-   "ecrivaine/js/dialogs.js:1039"
+   "ecrivaine/js/dialogs.js:1041"
   ]
  },
  "Markdown (*.md)": {
@@ -20966,7 +20966,7 @@
    "common/core.js:12",
    "common/host-audit.js:343",
    "common/host-audit.js:350",
-   "common/suite.js:1212"
+   "common/suite.js:1221"
   ]
  },
  "Melina Office Visual Basic": {
@@ -21141,7 +21141,7 @@
  },
  "Mirror margins": {
   "where": [
-   "ecrivaine/js/dialogs.js:747"
+   "ecrivaine/js/dialogs.js:749"
   ]
  },
  "Miscellaneous Symbols": {
@@ -21203,8 +21203,8 @@
  },
  "Modify Style": {
   "where": [
-   "ecrivaine/js/dialogs.js:1008",
-   "ecrivaine/js/dialogs.js:1016",
+   "ecrivaine/js/dialogs.js:1010",
+   "ecrivaine/js/dialogs.js:1018",
    "matheuse/js/dialogs2.js:603"
   ]
  },
@@ -21326,8 +21326,8 @@
  },
  "Move": {
   "where": [
-   "ecrivaine/js/editor.js:1218",
-   "matheuse/js/clipboard.js:422"
+   "ecrivaine/js/editor.js:1282",
+   "matheuse/js/clipboard.js:660"
   ]
  },
  "Move &but don't size with cells": {
@@ -21462,7 +21462,7 @@
  },
  "Multiple": {
   "where": [
-   "ecrivaine/js/dialogs.js:287"
+   "ecrivaine/js/dialogs.js:289"
   ]
  },
  "Multiple Pages": {
@@ -21502,12 +21502,12 @@
  },
  "N&o watermark": {
   "where": [
-   "ecrivaine/js/dialogs.js:891"
+   "ecrivaine/js/dialogs.js:893"
   ]
  },
  "N&one": {
   "where": [
-   "ecrivaine/js/dialogs.js:414",
+   "ecrivaine/js/dialogs.js:416",
    "matheuse/js/dialogs.js:593"
   ]
  },
@@ -21665,7 +21665,7 @@
  },
  "Network": {
   "where": [
-   "ecrivaine/js/dialogs.js:925"
+   "ecrivaine/js/dialogs.js:927"
   ]
  },
  "Never": {
@@ -21732,7 +21732,7 @@
  },
  "New Document": {
   "where": [
-   "common/suite.js:1040",
+   "common/suite.js:1049",
    "ecrivaine/js/panes.js:81"
   ]
  },
@@ -21748,7 +21748,7 @@
  },
  "New Presentation": {
   "where": [
-   "common/suite.js:1040",
+   "common/suite.js:1049",
    "oratrice/js/panes.js:544"
   ]
  },
@@ -21772,14 +21772,14 @@
  },
  "New Spreadsheet": {
   "where": [
-   "common/suite.js:1040"
+   "common/suite.js:1049"
   ]
  },
  "New Style": {
   "where": [
    "ecrivaine/js/app.js:408",
-   "ecrivaine/js/dialogs.js:1008",
-   "ecrivaine/js/dialogs.js:1016"
+   "ecrivaine/js/dialogs.js:1010",
+   "ecrivaine/js/dialogs.js:1018"
   ]
  },
  "New Style...": {
@@ -21821,7 +21821,7 @@
  },
  "New column": {
   "where": [
-   "ecrivaine/js/dialogs.js:752",
+   "ecrivaine/js/dialogs.js:754",
    "ecrivaine/js/panes.js:481"
   ]
  },
@@ -21842,7 +21842,7 @@
  },
  "New page": {
   "where": [
-   "ecrivaine/js/dialogs.js:752",
+   "ecrivaine/js/dialogs.js:754",
    "ecrivaine/js/panes.js:481"
   ]
  },
@@ -21958,7 +21958,7 @@
    "oratrice/js/dialogs.js:294"
   ]
  },
- "Nikki (暖暖), an optional assistant, is shown from {0}. Her name and likeness are the copyright of Papergames (叠纸), also known as Infold. Melina Office is not affiliated with them. That sprite is not covered by the Apache License and is not licensed for commercial use.": {
+ "Nikki (暖暖), an optional assistant, is shown from {0}. Her name and likeness are the copyright of Papergames (叠纸), also known as Infold. Melina Office is not affiliated with them. That sprite is not covered by these licenses and is not licensed for commercial use.": {
   "where": [
    "common/ui.js:1529",
    "index.html:548"
@@ -22016,8 +22016,8 @@
   "where": [
    "common/ui.js:1767",
    "common/ui.js:1995",
-   "ecrivaine/js/dialogs.js:451",
-   "ecrivaine/js/dialogs.js:461"
+   "ecrivaine/js/dialogs.js:453",
+   "ecrivaine/js/dialogs.js:463"
   ]
  },
  "No Format Set": {
@@ -22209,7 +22209,7 @@
  },
  "No unsaved versions are waiting.": {
   "where": [
-   "common/suite.js:1208"
+   "common/suite.js:1217"
   ]
  },
  "No-Width Non Break": {
@@ -22246,16 +22246,16 @@
   "where": [
    "common/charts.js:397",
    "ecrivaine/js/app.js:197",
-   "ecrivaine/js/dialogs.js:518",
+   "ecrivaine/js/dialogs.js:520",
    "matheuse/js/dialogs.js:31"
   ]
  },
  "Normal": {
   "where": [
    "ecrivaine/js/commands.js:373",
-   "ecrivaine/js/dialogs.js:209",
    "ecrivaine/js/dialogs.js:211",
-   "ecrivaine/js/dialogs.js:747"
+   "ecrivaine/js/dialogs.js:213",
+   "ecrivaine/js/dialogs.js:749"
   ]
  },
  "Normal View": {
@@ -22285,7 +22285,7 @@
  },
  "Not Bold": {
   "where": [
-   "ecrivaine/js/dialogs.js:991",
+   "ecrivaine/js/dialogs.js:993",
    "ecrivaine/js/find.js:373"
   ]
  },
@@ -22296,7 +22296,7 @@
  },
  "Not Italic": {
   "where": [
-   "ecrivaine/js/dialogs.js:991",
+   "ecrivaine/js/dialogs.js:993",
    "ecrivaine/js/find.js:373"
   ]
  },
@@ -22422,7 +22422,7 @@
  },
  "Nothing": {
   "where": [
-   "ecrivaine/js/dialogs.js:583"
+   "ecrivaine/js/dialogs.js:585"
   ]
  },
  "Nothing drops the undo stack alone.": {
@@ -22547,7 +22547,7 @@
  },
  "Number f&ormat:": {
   "where": [
-   "ecrivaine/js/dialogs.js:644",
+   "ecrivaine/js/dialogs.js:646",
    "ecrivaine/js/dialogs2.js:201"
   ]
  },
@@ -22578,7 +22578,7 @@
  },
  "Number position": {
   "where": [
-   "ecrivaine/js/dialogs.js:648"
+   "ecrivaine/js/dialogs.js:650"
   ]
  },
  "Number stored as &text": {
@@ -22611,7 +22611,7 @@
  },
  "Numbering:": {
   "where": [
-   "ecrivaine/js/dialogs.js:783",
+   "ecrivaine/js/dialogs.js:785",
    "ecrivaine/js/dialogs2.js:201"
   ]
  },
@@ -22632,7 +22632,7 @@
  },
  "O&ne": {
   "where": [
-   "ecrivaine/js/dialogs.js:666"
+   "ecrivaine/js/dialogs.js:668"
   ]
  },
  "O&ne color": {
@@ -22652,7 +22652,7 @@
  },
  "O&utline Numbered": {
   "where": [
-   "ecrivaine/js/dialogs.js:544"
+   "ecrivaine/js/dialogs.js:546"
   ]
  },
  "O&ver, then down": {
@@ -22774,7 +22774,7 @@
  },
  "Odd page": {
   "where": [
-   "ecrivaine/js/dialogs.js:752",
+   "ecrivaine/js/dialogs.js:754",
    "ecrivaine/js/panes.js:481"
   ]
  },
@@ -22979,7 +22979,7 @@
  },
  "One, Two, Three, ...": {
   "where": [
-   "ecrivaine/js/dialogs.js:576"
+   "ecrivaine/js/dialogs.js:578"
   ]
  },
  "Only comments can be added to this protected document.": {
@@ -23043,7 +23043,7 @@
  "Open list": {
   "where": [
    "common/ui.js:406",
-   "ecrivaine/js/dialogs.js:120",
+   "ecrivaine/js/dialogs.js:122",
    "oratrice/js/dialogs.js:80"
   ]
  },
@@ -23053,15 +23053,9 @@
    "index.html:545"
   ]
  },
- "Open source under the Apache License 2.0, provided as is, without warranty. Melina Office is an independent project. Product names in its documentation are trademarks of their owners; Melina Office is not affiliated with them.": {
-  "where": [
-   "common/ui.js:1528",
-   "index.html:547"
-  ]
- },
  "Open the unsaved version": {
   "where": [
-   "common/suite.js:1201"
+   "common/suite.js:1210"
   ]
  },
  "Open the version saved before the changes": {
@@ -23086,7 +23080,7 @@
  },
  "Open “{0}” from the Explorer.": {
   "where": [
-   "common/suite.js:672"
+   "common/suite.js:681"
   ]
  },
  "Open, Close": {
@@ -23118,7 +23112,7 @@
  },
  "Opening the file. Please wait...": {
   "where": [
-   "common/suite.js:891"
+   "common/suite.js:900"
   ]
  },
  "Opening {0}...": {
@@ -23174,7 +23168,7 @@
  },
  "Options": {
   "where": [
-   "ecrivaine/js/dialogs.js:843",
+   "ecrivaine/js/dialogs.js:845",
    "ecrivaine/js/dialogs2.js:223",
    "ecrivaine/js/dialogs2.js:374",
    "ecrivaine/js/dialogs2.js:666"
@@ -23262,7 +23256,7 @@
  },
  "Orientation": {
   "where": [
-   "ecrivaine/js/dialogs.js:773",
+   "ecrivaine/js/dialogs.js:775",
    "ecrivaine/js/vb-dom-ref.js:476",
    "matheuse/js/dialogs.js:175",
    "matheuse/js/dialogs2.js:73"
@@ -23291,7 +23285,7 @@
  },
  "Original format": {
   "where": [
-   "ecrivaine/js/dialogs.js:595"
+   "ecrivaine/js/dialogs.js:597"
   ]
  },
  "Original size — Height: {0}, Width: {1}": {
@@ -23375,7 +23369,7 @@
  },
  "Outline Numbered": {
   "where": [
-   "ecrivaine/js/dialogs.js:560"
+   "ecrivaine/js/dialogs.js:562"
   ]
  },
  "Outline Settings": {
@@ -23457,7 +23451,7 @@
  },
  "Outset": {
   "where": [
-   "ecrivaine/js/dialogs.js:377"
+   "ecrivaine/js/dialogs.js:379"
   ]
  },
  "Outside": {
@@ -23479,7 +23473,7 @@
  },
  "Outside:": {
   "where": [
-   "ecrivaine/js/dialogs.js:747"
+   "ecrivaine/js/dialogs.js:749"
   ]
  },
  "Oval": {
@@ -23533,7 +23527,7 @@
  },
  "P&icture watermark": {
   "where": [
-   "ecrivaine/js/dialogs.js:891"
+   "ecrivaine/js/dialogs.js:893"
   ]
  },
  "P&icture...": {
@@ -23549,7 +23543,7 @@
  },
  "P&ortrait": {
   "where": [
-   "ecrivaine/js/dialogs.js:746"
+   "ecrivaine/js/dialogs.js:748"
   ]
  },
  "P&rint:": {
@@ -23591,7 +23585,7 @@
  "Page": {
   "where": [
    "ecrivaine/js/app.js:466",
-   "ecrivaine/js/dialogs.js:775",
+   "ecrivaine/js/dialogs.js:777",
    "ecrivaine/js/dialogs3.js:61",
    "ecrivaine/js/dialogs3.js:62"
   ]
@@ -23623,7 +23617,7 @@
  },
  "Page &break before": {
   "where": [
-   "ecrivaine/js/dialogs.js:310"
+   "ecrivaine/js/dialogs.js:312"
   ]
  },
  "Page / pages": {
@@ -23705,8 +23699,8 @@
  },
  "Page Setup": {
   "where": [
-   "ecrivaine/js/dialogs.js:786",
-   "ecrivaine/js/dialogs.js:801",
+   "ecrivaine/js/dialogs.js:788",
+   "ecrivaine/js/dialogs.js:803",
    "ecrivaine/js/dom.js:2202",
    "ecrivaine/js/ribbon.js:45"
   ]
@@ -23820,7 +23814,7 @@
  "Pages": {
   "where": [
    "common/dialogs.js:363",
-   "ecrivaine/js/dialogs.js:773",
+   "ecrivaine/js/dialogs.js:775",
    "ecrivaine/js/dialogs3.js:321",
    "ecrivaine/js/ribbon.js:31"
   ]
@@ -23832,13 +23826,13 @@
  },
  "Pagination": {
   "where": [
-   "ecrivaine/js/dialogs.js:313"
+   "ecrivaine/js/dialogs.js:315"
   ]
  },
  "Palatino Linotype": {
   "where": [
    "common/core.js:822",
-   "ecrivaine/js/dialogs.js:926"
+   "ecrivaine/js/dialogs.js:928"
   ]
  },
  "Pale Blue": {
@@ -23853,7 +23847,7 @@
  },
  "Pape&r size:": {
   "where": [
-   "ecrivaine/js/dialogs.js:774"
+   "ecrivaine/js/dialogs.js:776"
   ]
  },
  "Paper bag": {
@@ -23868,7 +23862,7 @@
  },
  "Paper source": {
   "where": [
-   "ecrivaine/js/dialogs.js:774"
+   "ecrivaine/js/dialogs.js:776"
   ]
  },
  "Paper:": {
@@ -23879,9 +23873,9 @@
  "Paragraph": {
   "where": [
    "common/dialogs.js:16",
-   "ecrivaine/js/dialogs.js:316",
-   "ecrivaine/js/dialogs.js:336",
-   "ecrivaine/js/dialogs.js:442"
+   "ecrivaine/js/dialogs.js:318",
+   "ecrivaine/js/dialogs.js:338",
+   "ecrivaine/js/dialogs.js:444"
   ]
  },
  "Paragraph Formatting": {
@@ -24048,8 +24042,8 @@
   "where": [
    "ecrivaine/js/dom-console.js:640",
    "ecrivaine/js/dom-console.js:707",
-   "ecrivaine/js/editor.js:1188",
-   "ecrivaine/js/editor.js:1195"
+   "ecrivaine/js/editor.js:1229",
+   "ecrivaine/js/editor.js:1252"
   ]
  },
  "Paste &Link": {
@@ -24114,7 +24108,7 @@
  "Paste Special": {
   "where": [
    "ecrivaine/js/dialogs3.js:740",
-   "matheuse/js/clipboard.js:190",
+   "matheuse/js/clipboard.js:204",
    "matheuse/js/dialogs.js:595",
    "matheuse/js/panes.js:130"
   ]
@@ -24132,7 +24126,7 @@
  },
  "Paste as &Unformatted Text": {
   "where": [
-   "oratrice/js/app.js:1821"
+   "oratrice/js/app.js:1949"
   ]
  },
  "Paste as Hyperlink": {
@@ -24193,7 +24187,7 @@
  },
  "Patterns": {
   "where": [
-   "ecrivaine/js/dialogs.js:461",
+   "ecrivaine/js/dialogs.js:463",
    "matheuse/js/dialogs.js:282",
    "matheuse/js/dialogs2.js:481",
    "matheuse/js/dialogs2.js:577"
@@ -24347,7 +24341,7 @@
   "where": [
    "ecrivaine/js/app.js:300",
    "ecrivaine/js/commands.js:266",
-   "ecrivaine/js/dialogs.js:905",
+   "ecrivaine/js/dialogs.js:907",
    "ecrivaine/js/dialogs3.js:18"
   ]
  },
@@ -24391,7 +24385,7 @@
  },
  "Picture selected": {
   "where": [
-   "ecrivaine/js/dialogs.js:893",
+   "ecrivaine/js/dialogs.js:895",
    "ecrivaine/js/dialogs3.js:155"
   ]
  },
@@ -24528,7 +24522,7 @@
  },
  "Please enter a name for the style.": {
   "where": [
-   "ecrivaine/js/dialogs.js:1012"
+   "ecrivaine/js/dialogs.js:1014"
   ]
  },
  "Please select a document type to help improve the formatting process:": {
@@ -24551,7 +24545,7 @@
  },
  "Poi&nts and above": {
   "where": [
-   "ecrivaine/js/dialogs.js:219"
+   "ecrivaine/js/dialogs.js:221"
   ]
  },
  "Point spacing stores points. A percent spacing value fails to read. LineRuleWithin is -1 for a multiple and 0 for points.": {
@@ -24640,7 +24634,7 @@
  },
  "Position": {
   "where": [
-   "ecrivaine/js/dialogs.js:843",
+   "ecrivaine/js/dialogs.js:845",
    "ecrivaine/js/review.js:429",
    "oratrice/js/dialogs.js:530"
   ]
@@ -24808,7 +24802,7 @@
  },
  "Presets": {
   "where": [
-   "ecrivaine/js/dialogs.js:703",
+   "ecrivaine/js/dialogs.js:705",
    "matheuse/js/dialogs.js:240"
   ]
  },
@@ -24820,9 +24814,9 @@
  "Preview": {
   "where": [
    "common/charts.js:438",
-   "ecrivaine/js/dialogs.js:222",
-   "ecrivaine/js/dialogs.js:312",
-   "ecrivaine/js/dialogs.js:428"
+   "ecrivaine/js/dialogs.js:224",
+   "ecrivaine/js/dialogs.js:314",
+   "ecrivaine/js/dialogs.js:430"
   ]
  },
  "Preview Results": {
@@ -25021,8 +25015,8 @@
  },
  "Printed Watermark": {
   "where": [
-   "ecrivaine/js/dialogs.js:904",
-   "ecrivaine/js/dialogs.js:910"
+   "ecrivaine/js/dialogs.js:906",
+   "ecrivaine/js/dialogs.js:912"
   ]
  },
  "Printer": {
@@ -25136,7 +25130,7 @@
  },
  "Properties": {
   "where": [
-   "ecrivaine/js/dialogs.js:1009",
+   "ecrivaine/js/dialogs.js:1011",
    "ecrivaine/js/ribbon.js:88",
    "matheuse/js/dialogs.js:696",
    "matheuse/js/drawing.js:528"
@@ -25222,6 +25216,12 @@
  "Provide feedback with so&und": {
   "where": [
    "ecrivaine/js/dialogs3.js:595"
+  ]
+ },
+ "Provided as is, without warranty. Melina Office is an independent project. Product names in its documentation are trademarks of their owners; Melina Office is not affiliated with them.": {
+  "where": [
+   "common/ui.js:1528",
+   "index.html:547"
   ]
  },
  "Public Ecrivaine As Object": {
@@ -25472,7 +25472,7 @@
  },
  "R&estart numbering": {
   "where": [
-   "ecrivaine/js/dialogs.js:536"
+   "ecrivaine/js/dialogs.js:538"
   ]
  },
  "R&otate text within AutoShape by 90°": {
@@ -25513,7 +25513,7 @@
  },
  "Raised": {
   "where": [
-   "ecrivaine/js/dialogs.js:211"
+   "ecrivaine/js/dialogs.js:213"
   ]
  },
  "Random Bars": {
@@ -25754,7 +25754,7 @@
  },
  "Recovered the unsaved changes. Save the presentation to keep them.": {
   "where": [
-   "oratrice/js/app.js:2381"
+   "oratrice/js/app.js:2508"
   ]
  },
  "Recovered the unsaved changes. Save the workbook to keep them.": {
@@ -25895,7 +25895,7 @@
  },
  "Regular": {
   "where": [
-   "ecrivaine/js/dialogs.js:160",
+   "ecrivaine/js/dialogs.js:162",
    "matheuse/js/dialogs.js:180",
    "matheuse/js/dialogs2.js:472",
    "matheuse/js/dialogs3.js:442"
@@ -25908,7 +25908,7 @@
  },
  "Regular Text Sample — the quick brown fox jumps over the lazy dog.": {
   "where": [
-   "ecrivaine/js/dialogs.js:931"
+   "ecrivaine/js/dialogs.js:933"
   ]
  },
  "Rehearsal": {
@@ -26314,7 +26314,7 @@
  },
  "Resize Picture": {
   "where": [
-   "ecrivaine/js/editor.js:1495"
+   "ecrivaine/js/editor.js:1562"
   ]
  },
  "Resize Table": {
@@ -26339,12 +26339,12 @@
  },
  "Restart each &page": {
   "where": [
-   "ecrivaine/js/dialogs.js:782"
+   "ecrivaine/js/dialogs.js:784"
   ]
  },
  "Restart each &section": {
   "where": [
-   "ecrivaine/js/dialogs.js:782"
+   "ecrivaine/js/dialogs.js:784"
   ]
  },
  "Restart each page": {
@@ -28073,12 +28073,12 @@
  },
  "Ribbon 2010": {
   "where": [
-   "common/suite.js:527"
+   "common/suite.js:536"
   ]
  },
  "Rice Paper": {
   "where": [
-   "ecrivaine/js/dialogs.js:926"
+   "ecrivaine/js/dialogs.js:928"
   ]
  },
  "Rich Text Format (*.rtf)": {
@@ -28094,8 +28094,8 @@
  "Right": {
   "where": [
    "common/charts.js:397",
-   "ecrivaine/js/dialogs.js:275",
-   "ecrivaine/js/dialogs.js:579",
+   "ecrivaine/js/dialogs.js:277",
+   "ecrivaine/js/dialogs.js:581",
    "ecrivaine/js/dialogs2.js:53"
   ]
  },
@@ -28113,7 +28113,7 @@
  "Right Border": {
   "where": [
    "ecrivaine/js/app.js:213",
-   "ecrivaine/js/dialogs.js:398",
+   "ecrivaine/js/dialogs.js:400",
    "matheuse/js/app.js:592",
    "oratrice/js/app.js:189"
   ]
@@ -28515,7 +28515,7 @@
  },
  "S&cale:": {
   "where": [
-   "ecrivaine/js/dialogs.js:219"
+   "ecrivaine/js/dialogs.js:221"
   ]
  },
  "S&et cell:": {
@@ -28530,12 +28530,12 @@
  },
  "S&hadow": {
   "where": [
-   "ecrivaine/js/dialogs.js:165"
+   "ecrivaine/js/dialogs.js:167"
   ]
  },
  "S&mall caps": {
   "where": [
-   "ecrivaine/js/dialogs.js:165"
+   "ecrivaine/js/dialogs.js:167"
   ]
  },
  "S&mart tags": {
@@ -28622,13 +28622,13 @@
  },
  "Sample Text": {
   "where": [
-   "ecrivaine/js/dialogs.js:181",
+   "ecrivaine/js/dialogs.js:183",
    "ecrivaine/js/panes.js:467"
   ]
  },
  "Sample Text Sample Text Sample Text Sample Text": {
   "where": [
-   "ecrivaine/js/dialogs.js:988"
+   "ecrivaine/js/dialogs.js:990"
   ]
  },
  "Sample document": {
@@ -28776,7 +28776,7 @@
  },
  "Save was cancelled.": {
   "where": [
-   "common/suite.js:773"
+   "common/suite.js:782"
   ]
  },
  "SaveAs, SaveAs2": {
@@ -28798,7 +28798,7 @@
  },
  "Saved a copy next to this file. This file still has unsaved changes.": {
   "where": [
-   "common/suite.js:773"
+   "common/suite.js:782"
   ]
  },
  "Saved a copy to attach to your e-mail message.": {
@@ -28808,7 +28808,7 @@
  },
  "Saved to Downloads folder: {0}": {
   "where": [
-   "common/suite.js:457"
+   "common/suite.js:466"
   ]
  },
  "Saved version": {
@@ -28840,7 +28840,7 @@
  },
  "Sca&le:": {
   "where": [
-   "ecrivaine/js/dialogs.js:905"
+   "ecrivaine/js/dialogs.js:907"
   ]
  },
  "Scale": {
@@ -29066,7 +29066,7 @@
   "where": [
    "common/dialogs.js:16",
    "ecrivaine/js/app.js:466",
-   "ecrivaine/js/dialogs.js:775",
+   "ecrivaine/js/dialogs.js:777",
    "ecrivaine/js/find.js:249"
   ]
  },
@@ -29118,7 +29118,7 @@
  },
  "Section sta&rt:": {
   "where": [
-   "ecrivaine/js/dialogs.js:775"
+   "ecrivaine/js/dialogs.js:777"
   ]
  },
  "Section start: {0}": {
@@ -29177,7 +29177,7 @@
  },
  "Select &Picture...": {
   "where": [
-   "ecrivaine/js/dialogs.js:892",
+   "ecrivaine/js/dialogs.js:894",
    "ecrivaine/js/dialogs3.js:161",
    "oratrice/js/dialogs.js:443"
   ]
@@ -29252,7 +29252,7 @@
  },
  "Select a text box or table cell first.": {
   "where": [
-   "ecrivaine/js/dialogs.js:955"
+   "ecrivaine/js/dialogs.js:957"
   ]
  },
  "Select all": {
@@ -29609,7 +29609,7 @@
  },
  "Setting:": {
   "where": [
-   "ecrivaine/js/dialogs.js:428"
+   "ecrivaine/js/dialogs.js:430"
   ]
  },
  "Settings": {
@@ -29621,7 +29621,7 @@
  },
  "Sh&adow": {
   "where": [
-   "ecrivaine/js/dialogs.js:414"
+   "ecrivaine/js/dialogs.js:416"
   ]
  },
  "Shaded": {
@@ -29853,7 +29853,7 @@
  },
  "Shimmer": {
   "where": [
-   "ecrivaine/js/dialogs.js:215"
+   "ecrivaine/js/dialogs.js:217"
   ]
  },
  "Shingle": {
@@ -30206,7 +30206,7 @@
  "Single": {
   "where": [
    "ecrivaine/js/dialogs.js:93",
-   "ecrivaine/js/dialogs.js:377",
+   "ecrivaine/js/dialogs.js:379",
    "matheuse/js/dialogs.js:184",
    "matheuse/js/dialogs2.js:473"
   ]
@@ -30253,7 +30253,7 @@
  },
  "Single|line spacing": {
   "where": [
-   "ecrivaine/js/dialogs.js:287"
+   "ecrivaine/js/dialogs.js:289"
   ]
  },
  "Sink Down": {
@@ -30670,7 +30670,7 @@
  },
  "Small dash": {
   "where": [
-   "ecrivaine/js/dialogs.js:377"
+   "ecrivaine/js/dialogs.js:379"
   ]
  },
  "Small grid": {
@@ -30731,7 +30731,7 @@
  },
  "Solid (100%)": {
   "where": [
-   "ecrivaine/js/dialogs.js:379"
+   "ecrivaine/js/dialogs.js:381"
   ]
  },
  "Solid diamond": {
@@ -31126,7 +31126,7 @@
  },
  "Source: {0}": {
   "where": [
-   "oratrice/js/app.js:1821"
+   "oratrice/js/app.js:1949"
   ]
  },
  "South": {
@@ -31151,7 +31151,7 @@
  },
  "Space": {
   "where": [
-   "ecrivaine/js/dialogs.js:583"
+   "ecrivaine/js/dialogs.js:585"
   ]
  },
  "Space Before": {
@@ -31181,7 +31181,7 @@
  },
  "Spacing": {
   "where": [
-   "ecrivaine/js/dialogs.js:312",
+   "ecrivaine/js/dialogs.js:314",
    "ecrivaine/js/spell.js:114"
   ]
  },
@@ -31202,7 +31202,7 @@
  },
  "Spacing:": {
   "where": [
-   "ecrivaine/js/dialogs.js:685",
+   "ecrivaine/js/dialogs.js:687",
    "ecrivaine/js/panes.js:484",
    "ecrivaine/js/spell.js:300"
   ]
@@ -31219,7 +31219,7 @@
  },
  "Sparkle Text": {
   "where": [
-   "ecrivaine/js/dialogs.js:215"
+   "ecrivaine/js/dialogs.js:217"
   ]
  },
  "Speaker Notes": {
@@ -31451,8 +31451,8 @@
  },
  "St&yle:": {
   "where": [
-   "ecrivaine/js/dialogs.js:428",
-   "ecrivaine/js/dialogs.js:461",
+   "ecrivaine/js/dialogs.js:430",
+   "ecrivaine/js/dialogs.js:463",
    "matheuse/js/dialogs2.js:124"
   ]
  },
@@ -31543,7 +31543,7 @@
  },
  "Start &at:": {
   "where": [
-   "ecrivaine/js/dialogs.js:783",
+   "ecrivaine/js/dialogs.js:785",
    "ecrivaine/js/dialogs2.js:95"
   ]
  },
@@ -31599,7 +31599,7 @@
  },
  "Start new col&umn": {
   "where": [
-   "ecrivaine/js/dialogs.js:700"
+   "ecrivaine/js/dialogs.js:702"
   ]
  },
  "Start of row / A1": {
@@ -31636,7 +31636,7 @@
  },
  "Starting {0}": {
   "where": [
-   "common/suite.js:893"
+   "common/suite.js:902"
   ]
  },
  "StartingSlide, EndingSlide": {
@@ -31668,7 +31668,7 @@
  },
  "Statement": {
   "where": [
-   "ecrivaine/js/dialogs.js:735"
+   "ecrivaine/js/dialogs.js:737"
   ]
  },
  "Stationery": {
@@ -31833,7 +31833,7 @@
  },
  "Stri&kethrough": {
   "where": [
-   "ecrivaine/js/dialogs.js:165",
+   "ecrivaine/js/dialogs.js:167",
    "matheuse/js/commands.js:159",
    "matheuse/js/dialogs.js:200",
    "matheuse/js/dialogs2.js:476"
@@ -31903,12 +31903,12 @@
  },
  "Style &based on:": {
   "where": [
-   "ecrivaine/js/dialogs.js:1009"
+   "ecrivaine/js/dialogs.js:1011"
   ]
  },
  "Style &type:": {
   "where": [
-   "ecrivaine/js/dialogs.js:1009"
+   "ecrivaine/js/dialogs.js:1011"
   ]
  },
  "Style box": {
@@ -31959,7 +31959,7 @@
  },
  "Su&bscript": {
   "where": [
-   "ecrivaine/js/dialogs.js:165",
+   "ecrivaine/js/dialogs.js:167",
    "matheuse/js/dialogs.js:200",
    "oratrice/js/dialogs.js:147"
   ]
@@ -31976,7 +31976,7 @@
  },
  "Su&perscript": {
   "where": [
-   "ecrivaine/js/dialogs.js:165",
+   "ecrivaine/js/dialogs.js:167",
    "oratrice/js/dialogs.js:147"
   ]
  },
@@ -32054,7 +32054,7 @@
  },
  "Sumi Painting": {
   "where": [
-   "ecrivaine/js/dialogs.js:926"
+   "ecrivaine/js/dialogs.js:928"
   ]
  },
  "Summarize by:": {
@@ -32207,7 +32207,7 @@
  },
  "T&wo": {
   "where": [
-   "ecrivaine/js/dialogs.js:666"
+   "ecrivaine/js/dialogs.js:668"
   ]
  },
  "T&ype a new list": {
@@ -32234,7 +32234,7 @@
  },
  "Ta&b space after:": {
   "where": [
-   "ecrivaine/js/dialogs.js:648"
+   "ecrivaine/js/dialogs.js:650"
   ]
  },
  "Ta&ble to Text...": {
@@ -32274,12 +32274,12 @@
  },
  "Tab character": {
   "where": [
-   "ecrivaine/js/dialogs.js:583"
+   "ecrivaine/js/dialogs.js:585"
   ]
  },
  "Tab stops to be cleared: {0}": {
   "where": [
-   "ecrivaine/js/dialogs.js:353"
+   "ecrivaine/js/dialogs.js:355"
   ]
  },
  "Tab type": {
@@ -32299,9 +32299,9 @@
  },
  "Table": {
   "where": [
-   "ecrivaine/js/dialogs.js:442",
-   "ecrivaine/js/dialogs.js:456",
-   "ecrivaine/js/dialogs.js:968",
+   "ecrivaine/js/dialogs.js:444",
+   "ecrivaine/js/dialogs.js:458",
+   "ecrivaine/js/dialogs.js:970",
    "ecrivaine/js/dialogs3.js:711"
   ]
  },
@@ -32474,14 +32474,14 @@
  },
  "Tabloid": {
   "where": [
-   "ecrivaine/js/dialogs.js:735",
+   "ecrivaine/js/dialogs.js:737",
    "matheuse/js/print.js:13"
   ]
  },
  "Tabs": {
   "where": [
-   "ecrivaine/js/dialogs.js:359",
-   "ecrivaine/js/dialogs.js:371",
+   "ecrivaine/js/dialogs.js:361",
+   "ecrivaine/js/dialogs.js:373",
    "ecrivaine/js/dialogs2.js:750"
   ]
  },
@@ -32559,7 +32559,7 @@
  },
  "Te&xt Direction": {
   "where": [
-   "oratrice/js/app.js:1865"
+   "oratrice/js/app.js:1992"
   ]
  },
  "Te&xt Direction...": {
@@ -32569,7 +32569,7 @@
  },
  "Te&xt Effects": {
   "where": [
-   "ecrivaine/js/dialogs.js:220"
+   "ecrivaine/js/dialogs.js:222"
   ]
  },
  "Te&xt boundaries": {
@@ -32584,7 +32584,7 @@
  },
  "Te&xt watermark": {
   "where": [
-   "ecrivaine/js/dialogs.js:891"
+   "ecrivaine/js/dialogs.js:893"
   ]
  },
  "Te&xture": {
@@ -32685,9 +32685,9 @@
  "Text": {
   "where": [
    "common/dialogs.js:408",
-   "ecrivaine/js/dialogs.js:442",
-   "ecrivaine/js/dialogs.js:456",
-   "ecrivaine/js/dialogs.js:905"
+   "ecrivaine/js/dialogs.js:444",
+   "ecrivaine/js/dialogs.js:458",
+   "ecrivaine/js/dialogs.js:907"
   ]
  },
  "Text &alignment:": {
@@ -32737,7 +32737,7 @@
  },
  "Text Direction": {
   "where": [
-   "ecrivaine/js/dialogs.js:955",
+   "ecrivaine/js/dialogs.js:957",
    "ecrivaine/js/tables.js:574",
    "oratrice/js/app.js:207",
    "oratrice/js/ribbon.js:119"
@@ -32745,7 +32745,7 @@
  },
  "Text Direction - Text Box": {
   "where": [
-   "ecrivaine/js/dialogs.js:955"
+   "ecrivaine/js/dialogs.js:957"
   ]
  },
  "Text Import Wizard - Step {0} of {1}": {
@@ -32848,7 +32848,7 @@
  },
  "Text direction applies to text boxes and table cells.": {
   "where": [
-   "ecrivaine/js/dialogs.js:955"
+   "ecrivaine/js/dialogs.js:957"
   ]
  },
  "Text format cells are treated as text even when a number is in the cell. The cell is displayed exactly as entered.": {
@@ -32893,7 +32893,7 @@
  },
  "Text position": {
   "where": [
-   "ecrivaine/js/dialogs.js:648"
+   "ecrivaine/js/dialogs.js:650"
   ]
  },
  "Text styles could not be read": {
@@ -33001,13 +33001,13 @@
  },
  "That file is no longer available here. Open it again from the Explorer.": {
   "where": [
-   "common/suite.js:945"
+   "common/suite.js:954"
   ]
  },
  "That file is no longer available here. Open it again from your computer.": {
   "where": [
-   "common/suite.js:964",
-   "common/suite.js:981"
+   "common/suite.js:973",
+   "common/suite.js:990"
   ]
  },
  "That form could not be run: {0}": {
@@ -33033,7 +33033,7 @@
  },
  "The Office 2010 ribbon. Windows, buttons, scroll bars and the type stay as in Windows 7.": {
   "where": [
-   "common/suite.js:527"
+   "common/suite.js:536"
   ]
  },
  "The PDF could not be created: {0}": {
@@ -33217,7 +33217,7 @@
  },
  "The classic blue toolbars and menus.": {
   "where": [
-   "common/suite.js:530"
+   "common/suite.js:539"
   ]
  },
  "The code could not be compiled.": {
@@ -33464,7 +33464,7 @@
  },
  "The editor did not build a document.": {
   "where": [
-   "common/suite.js:929"
+   "common/suite.js:938"
   ]
  },
  "The editor did not send the file.": {
@@ -33555,7 +33555,7 @@
  },
  "The file could not be saved to the Downloads folder.": {
   "where": [
-   "common/suite.js:458"
+   "common/suite.js:467"
   ]
  },
  "The file could not be saved.": {
@@ -33583,8 +33583,8 @@
  "The file is not open in the editor yet.": {
   "where": [
    "common/suite.js:312",
-   "common/suite.js:811",
-   "common/suite.js:845"
+   "common/suite.js:820",
+   "common/suite.js:854"
   ]
  },
  "The file is too large to import": {
@@ -34171,7 +34171,7 @@
  },
  "The result was a VB object. Use Debug.Print to return a string, number, or Boolean.": {
   "where": [
-   "common/suite.js:832"
+   "common/suite.js:841"
   ]
  },
  "The revised span text. No story index.": {
@@ -34335,7 +34335,7 @@
  },
  "The speller and other proofing tools use the dictionaries of the selected language.": {
   "where": [
-   "ecrivaine/js/dialogs.js:1039"
+   "ecrivaine/js/dialogs.js:1041"
   ]
  },
  "The spelling and grammar check is complete.": {
@@ -34548,8 +34548,8 @@
  },
  "Theme": {
   "where": [
-   "ecrivaine/js/dialogs.js:934",
-   "ecrivaine/js/dialogs.js:938"
+   "ecrivaine/js/dialogs.js:936",
+   "ecrivaine/js/dialogs.js:940"
   ]
  },
  "Theme Fonts": {
@@ -34793,7 +34793,7 @@
  },
  "Thick-thin": {
   "where": [
-   "ecrivaine/js/dialogs.js:377"
+   "ecrivaine/js/dialogs.js:379"
   ]
  },
  "Thin": {
@@ -34838,12 +34838,12 @@
  },
  "Thin-thick": {
   "where": [
-   "ecrivaine/js/dialogs.js:377"
+   "ecrivaine/js/dialogs.js:379"
   ]
  },
  "Thin-thick-thin": {
   "where": [
-   "ecrivaine/js/dialogs.js:377"
+   "ecrivaine/js/dialogs.js:379"
   ]
  },
  "Third level": {
@@ -35127,7 +35127,7 @@
  },
  "This is a TrueType font. This font will be used on both printer and screen.": {
   "where": [
-   "ecrivaine/js/dialogs.js:200"
+   "ecrivaine/js/dialogs.js:202"
   ]
  },
  "This is a Word 97-2003 document, which {0} does not open.": {
@@ -35204,8 +35204,8 @@
  },
  "This point forward": {
   "where": [
-   "ecrivaine/js/dialogs.js:699",
-   "ecrivaine/js/dialogs.js:758"
+   "ecrivaine/js/dialogs.js:701",
+   "ecrivaine/js/dialogs.js:760"
   ]
  },
  "This presentation is encrypted with a method that is not supported (only the AES encryption of PowerPoint 2007 and later is).": {
@@ -35213,7 +35213,7 @@
    "oratrice/js/pptx-read.js:475"
   ]
  },
- "This project is a derivative of {0}, which is licensed under the Apache License 2.0.": {
+ "This project (Melina Office) is a derivative work of {0}. VibeOffice code, including later updates taken from upstream, remains under the Apache License 2.0. Code added by Melina is under the GNU General Public License v3.0. The combined work is distributed under GPLv3, and the Apache-2.0 notices are kept.": {
   "where": [
    "common/ui.js:1526",
    "index.html:546"
@@ -35241,19 +35241,19 @@
  },
  "This section": {
   "where": [
-   "ecrivaine/js/dialogs.js:446",
-   "ecrivaine/js/dialogs.js:699",
-   "ecrivaine/js/dialogs.js:758"
+   "ecrivaine/js/dialogs.js:448",
+   "ecrivaine/js/dialogs.js:701",
+   "ecrivaine/js/dialogs.js:760"
   ]
  },
  "This section - All except first page": {
   "where": [
-   "ecrivaine/js/dialogs.js:446"
+   "ecrivaine/js/dialogs.js:448"
   ]
  },
  "This section - First page only": {
   "where": [
-   "ecrivaine/js/dialogs.js:446"
+   "ecrivaine/js/dialogs.js:448"
   ]
  },
  "This session does not have that host ability (G-HOST)": {
@@ -35425,8 +35425,8 @@
   "where": [
    "common/core.js:730",
    "common/core.js:822",
-   "ecrivaine/js/dialogs.js:181",
-   "ecrivaine/js/dialogs.js:187"
+   "ecrivaine/js/dialogs.js:183",
+   "ecrivaine/js/dialogs.js:189"
   ]
  },
  "Timing": {
@@ -35780,8 +35780,8 @@
  "Top": {
   "where": [
    "common/charts.js:397",
-   "ecrivaine/js/dialogs.js:742",
-   "ecrivaine/js/dialogs.js:756",
+   "ecrivaine/js/dialogs.js:744",
+   "ecrivaine/js/dialogs.js:758",
    "ecrivaine/js/dialogs3.js:68"
   ]
  },
@@ -35793,7 +35793,7 @@
  "Top Border": {
   "where": [
    "ecrivaine/js/app.js:212",
-   "ecrivaine/js/dialogs.js:398",
+   "ecrivaine/js/dialogs.js:400",
    "oratrice/js/app.js:189"
   ]
  },
@@ -35985,8 +35985,8 @@
  "Trebuchet MS": {
   "where": [
    "common/core.js:822",
-   "ecrivaine/js/dialogs.js:923",
-   "ecrivaine/js/dialogs.js:926",
+   "ecrivaine/js/dialogs.js:925",
+   "ecrivaine/js/dialogs.js:928",
    "oratrice/js/dialogs.js:1074"
   ]
  },
@@ -36023,7 +36023,7 @@
  },
  "Triple": {
   "where": [
-   "ecrivaine/js/dialogs.js:377",
+   "ecrivaine/js/dialogs.js:379",
    "oratrice/js/dialogs.js:469"
   ]
  },
@@ -36240,12 +36240,12 @@
    "ecrivaine/js/commands.js:331",
    "ecrivaine/js/commands.js:332",
    "ecrivaine/js/commands.js:333",
-   "ecrivaine/js/dialogs.js:981"
+   "ecrivaine/js/dialogs.js:983"
   ]
  },
  "Underline color:": {
   "where": [
-   "ecrivaine/js/dialogs.js:218"
+   "ecrivaine/js/dialogs.js:220"
   ]
  },
  "Underline:": {
@@ -36255,7 +36255,7 @@
  },
  "Underline: {0}": {
   "where": [
-   "ecrivaine/js/dialogs.js:991",
+   "ecrivaine/js/dialogs.js:993",
    "ecrivaine/js/review.js:431"
   ]
  },
@@ -36437,12 +36437,12 @@
  },
  "Unsaved changes from {0}": {
   "where": [
-   "common/suite.js:1198"
+   "common/suite.js:1207"
   ]
  },
  "Unsaved changes from {0} (never saved)": {
   "where": [
-   "common/suite.js:1198"
+   "common/suite.js:1207"
   ]
  },
  "Unselect, Delete, Copy, Cut, Paste": {
@@ -36645,7 +36645,7 @@
  },
  "Use Ctrl+V to paste from other programs.": {
   "where": [
-   "matheuse/js/clipboard.js:151"
+   "matheuse/js/clipboard.js:165"
   ]
  },
  "Use PivotTable reports": {
@@ -36895,12 +36895,12 @@
  },
  "Vertical (bottom to top)": {
   "where": [
-   "ecrivaine/js/dialogs.js:954"
+   "ecrivaine/js/dialogs.js:956"
   ]
  },
  "Vertical (top to bottom)": {
   "where": [
-   "ecrivaine/js/dialogs.js:954"
+   "ecrivaine/js/dialogs.js:956"
   ]
  },
  "Vertical Box List": {
@@ -37070,7 +37070,7 @@
  },
  "Visual Basic is not available in this editor.": {
   "where": [
-   "common/suite.js:815"
+   "common/suite.js:824"
   ]
  },
  "Vivid": {
@@ -37085,7 +37085,7 @@
  },
  "W&idth:": {
   "where": [
-   "ecrivaine/js/dialogs.js:774"
+   "ecrivaine/js/dialogs.js:776"
   ]
  },
  "Walnut": {
@@ -37131,7 +37131,7 @@
    "common/geometry.js:40",
    "common/geometry.js:614",
    "ecrivaine/js/dialogs.js:93",
-   "ecrivaine/js/dialogs.js:377"
+   "ecrivaine/js/dialogs.js:379"
   ]
  },
  "We&b Page Preview": {
@@ -37375,9 +37375,9 @@
  },
  "Whole document": {
   "where": [
-   "ecrivaine/js/dialogs.js:446",
-   "ecrivaine/js/dialogs.js:699",
-   "ecrivaine/js/dialogs.js:758"
+   "ecrivaine/js/dialogs.js:448",
+   "ecrivaine/js/dialogs.js:701",
+   "ecrivaine/js/dialogs.js:760"
   ]
  },
  "Whole number": {
@@ -37414,7 +37414,7 @@
  },
  "Width and spacing": {
   "where": [
-   "ecrivaine/js/dialogs.js:703"
+   "ecrivaine/js/dialogs.js:705"
   ]
  },
  "Width is points.": {
@@ -37429,7 +37429,7 @@
  },
  "Width:": {
   "where": [
-   "ecrivaine/js/dialogs.js:685"
+   "ecrivaine/js/dialogs.js:687"
   ]
  },
  "Width: {0} ({1} pixels)": {
@@ -37439,7 +37439,7 @@
  },
  "Willow": {
   "where": [
-   "ecrivaine/js/dialogs.js:926"
+   "ecrivaine/js/dialogs.js:928"
   ]
  },
  "Window": {
@@ -37662,8 +37662,8 @@
  },
  "Working...": {
   "where": [
-   "common/ui.js:2636",
-   "common/ui.js:2638"
+   "common/ui.js:2638",
+   "common/ui.js:2640"
   ]
  },
  "Worksheet": {
@@ -37807,9 +37807,9 @@
  },
  "You cannot change part of an array.": {
   "where": [
-   "matheuse/js/clipboard.js:187",
-   "matheuse/js/clipboard.js:309",
-   "matheuse/js/clipboard.js:421",
+   "matheuse/js/clipboard.js:201",
+   "matheuse/js/clipboard.js:323",
+   "matheuse/js/clipboard.js:659",
    "matheuse/js/editor.js:285"
   ]
  },
@@ -38156,7 +38156,7 @@
  },
  "i, ii, iii, ...": {
   "where": [
-   "ecrivaine/js/dialogs.js:576",
+   "ecrivaine/js/dialogs.js:578",
    "ecrivaine/js/dialogs2.js:93",
    "ecrivaine/js/dialogs2.js:148",
    "ecrivaine/js/dialogs2.js:191"
@@ -38428,7 +38428,7 @@
  },
  "t&OGGLE cASE": {
   "where": [
-   "ecrivaine/js/dialogs.js:877",
+   "ecrivaine/js/dialogs.js:879",
    "oratrice/js/dialogs.js:259"
   ]
  },
@@ -38537,12 +38537,12 @@
  },
  "{0} (unsaved changes)": {
   "where": [
-   "common/suite.js:1161"
+   "common/suite.js:1170"
   ]
  },
  "{0} (unsaved)": {
   "where": [
-   "common/suite.js:1177"
+   "common/suite.js:1186"
   ]
  },
  "{0} ({1} seconds)": {
@@ -38673,17 +38673,17 @@
  },
  "{0} is not installed on this computer; a default font is used on screen and in print.": {
   "where": [
-   "ecrivaine/js/dialogs.js:201"
+   "ecrivaine/js/dialogs.js:203"
   ]
  },
  "{0} is not installed on this computer; {1} is used on screen and in print.": {
   "where": [
-   "ecrivaine/js/dialogs.js:202"
+   "ecrivaine/js/dialogs.js:204"
   ]
  },
  "{0} kept the unsaved changes of these documents. Open the ones you want to keep and save them; discard the rest.": {
   "where": [
-   "common/suite.js:1212"
+   "common/suite.js:1221"
   ]
  },
  "{0} key sentence highlighted. Undo to restore.": {
@@ -38813,12 +38813,12 @@
  },
  "{0} — open in this window": {
   "where": [
-   "common/suite.js:1199"
+   "common/suite.js:1208"
   ]
  },
  "{0} — unsaved changes from {1}": {
   "where": [
-   "common/suite.js:1173"
+   "common/suite.js:1182"
   ]
  },
  "{0}: line {1}, column {2}: {3} ({4})": {

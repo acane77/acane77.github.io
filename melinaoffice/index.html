@@ -187,9 +187,9 @@
         <div class="langmenu" id="langmenu" role="menu" hidden></div>
       </div>
       <p class="links">
-        <a href="https://github.com/acane77/MelinaOffice/blob/main/LICENSE" target="_blank" rel="noopener">Apache License 2.0</a>
+        <a href="https://github.com/acane77/MelinaOffice/blob/main/LICENSE" target="_blank" rel="noopener">GPL-3.0 / Apache-2.0</a>
         <a href="https://github.com/acane77/MelinaOffice" target="_blank" rel="noopener">Feedback on GitHub</a>
-        <a href="https://acane77.github.io/melinaoffice/oss-licenses.html" target="_blank" rel="noopener">OSS Software Licenses</a>
+        <a href="oss-licenses.html" target="_blank" rel="noopener">OSS Software Licenses</a>
         <button id="aboutbtn" type="button">About</button>
       </p>
     </footer>
@@ -542,10 +542,10 @@ VO.i18n.whenReady(function () {
       h('p', null, 'Melina Office: Ecrivaine (documents), Matheuse (spreadsheets) and Oratrice (presentations).'),
       h('p', null, 'Everything runs in your browser; documents are opened and saved on your own computer. The Recent Files list keeps a copy of each file in this browser so it can be reopened; Clear Recent Documents removes them.'),
       h('p', { translate: 'no' }, VO.t('Version {0}', VO.VERSION)),
-      sentence('Made possible by open source software: {0}.', 'https://acane77.github.io/melinaoffice/oss-licenses.html', 'Open source licenses'),
-      sentence('This project is a derivative of {0}, which is licensed under the Apache License 2.0.', 'https://github.com/tcchen2026/VibeOffice', 'VibeOffice'),
-      h('p', null, 'Open source under the Apache License 2.0, provided as is, without warranty. Melina Office is an independent project. Product names in its documentation are trademarks of their owners; Melina Office is not affiliated with them.'),
-      sentence('Nikki (暖暖), an optional assistant, is shown from {0}. Her name and likeness are the copyright of Papergames (叠纸), also known as Infold. Melina Office is not affiliated with them. That sprite is not covered by the Apache License and is not licensed for commercial use.', 'https://codex-pets.net/#/pets/nikki-bloom-poetry', 'a sprite published at codex-pets.net'),
+      sentence('Made possible by open source software: {0}.', 'oss-licenses.html', 'Open source licenses'),
+      sentence('This project (Melina Office) is a derivative work of {0}. VibeOffice code, including later updates taken from upstream, remains under the Apache License 2.0. Code added by Melina is under the GNU General Public License v3.0. The combined work is distributed under GPLv3, and the Apache-2.0 notices are kept.', 'https://github.com/tcchen2026/VibeOffice', 'VibeOffice'),
+      h('p', null, 'Provided as is, without warranty. Melina Office is an independent project. Product names in its documentation are trademarks of their owners; Melina Office is not affiliated with them.'),
+      sentence('Nikki (暖暖), an optional assistant, is shown from {0}. Her name and likeness are the copyright of Papergames (叠纸), also known as Infold. Melina Office is not affiliated with them. That sprite is not covered by these licenses and is not licensed for commercial use.', 'https://codex-pets.net/#/pets/nikki-bloom-poetry', 'a sprite published at codex-pets.net'),
       h('p', null, 'Font names are used solely to identify the fonts specified in documents and to maintain interoperability with Office Open XML files and the applications that create them; such names may be trademarks of their respective owners. Melina Office renders text with the fonts installed on your computer. Where a specified font is not installed, Melina Office substitutes an open-source font supplied with it or another font available on your computer, and the document may therefore appear differently than in other applications. Melina Office does not include or distribute any commercial font software.'));
   }
 

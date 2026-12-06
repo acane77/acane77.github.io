@@ -1814,6 +1814,134 @@ addEventListener('resize',fit);fit();show(0);<\/script></body></html>`], { type:
     E.render();
     E.touched();
   };
+  function imageFiles(dt) {
+    const files = Array.from((dt && dt.files) || []).filter((f) => /^image\//.test(f.type));
+    if (files.length) return files;
+    const out = [];
+    for (const it of (dt && dt.items) || []) if (it.kind === 'file' && /^image\//.test(it.type)) { const f = it.getAsFile(); if (f) out.push(f); }
+    return out;
+  }
+  function cellParas(cell) {
+    const runs = cell.runs && cell.runs.length ? cell.runs : [{ t: cell.text || '' }];
+    const pp = cell.algn === 'r' || cell.algn === 'ctr' || cell.algn === 'just' ? { algn: cell.algn } : {};
+    const paras = [[]];
+    for (const r of runs) {
+      const parts = String(r.t == null ? '' : r.t).split('\n');
+      parts.forEach((part, i) => {
+        if (i) paras.push([]);
+        const o = { t: part };
+        if (r.b) o.b = true;
+        if (r.i) o.i = true;
+        if (r.u) o.u = 'sng';
+        if (r.color) o.color = r.color;
+        if (r.font) o.font = r.font;
+        if (r.sz) o.sz = r.sz;
+        if (part) paras[paras.length - 1].push(o);
+      });
+    }
+    return paras.map((rs) => {
+      if (!rs.length) rs.push({ t: '' });
+      return { lvl: 0, pp: Object.assign({}, pp), rs, end: Object.assign({}, rs[0]) };
+    });
+  }
+  function sideOf(b) { return b ? { c: b.c || '#000000', w: b.w || 0.75, dash: b.dash || 'solid' } : { t: 'none' }; }
+  /** a table from an Excel range or a PowerPoint table, on the slide */
+  A.pasteGrid = function (grid) {
+    const slide = E.slide();
+    if (!slide || !grid || !grid.rows.length) return;
+    const n = grid.cols.length;
+    let cols = grid.cols.map((w) => (w > 8 ? w : 72));
+    let sum = cols.reduce((a, b) => a + b, 0);
+    const maxW = L.pres.W * 0.86;
+    if (sum > maxW) { const k = maxW / sum; cols = cols.map((w) => L.round(w * k, 2)); sum = cols.reduce((a, b) => a + b, 0); }
+    const rows = grid.rows.map((row) => {
+      const sz = Math.max(0, ...row.cells.map((c) => (c.runs && c.runs[0] && c.runs[0].sz) || 0));
+      const h = row.h > 4 ? row.h : Math.max(26, (sz || 14) * 1.5 + 8);
+      const cells = row.cells.slice(0, n).map((c) => ({
+        tx: T.body(cellParas(c), { anchor: 'ctr', wrap: true, ins: [5, 3, 5, 3] }),
+        fill: c.fill ? { t: 'solid', c: c.fill } : { t: 'none' },
+        bd: { l: sideOf(c.borders && c.borders.left), r: sideOf(c.borders && c.borders.right), t: sideOf(c.borders && c.borders.top), b: sideOf(c.borders && c.borders.bottom) },
+        gs: c.colspan > 1 ? c.colspan : undefined,
+        rs: c.rowspan > 1 ? c.rowspan : undefined,
+        hm: c.hm || undefined,
+        vm: c.vm || undefined,
+      }));
+      while (cells.length < n) cells.push({ tx: T.body([T.para('')]), fill: { t: 'none' }, bd: { l: { t: 'none' }, r: { t: 'none' }, t: { t: 'none' }, b: { t: 'none' } }, vm: true });
+      return { h, cells };
+    });
+    const sumH = rows.reduce((a, r) => a + r.h, 0);
+    const sh = { id: L.uid('s'), type: 'table', name: 'Table ' + (slide.shapes.length + 1), x: L.round((L.pres.W - sum) / 2, 2), y: L.round(Math.max(18, (L.pres.H - sumH) / 2), 2), w: L.round(sum, 2), h: L.round(sumH, 2), rot: 0, tbl: { cols: cols.map((w) => L.round(w, 2)), rows, firstRow: false, bandRow: false } };
+    L.hist.push(L.N('Paste'));
+    slide.shapes.push(sh);
+    E.sel = [sh.id];
+    E.render();
+    E.touched();
+  };
+  A.pasteShapes = function (shapes) {
+    const slide = E.slide();
+    if (!slide || !shapes || !shapes.length) return;
+    const minX = Math.min(...shapes.map((s) => s.x)), minY = Math.min(...shapes.map((s) => s.y));
+    const maxX = Math.max(...shapes.map((s) => s.x + s.w)), maxY = Math.max(...shapes.map((s) => s.y + s.h));
+    let dx = 0, dy = 0;
+    if (minX < 8 || minY < 8 || maxX > L.pres.W - 8 || maxY > L.pres.H - 8) { dx = (L.pres.W - (maxX - minX)) / 2 - minX; dy = (L.pres.H - (maxY - minY)) / 2 - minY; }
+    L.hist.push(L.N('Paste'));
+    const ids = [];
+    for (const s of shapes) {
+      const x = s.x + dx, y = s.y + dy;
+      let sh;
+      if (s.geom === 'line' || /Connector/.test(s.geom || '')) sh = M.newLine(L.pres, slide, s.geom === 'line' ? 'line' : s.geom, { x, y }, { x: x + s.w, y: y + s.h });
+      else sh = M.newShape(L.pres, slide, s.geom || 'rect', x, y, Math.max(4, s.w), Math.max(4, s.h));
+      if (s.fill) sh.fill = s.fill.t === 'none' ? { t: 'none' } : { t: 'solid', c: s.fill.c };
+      if (s.line) sh.line = s.line.t === 'none' ? { t: 'none' } : { c: s.line.c || '#000000', w: s.line.w || 0.75, dash: s.line.dash || 'solid' };
+      if (s.rot) sh.rot = s.rot;
+      if (s.text) {
+        const rp = {};
+        if (s.b) rp.b = true;
+        if (s.i) rp.i = true;
+        if (s.font) rp.font = s.font;
+        if (s.sz) rp.sz = s.sz;
+        if (s.color) rp.color = s.color;
+        sh.tx = T.body(String(s.text).split('\n').map((line) => T.para(line, { algn: s.algn || 'ctr' }, rp)), { anchor: 'ctr', wrap: true });
+      }
+      slide.shapes.push(sh);
+      ids.push(sh.id);
+    }
+    E.sel = ids;
+    E.render();
+    E.touched();
+  };
+  /**
+   * Paste what Excel or PowerPoint put on the clipboard. A picture of the selection is also there;
+   * the table or the shapes are what those programs paste into each other. Returns true when handled.
+   */
+  A.pasteExternal = function (dt) {
+    if (!dt || !L.officeclip) return false;
+    const html = dt.getData('text/html') || '';
+    const text = dt.getData('text/plain') || '';
+    const files = imageFiles(dt);
+    const dec = L.officeclip.classify(html, text, files.length > 0);
+    if (dec.kind === 'table') {
+      if (TE.active()) TE.end();
+      A.pasteGrid(dec.grid);
+      return true;
+    }
+    if (dec.kind === 'shapes') {
+      if (TE.active()) TE.end();
+      A.pasteShapes(dec.shapes);
+      return true;
+    }
+    if (dec.kind === 'picture' && files.length) {
+      if (TE.active()) TE.end();
+      A.insertPictureFiles(files);
+      return true;
+    }
+    if (dec.kind === 'cell' && !TE.active()) {
+      const cell = dec.grid.rows[0].cells.find((c) => !c.hm && !c.vm) || dec.grid.rows[0].cells[0];
+      A.pasteText(cell.text || '');
+      return true;
+    }
+    return false;
+  };
   A.pasteSpecial = function () {
     const c = A.clip;
     if (!c) return;
@@ -1844,14 +1972,13 @@ addEventListener('resize',fit);fit();show(0);<\/script></body></html>`], { type:
     if (!dt) return;
     e.preventDefault();
     const marker = dt.getData('application/x-oratrice');
-    const files = Array.from(dt.files || []).filter((f) => /^image\//.test(f.type));
     const text = dt.getData('text/plain');
     if (marker.startsWith('{')) {
       try { A.pasteItem(L.preserve.pasteboard(JSON.parse(marker))); return; }
       catch (error) { L.opc.loss(L.pres, { id: 'paste:' + L.uid('clip'), what: 'The copied Office data could not be imported: ' + error.message, where: 'Clipboard', action: 'conversion' }); }
     }
     if (A.clip && (marker === A.clip.id || (text && text === A.clip.text))) { A.pasteItem(A.clip); return; }
-    if (files.length) { A.insertPictureFiles(files); return; }
+    if (A.pasteExternal(dt)) return;
     if (text) { const sel = E.primary(); if (sel && sel.tx && E.sel.length === 1) { TE.begin(sel.id, { atEnd: true }); L.hist.push(L.N('Paste')); TE.insertText(text); } else A.pasteText(text); }
   });
 

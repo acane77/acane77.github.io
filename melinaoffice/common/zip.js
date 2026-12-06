@@ -331,6 +331,51 @@
     const date = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
     return { time, date };
   }
+  function localHeader(nameBytes, flags, method, time, date, crc, csize, usize) {
+    const lh = new Uint8Array(30 + nameBytes.length);
+    const ldv = new DataView(lh.buffer);
+    ldv.setUint32(0, 0x04034b50, true);
+    ldv.setUint16(4, 20, true);
+    ldv.setUint16(6, flags, true);
+    ldv.setUint16(8, method, true);
+    ldv.setUint16(10, time, true);
+    ldv.setUint16(12, date, true);
+    ldv.setUint32(14, crc, true);
+    ldv.setUint32(18, csize, true);
+    ldv.setUint32(22, usize, true);
+    ldv.setUint16(26, nameBytes.length, true);
+    ldv.setUint16(28, 0, true);
+    lh.set(nameBytes, 30);
+    return lh;
+  }
+  function centralHeader(nameBytes, flags, method, time, date, crc, csize, usize, offset) {
+    const ch = new Uint8Array(46 + nameBytes.length);
+    const cdv = new DataView(ch.buffer);
+    cdv.setUint32(0, 0x02014b50, true);
+    cdv.setUint16(4, 20, true);
+    cdv.setUint16(6, 20, true);
+    cdv.setUint16(8, flags, true);
+    cdv.setUint16(10, method, true);
+    cdv.setUint16(12, time, true);
+    cdv.setUint16(14, date, true);
+    cdv.setUint32(16, crc, true);
+    cdv.setUint32(20, csize, true);
+    cdv.setUint32(24, usize, true);
+    cdv.setUint16(28, nameBytes.length, true);
+    cdv.setUint32(42, offset, true);
+    ch.set(nameBytes, 46);
+    return ch;
+  }
+  function endRecord(count, cdSize, cdOffset) {
+    const end = new Uint8Array(22);
+    const edv = new DataView(end.buffer);
+    edv.setUint32(0, 0x06054b50, true);
+    edv.setUint16(8, count, true);
+    edv.setUint16(10, count, true);
+    edv.setUint32(12, cdSize, true);
+    edv.setUint32(16, cdOffset, true);
+    return end;
+  }
   /** files: [{name, data: Uint8Array|string, store?: bool}] → Blob */
   async function write(files, mime) {
     const parts = [];
@@ -345,49 +390,139 @@
       if (!f.store && data.length > 64) comp = await deflateRaw(data);
       const method = comp && comp.length < data.length ? 8 : 0;
       const body = method === 8 ? comp : data;
-      const lh = new Uint8Array(30 + nameBytes.length);
-      const ldv = new DataView(lh.buffer);
-      ldv.setUint32(0, 0x04034b50, true);
-      ldv.setUint16(4, 20, true);
-      ldv.setUint16(6, 0x0800, true);
-      ldv.setUint16(8, method, true);
-      ldv.setUint16(10, time, true);
-      ldv.setUint16(12, date, true);
-      ldv.setUint32(14, crc, true);
-      ldv.setUint32(18, body.length, true);
-      ldv.setUint32(22, data.length, true);
-      ldv.setUint16(26, nameBytes.length, true);
-      ldv.setUint16(28, 0, true);
-      lh.set(nameBytes, 30);
+      const lh = localHeader(nameBytes, 0x0800, method, time, date, crc, body.length, data.length);
       parts.push(lh, body);
-      const ch = new Uint8Array(46 + nameBytes.length);
-      const cdv = new DataView(ch.buffer);
-      cdv.setUint32(0, 0x02014b50, true);
-      cdv.setUint16(4, 20, true);
-      cdv.setUint16(6, 20, true);
-      cdv.setUint16(8, 0x0800, true);
-      cdv.setUint16(10, method, true);
-      cdv.setUint16(12, time, true);
-      cdv.setUint16(14, date, true);
-      cdv.setUint32(16, crc, true);
-      cdv.setUint32(20, body.length, true);
-      cdv.setUint32(24, data.length, true);
-      cdv.setUint16(28, nameBytes.length, true);
-      cdv.setUint32(42, offset, true);
-      ch.set(nameBytes, 46);
-      central.push(ch);
+      central.push(centralHeader(nameBytes, 0x0800, method, time, date, crc, body.length, data.length, offset));
       offset += lh.length + body.length;
     }
     const cdSize = central.reduce((a, c) => a + c.length, 0);
-    const end = new Uint8Array(22);
-    const edv = new DataView(end.buffer);
-    edv.setUint32(0, 0x06054b50, true);
-    edv.setUint16(8, files.length, true);
-    edv.setUint16(10, files.length, true);
-    edv.setUint32(12, cdSize, true);
-    edv.setUint32(16, offset, true);
-    return new Blob([...parts, ...central, end], { type: mime || 'application/zip' });
+    return new Blob([...parts, ...central, endRecord(files.length, cdSize, offset)], { type: mime || 'application/zip' });
   }
 
-  L.zip = { read, write, crc32, inflateRawJS, encode: (s) => te.encode(s), decode: (b) => td.decode(b) };
+  /* ---------- streaming writer ----------
+   * An entry's data may be text, bytes, a Blob, a ReadableStream, an async iterable, or an
+   * object with a chunks() async iterable. Large entries are deflated through CompressionStream
+   * and written with a data descriptor (general purpose bit 3), so no entry is ever held as one
+   * string or byte array. Entries of at most STREAM_MEMORY bytes keep the non-streaming layout. */
+  const STREAM_MEMORY = 1 << 21; // 2 MiB
+  const STREAM_FLUSH = 4 << 20; // gather compressed chunks into Blobs at this size
+  function crc32Step(c, buf) {
+    c = c >>> 0;
+    for (let i = 0; i < buf.length; i++) c = CRC_TABLE[(c ^ buf[i]) & 0xff] ^ (c >>> 8);
+    return c >>> 0;
+  }
+  async function* dataChunks(data) {
+    if (typeof data === 'string') { if (data.length) yield te.encode(data); return; }
+    if (data instanceof Uint8Array) { if (data.length) yield data; return; }
+    if (typeof ArrayBuffer !== 'undefined' && (data instanceof ArrayBuffer || ArrayBuffer.isView(data))) {
+      const u8 = data instanceof ArrayBuffer ? new Uint8Array(data) : new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
+      if (u8.length) yield u8;
+      return;
+    }
+    if (data && typeof data.chunks === 'function') { for await (const chunk of data.chunks()) yield* dataChunks(chunk); return; }
+    if (typeof Blob !== 'undefined' && data instanceof Blob) {
+      const reader = data.stream().getReader();
+      try {
+        for (;;) { const { done, value } = await reader.read(); if (done) break; if (value && value.length) yield value; }
+      } finally { try { reader.releaseLock(); } catch (e) { /* already released */ } }
+      return;
+    }
+    if (data && typeof data.getReader === 'function') {
+      const reader = data.getReader();
+      try {
+        for (;;) { const { done, value } = await reader.read(); if (done) break; if (value && value.length) yield value; }
+      } finally { try { reader.releaseLock(); } catch (e) { /* already released */ } }
+      return;
+    }
+    if (data && typeof data[Symbol.asyncIterator] === 'function') { for await (const chunk of data) yield* dataChunks(chunk); return; }
+    throw new Error('ZIP entry data must be text, bytes, a Blob or a stream.');
+  }
+  async function writeStream(files, mime) {
+    const blobs = [];
+    const pending = [];
+    let pendingBytes = 0;
+    const central = [];
+    let offset = 0;
+    const { time, date } = dosDateTime(new Date());
+    const push = (u8) => {
+      if (!u8 || !u8.length) return;
+      offset += u8.length;
+      pending.push(u8);
+      pendingBytes += u8.length;
+      if (pendingBytes >= STREAM_FLUSH) { blobs.push(new Blob(pending.splice(0))); pendingBytes = 0; }
+    };
+    for (const f of files) {
+      const nameBytes = te.encode(f.name);
+      const raw = typeof f.data === 'string' || f.data instanceof Uint8Array ||
+        (typeof ArrayBuffer !== 'undefined' && (f.data instanceof ArrayBuffer || ArrayBuffer.isView(f.data)));
+      if (raw) {
+        const data = typeof f.data === 'string' ? te.encode(f.data)
+          : f.data instanceof Uint8Array ? f.data : new Uint8Array(f.data.buffer, f.data.byteOffset, f.data.byteLength);
+        if (data.length <= STREAM_MEMORY) {
+          /* the original in-memory layout (no data descriptor) for small parts */
+          const crc = crc32(data);
+          let comp = null;
+          if (!f.store && data.length > 64) comp = await deflateRaw(data);
+          const method = comp && comp.length < data.length ? 8 : 0;
+          const body = method === 8 ? comp : data;
+          const start = offset;
+          push(localHeader(nameBytes, 0x0800, method, time, date, crc, body.length, data.length));
+          push(body);
+          central.push(centralHeader(nameBytes, 0x0800, method, time, date, crc, body.length, data.length, start));
+          continue;
+        }
+      }
+      /* Create the compressor before the local header so a browser that cannot deflate a
+         stream writes the entry stored instead of a broken method-8 part. */
+      let cs = null;
+      if (!f.store && typeof CompressionStream === 'function') {
+        try { cs = new CompressionStream('deflate-raw'); } catch (e) { cs = null; }
+      }
+      const method = cs ? 8 : 0;
+      const start = offset;
+      push(localHeader(nameBytes, 0x0808, method, time, date, 0, 0, 0));
+      let crc = 0xffffffff, usize = 0, csize = 0;
+      if (method === 8) {
+        const writer = cs.writable.getWriter();
+        const reader = cs.readable.getReader();
+        const pump = (async () => {
+          for (;;) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            if (value && value.length) { csize += value.length; push(value); }
+          }
+        })();
+        try {
+          for await (const chunk of dataChunks(f.data)) {
+            crc = crc32Step(crc, chunk); usize += chunk.length;
+            await writer.write(chunk);
+          }
+          await writer.close();
+        } catch (error) {
+          try { await writer.abort(); } catch (e) { /* already closed */ }
+          try { await pump; } catch (e) { /* the original error is reported */ }
+          throw error;
+        }
+        await pump;
+      } else {
+        for await (const chunk of dataChunks(f.data)) {
+          crc = crc32Step(crc, chunk); usize += chunk.length; csize += chunk.length;
+          push(chunk);
+        }
+      }
+      crc = (crc ^ 0xffffffff) >>> 0;
+      const dd = new Uint8Array(16);
+      const ddv = new DataView(dd.buffer);
+      ddv.setUint32(0, 0x08074b50, true);
+      ddv.setUint32(4, crc, true);
+      ddv.setUint32(8, csize, true);
+      ddv.setUint32(12, usize, true);
+      push(dd);
+      central.push(centralHeader(nameBytes, 0x0808, method, time, date, crc, csize, usize, start));
+    }
+    const cdSize = central.reduce((a, c) => a + c.length, 0);
+    return new Blob([...blobs, ...pending, ...central, endRecord(files.length, cdSize, offset)], { type: mime || 'application/zip' });
+  }
+
+  L.zip = { read, write, writeStream, crc32, inflateRawJS, encode: (s) => te.encode(s), decode: (b) => td.decode(b) };
 })(typeof window !== 'undefined' ? window : globalThis);

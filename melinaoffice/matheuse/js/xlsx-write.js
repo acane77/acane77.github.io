@@ -363,11 +363,16 @@
     return body ? s + '>' + body + '</c>' : s + '/>';
   }
 
-  function sheetDataXml(sh, ctx, headers) {
-    const out = ['<sheetData>'];
+  /* The worksheet body is produced one row at a time, so a large sheet never exists as one
+     string: the ZIP writer consumes these chunks as a stream. Functions that the cells feed
+     (shared strings, on-demand styles, the dynamic-array flag) are registered by walking the
+     generator once in the build pass; the same rows are replayed into the archive. */
+  function* sheetDataRows(sh, ctx, headers) {
     const def = M.defaultRowPt(sh);
-    sh.rows.forEach((row, r) => {
-      if (!row || r >= M.MAXR) return;
+    const rows = sh.rows;
+    for (let r = 0; r < rows.length && r < M.MAXR; r++) {
+      const row = rows[r];
+      if (!row) continue;
       const cells = row.cells;
       let first = -1, last = -1;
       let parts = [];
@@ -390,12 +395,15 @@
       if (row.collapsed) a.collapsed = '1';
       if (row.thickTop) a.thickTop = '1';
       if (row.thickBot) a.thickBot = '1';
-      if (!parts.length && !Object.keys(a).length) return;
+      if (!parts.length && !Object.keys(a).length) continue;
       if (a.hidden && a.ht == null) a.ht = def;
-      out.push(`<row r="${r + 1}"${first >= 0 ? ` spans="${first + 1}:${last + 1}"` : ''}${attrs(a)}${parts.length ? '>' + parts.join('') + '</row>' : '/>'}`);
-    });
-    out.push('</sheetData>');
-    return out.join('');
+      yield `<row r="${r + 1}"${first >= 0 ? ` spans="${first + 1}:${last + 1}"` : ''}${attrs(a)}${parts.length ? '>' + parts.join('') + '</row>' : '/>'}`;
+    }
+  }
+  function* sheetDataChunks(sh, ctx, headers) {
+    yield '<sheetData>';
+    yield* sheetDataRows(sh, ctx, headers);
+    yield '</sheetData>';
   }
 
   function autoFilterXml(f, ref) {
@@ -723,7 +731,7 @@
   const META_XML = HDR + `<metadata xmlns="${NS_MAIN}" xmlns:xda="http://schemas.microsoft.com/office/spreadsheetml/2017/dynamicarray"><metadataTypes count="1"><metadataType name="XLDAPR" minSupportedVersion="120000" copy="1" pasteAll="1" pasteValues="1" merge="1" splitFirst="1" rowColShift="1" clearFormats="1" clearComments="1" assign="1" coerce="1" cellMeta="1"/></metadataTypes><futureMetadata name="XLDAPR" count="1"><bk><extLst><ext uri="{bdbb8cdc-fa1e-496e-a857-3c3f30c029c3}"><xda:dynamicArrayProperties fDynamic="1" fCollapsed="0"/></ext></extLst></bk></futureMetadata><cellMetadata count="1"><bk><rc t="1" v="0"/></bk></cellMetadata></metadata>`;
 
   /* ------------------------------------------------------------ workbook */
-  W.bytes = async function (wb, opts) {
+  async function buildPackage(wb, opts) {
     opts = opts || {};
     const format = K.format(wb, opts.type, 'xlsx'), type = format.ext;
     const macro = format.macro && wb.extra && wb.extra.vba;
@@ -733,6 +741,8 @@
       return { ...r, add: (type, target, external, preferred) => r.add(/^[a-z][a-z0-9+.-]*:/i.test(type) ? type : RT + type, target, external, preferred) };
     };
     const files = [];
+    /* worksheet parts whose <sheetData> is replayed from a generator when the archive is written */
+    const streamParts = new Map();
     const keptEmitted = new Set(), diagramParts = new Map(); // kept objects written, private diagram parts (keptXml)
     const creationIds = new Set(); // charts' creation IDs written
     const overrides = new Map();
@@ -812,7 +822,9 @@
       out.push(sheetViewXml(sh, wb, si));
       out.push(L.preserve.sheetFormatXML(sh, pack.writer, pack.part(part)));
       out.push(colsXml(sh, ctx));
-      out.push(sheetDataXml(sh, ctx, headers));
+      /* everything before and after sheetData stays in memory; the rows themselves stream */
+      const sheetHead = out.join('');
+      out.length = 0;
       if (sh.protection) {
         const a = Object.assign({}, sh.protection.attrs || {});
         a.sheet = '1';
@@ -880,7 +892,22 @@
       }
       out.push(E.sheet(sh, L.slicers.sheet(sh, sparklineXml(sh, wb, extensions, pack.part(part)), slicers, pack.part(part)), extensions, pack.part(part)));
       out.push('</worksheet>');
-      add(part, out.join(''), CT.sheet);
+      const sheetTail = out.join('');
+      /* The package writer normally hoists duplicate namespace declarations on the whole part.
+         Do the same for the small head and tail only: the generated rows declare no namespaces,
+         and parsing them would defeat the point of streaming. The comment marks the split. */
+      const split = '<!--xlsx-sheet-data-->';
+      const normal = K.hoistNamespaces(sheetHead + split + sheetTail);
+      const cut = normal.indexOf(split);
+      const head = cut >= 0 ? normal.slice(0, cut) : sheetHead;
+      const tail = cut >= 0 ? normal.slice(cut + split.length) : sheetTail;
+      /* First pass: register the shared strings, on-demand style records and the dynamic-array
+         flag the workbook parts need before the archive is written. Row XML is discarded. */
+      for (const _chunk of sheetDataChunks(sh, ctx, headers)) { /* registration pass */ }
+      streamParts.set(part, { head, chunks: () => sheetDataChunks(sh, ctx, headers), tail });
+      /* a well-formed stand-in: the package writer hoists namespaces on .xml parts, and this
+         entry's bytes are replaced by the stream before the archive is written */
+      add(part, `<worksheet xmlns="${NS_MAIN}"/>`, CT.sheet);
       if (rels.list.length) add(relsPath(part), rels.xml());
       sheetEntries.push({ sh, part, kind: 'worksheet' });
     }
@@ -1123,17 +1150,51 @@
     for (const file of files) pack.put(file.name, file.data, overrides.get('/' + file.name) || defaults.get(file.name.split('.').pop()));
     if (L.macros) L.macros.finish(wb, pack);
     const result = pack.finish();
-    const blob = await L.zip.write(result.files, format.mime);
+    /* A worksheet's part was put as a placeholder so its bytes never had to be assembled; hand
+       the streaming rows to the archive in its place. The ZIP entry order is unchanged, so every
+       part generated from those rows (shared strings, styles, metadata) is already complete. */
+    const archivable = result.files.map((file) => {
+      const stream = streamParts.get(file.name);
+      if (!stream) return file;
+      const { head, tail, chunks } = stream;
+      return {
+        name: file.name,
+        data: {
+          async *chunks() {
+            yield head;
+            yield* chunks();
+            yield tail;
+          },
+        },
+      };
+    });
+    return { files: archivable, dropped: result.dropped, mime: format.mime, password: opts.password };
+  }
+  W.MIME = { xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', xlsm: 'application/vnd.ms-excel.sheet.macroEnabled.12', xltx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.template', xltm: 'application/vnd.ms-excel.template.macroEnabled.12' };
+  /** The bytes, for callers that need the whole archive (tests, encryption). */
+  W.bytes = async function (wb, opts) {
+    opts = opts || {};
+    const built = await buildPackage(wb, opts);
+    const blob = await L.zip.writeStream(built.files, built.mime);
     let bytes = new Uint8Array(await blob.arrayBuffer());
-    if (opts.password) bytes = await L.officeCrypto.encrypt(bytes, opts.password);
-    bytes.dropped = result.dropped;
+    if (built.password) bytes = await L.officeCrypto.encrypt(bytes, built.password);
+    bytes.dropped = built.dropped;
     return bytes;
   };
-  W.MIME = { xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', xlsm: 'application/vnd.ms-excel.sheet.macroEnabled.12', xltx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.template', xltm: 'application/vnd.ms-excel.template.macroEnabled.12' };
+  /** The archive as a Blob: a large workbook is streamed into it instead of being built as one string. */
   W.write = async function (wb, opts) {
-    const bytes = await W.bytes(wb, opts);
-    const blob = new Blob([bytes], { type: K.format(wb, opts?.type, 'xlsx').mime });
-    blob.dropped = bytes.dropped; return blob;
+    const built = await buildPackage(wb, opts || {});
+    let blob;
+    if (built.password) {
+      /* AES packaging needs the complete file, so this path still materialises the bytes */
+      let bytes = new Uint8Array(await (await L.zip.writeStream(built.files, built.mime)).arrayBuffer());
+      bytes = await L.officeCrypto.encrypt(bytes, built.password);
+      blob = new Blob([bytes], { type: built.mime });
+    } else {
+      blob = await L.zip.writeStream(built.files, built.mime);
+    }
+    blob.dropped = built.dropped;
+    return blob;
   };
   W.themeXml = themeXml;
 })(typeof window !== 'undefined' ? window : globalThis);

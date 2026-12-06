@@ -135,9 +135,9 @@
     const text = dt ? dt.getData('text/plain') : '';
     const m = /<meta name="matheuse-clip" content="([^"]+)"/.exec(html || '');
     if (clip && ((m && m[1] === clip.id) || (!html && text && text.replace(/\r\n/g, '\n') === clip.text.replace(/\r\n/g, '\n')) || (!text && !html))) { CL.pasteInternal({}); return; }
-    /* images */
+    /* Excel and PowerPoint put a picture of the selection beside the HTML table. The table is the paste. */
+    if (html && clipboardTable(html)) { pasteHTML(html); return; }
     if (dt) for (const it of dt.items || []) if (it.kind === 'file' && /^image\//.test(it.type)) { const f = it.getAsFile(); if (f && L.app.insertPictureFile) { L.app.insertPictureFile(f); return; } }
-    if (html && /<table/i.test(html)) { pasteHTML(html); return; }
     if (text) { pasteText(text); return; }
     if (clip) CL.pasteInternal({});
   };
@@ -145,6 +145,20 @@
   CL.pasteCommand = async function (opts) {
     if (L.drawing && L.drawing.clipboard) { L.drawing.pasteObject(); return; }
     if (clip) { CL.pasteInternal(opts || {}); return; }
+    try {
+      if (navigator.clipboard && navigator.clipboard.read) {
+        const items = await navigator.clipboard.read();
+        for (const item of items) if (item.types.includes('text/html')) {
+          const html = await (await item.getType('text/html')).text();
+          if (clipboardTable(html)) { pasteHTML(html); return; }
+        }
+        for (const item of items) if (item.types.includes('text/plain')) {
+          const t = await (await item.getType('text/plain')).text();
+          if (t) { pasteText(t); return; }
+        }
+        return;
+      }
+    } catch (err) { /* the page may not be allowed to read the clipboard */ }
     try {
       if (navigator.clipboard && navigator.clipboard.readText) { const t = await navigator.clipboard.readText(); if (t) { pasteText(t); return; } }
     } catch (err) { /* blocked */ }
@@ -318,75 +332,299 @@
   }
   CL.pasteText = pasteText;
   CL.pasteHTML = (html) => pasteHTML(html);
-  /** HTML tables from Excel, browsers, Word: values plus basic formatting */
+  /** a table of text (an Excel range, a PowerPoint table), not a picture wrapped in one cell */
+  function clipboardTable(html) {
+    if (!/<table[\s>]/i.test(html)) return false;
+    const cells = [...htmlDoc(html).querySelectorAll('td, th')];
+    if (!cells.length) return false;
+    const onlyPictures = cells.every((td) => td.querySelector('img') && !(td.textContent || '').replace(/\u00a0/g, ' ').trim());
+    return !onlyPictures;
+  }
+  /* Excel's CF_HTML header sits in front of the document; the styles live in the head, inside <!-- --> */
+  function htmlDoc(html) {
+    if (/^\s*Version:/i.test(html)) html = html.replace(/^[\s\S]*?<html/i, '<html');
+    return new DOMParser().parseFromString(html, 'text/html');
+  }
+  /** declarations, keeping a quoted or escaped semicolon inside a number format */
+  function cssDecls(body) {
+    const out = {};
+    let cur = '', q = false;
+    const push = (p) => {
+      const i = p.indexOf(':');
+      if (i < 0) return;
+      const k = p.slice(0, i).trim().toLowerCase();
+      if (k) out[k] = p.slice(i + 1).trim().replace(/\s*!important\s*$/i, '');
+    };
+    for (let i = 0; i < body.length; i++) {
+      const ch = body[i];
+      if (ch === '\\') { cur += ch + (body[i + 1] || ''); i++; continue; }
+      if ((ch === '"' || ch === "'") && !q) { q = ch; cur += ch; continue; }
+      if (q && ch === q) { q = false; cur += ch; continue; }
+      if (ch === ';' && !q) { push(cur); cur = ''; continue; }
+      cur += ch;
+    }
+    push(cur);
+    return out;
+  }
+  function cssSpec(sel) {
+    const s = sel.toLowerCase();
+    const a = (s.match(/#[\w-]+/g) || []).length;
+    const b = (s.match(/\.[\w-]+/g) || []).length + (s.match(/\[[^\]]*\]/g) || []).length;
+    const c = (s.replace(/#[\w-]+|\.[\w-]+|\[[^\]]*\]|::?[a-z-]+(\([^)]*\))?/g, ' ').match(/[a-z]+/g) || []).length;
+    return a * 100 + b * 10 + c;
+  }
+  function cssRules(doc) {
+    const rules = [];
+    let n = 0;
+    for (const st of doc.querySelectorAll('style')) {
+      const text = st.textContent.replace(/\/\*[\s\S]*?\*\//g, '').replace(/<!--|-->/g, '');
+      const re = /([^{}@]+)\{([^{}]*)\}/g;
+      let m;
+      while ((m = re.exec(text))) for (const one of m[1].split(',')) {
+        const sel = one.trim();
+        if (!sel || sel.startsWith('@')) continue;
+        rules.push({ sel, decl: cssDecls(m[2]), spec: cssSpec(sel), i: n++ });
+      }
+    }
+    return rules;
+  }
+  function cssColor(v) {
+    if (!v) return null;
+    v = String(v).trim().toLowerCase();
+    if (/^rgba?\(/.test(v)) {
+      const m = /rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)/.exec(v);
+      return m ? '#' + [m[1], m[2], m[3]].map((x) => (+x).toString(16).padStart(2, '0')).join('').toUpperCase() : null;
+    }
+    v = v.split(/\s+/)[0];
+    if (!v || v === 'transparent' || v === 'none' || v === 'inherit' || v === 'auto' || v === 'initial') return null;
+    let m = /^#([0-9a-f]{6})(?![0-9a-f])/.exec(v) || /^#([0-9a-f]{3})(?![0-9a-f])/.exec(v);
+    if (m) { let x = m[1]; if (x.length === 3) x = x.split('').map((ch) => ch + ch).join(''); return '#' + x.toUpperCase(); }
+    const named = { black: '#000000', white: '#FFFFFF', red: '#FF0000', green: '#008000', blue: '#0000FF', yellow: '#FFFF00', gray: '#808080', grey: '#808080', silver: '#C0C0C0', navy: '#000080', maroon: '#800000', purple: '#800080', teal: '#008080', olive: '#808000', orange: '#FFA500', lime: '#00FF00', aqua: '#00FFFF', fuchsia: '#FF00FF', windowtext: '#000000', window: '#FFFFFF', buttonface: '#F0F0F0', buttontext: '#000000', graytext: '#808080' };
+    return named[v] || null;
+  }
+  function fontName(v) {
+    if (!v) return '';
+    const f = v.split(',')[0].replace(/["']/g, '').trim();
+    return !f || /^(inherit|initial|unset|serif|sans-serif|monospace|cursive|fantasy)$/i.test(f) ? '' : f;
+  }
+  function fontSz(v) {
+    if (!v) return null;
+    const m = /([\d.]+)\s*(pt|px|em)?/i.exec(v);
+    if (!m) return null;
+    let n = +m[1];
+    if (m[2] === 'px') n *= 0.75;
+    else if (m[2] === 'em') n *= 11;
+    return n > 0 ? Math.round(n * 2) / 2 : null;
+  }
+  /* Excel writes "\#\,\#\#0\.00_ \;\[Red\]..." and \0022 for a quote inside the format */
+  function msoFormat(v) {
+    if (v == null) return null;
+    v = String(v).trim();
+    if ((v[0] === '"' && v.endsWith('"')) || (v[0] === "'" && v.endsWith("'"))) v = v.slice(1, -1);
+    v = v.replace(/\\0022/g, '"').replace(/\\(.)/g, '$1');
+    const named = { general: null, fixed: '0.00', standard: '#,##0.00', percent: '0%', scientific: '0.00E+00', currency: '"$"#,##0.00', 'short date': 'm/d/yyyy', 'medium date': 'd-mmm-yy', 'long date': 'dddd, mmmm dd, yyyy', 'short time': 'h:mm AM/PM', 'medium time': 'h:mm:ss AM/PM', 'long time': 'h:mm:ss AM/PM' };
+    const k = v.toLowerCase();
+    if (Object.prototype.hasOwnProperty.call(named, k)) return named[k];
+    return v || null;
+  }
+  const FILL_PAT = { 'gray-75': 'darkGray', 'gray-50': 'mediumGray', 'gray-25': 'lightGray', 'gray-125': 'gray125', 'gray-0625': 'gray0625', 'horz-stripe': 'darkHorizontal', 'vert-stripe': 'darkVertical', 'reverse-diag-stripe': 'darkDown', 'diag-stripe': 'darkUp', 'diag-cross': 'darkGrid', 'thick-diag-cross': 'darkTrellis', 'thin-horz-stripe': 'lightHorizontal', 'thin-vert-stripe': 'lightVertical', 'thin-reverse-diag-stripe': 'lightDown', 'thin-diag-stripe': 'lightUp', 'thin-horz-cross': 'lightGrid', 'thin-diag-cross': 'lightTrellis' };
+  function fillOf(decl, td) {
+    const bits = (decl['mso-pattern'] || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
+    let pat = '', pcol = '';
+    for (const b of bits) { if (FILL_PAT[b] || b === 'none' || b === 'solid' || b === 'auto') pat = b; else pcol = b; }
+    const bgRaw = decl['background-color'] || decl.background || (td && td.getAttribute('bgcolor')) || '';
+    const bg = cssColor(/^rgba?\(/i.test(bgRaw) ? bgRaw : bgRaw);
+    if (!pat || pat === 'auto' || pat === 'none') return bg ? { pattern: 'solid', fg: M.rgb(bg) } : null;
+    if (pat === 'solid') { const c = bg || cssColor(pcol); return c ? { pattern: 'solid', fg: M.rgb(c) } : null; }
+    return { pattern: FILL_PAT[pat], fg: M.rgb(cssColor(pcol) || '#000000'), bg: M.rgb(bg || '#FFFFFF') };
+  }
+  function borderSide(raw) {
+    const v = String(raw == null ? '' : raw).trim().toLowerCase();
+    if (!v || /^(none|hidden|0|0pt|0px)$/.test(v)) return null;
+    const m = /([\d.]+)\s*(pt|px)?\s*(double|dotted|dashed|hairline|dash-dot-dot|dash-dot|solid|groove|ridge|inset|outset)\s+(\S+)/.exec(v);
+    if (!m) return null;
+    let pt = +m[1];
+    if (m[2] === 'px') pt *= 0.75;
+    const kind = m[3];
+    const color = M.rgb(cssColor(m[4]) || '#000000');
+    let style = 'thin';
+    if (kind === 'double') style = 'double';
+    else if (kind === 'hairline') style = 'hair';
+    else if (kind === 'dotted') style = 'dotted';
+    else if (kind === 'dashed') style = pt >= 1 ? 'mediumDashed' : 'dashed';
+    else if (kind === 'dash-dot') style = pt >= 1 ? 'mediumDashDot' : 'dashDot';
+    else if (kind === 'dash-dot-dot') style = pt >= 1 ? 'mediumDashDotDot' : 'dashDotDot';
+    else if (pt >= 1.5) style = 'thick';
+    else if (pt >= 1) style = 'medium';
+    return { style, color };
+  }
+  function borderOf(decl) {
+    const b = {};
+    const putAll = (raw) => { const s = borderSide(raw); for (const k of ['t', 'r', 'b', 'l']) b[k] = s; };
+    if (decl['mso-border-alt'] != null) putAll(decl['mso-border-alt']);
+    else if (decl.border != null) putAll(decl.border);
+    for (const [k, name] of [['t', 'top'], ['r', 'right'], ['b', 'bottom'], ['l', 'left']]) {
+      if (decl['mso-border-' + name + '-alt'] != null) b[k] = borderSide(decl['mso-border-' + name + '-alt']);
+      else if (decl['border-' + name] != null) b[k] = borderSide(decl['border-' + name]);
+    }
+    const out = {};
+    for (const k of ['t', 'r', 'b', 'l']) if (b[k]) out[k] = b[k];
+    return Object.keys(out).length ? out : null;
+  }
+  function cellText(td) {
+    let t = '';
+    const walk = (n) => {
+      for (const ch of n.childNodes) {
+        if (ch.nodeType === 3) t += ch.data;
+        else if (ch.nodeType === 1 && ch.tagName === 'BR') t += '\n';
+        else if (ch.nodeType === 1 && ch.tagName !== 'TABLE' && ch.tagName !== 'STYLE') walk(ch);
+      }
+    };
+    walk(td);
+    t = t.replace(/\u00a0/g, ' ').replace(/\r\n/g, '\n').replace(/\n$/, '');
+    if (!td.querySelector('br') && !t.trim()) t = '';
+    return t;
+  }
+  /** Excel stores the real format on the class, and the rest on td / .style0 (mso-style-parent) */
+  function cellDecl(td, rules, byClass) {
+    const st = {};
+    const hits = [];
+    for (const r of rules) { try { if (td.matches(r.sel)) hits.push(r); } catch (e) { /* a selector this document cannot match */ } }
+    hits.sort((a, b) => a.spec - b.spec || a.i - b.i);
+    const seen = {};
+    const parentInto = (decl) => {
+      const name = decl['mso-style-parent'];
+      if (!name) return;
+      const key = String(name).trim().toLowerCase();
+      if (!key || seen[key]) return;
+      seen[key] = true;
+      const base = byClass[key];
+      if (!base) return;
+      parentInto(base);
+      Object.assign(st, base);
+    };
+    for (const h of hits) { parentInto(h.decl); Object.assign(st, h.decl); }
+    const inline = td.getAttribute('style');
+    if (inline) Object.assign(st, cssDecls(inline));
+    const whole = (sel) => { const el = td.querySelector(sel); return !!(el && (el.textContent || '') === (td.textContent || '')); };
+    if (whole('b, strong') || td.tagName === 'TH') st['font-weight'] = 'bold';
+    if (whole('i, em')) st['font-style'] = 'italic';
+    if (whole('u')) st['text-decoration'] = ((st['text-decoration'] || '').replace(/\bnone\b/ig, '') + ' underline').trim();
+    if (whole('s, strike, del')) st['text-decoration'] = ((st['text-decoration'] || '').replace(/\bnone\b/ig, '') + ' line-through').trim();
+    const font = td.querySelector('font');
+    if (font && (font.textContent || '') === (td.textContent || '')) {
+      if (!st['font-family'] && font.getAttribute('face')) st['font-family'] = font.getAttribute('face');
+      if (!st.color && font.getAttribute('color')) st.color = font.getAttribute('color');
+      if (!st['font-size'] && font.getAttribute('size')) { const k = +font.getAttribute('size'); if (k >= 1 && k <= 7) st['font-size'] = ['', '8pt', '10pt', '12pt', '14pt', '18pt', '24pt', '36pt'][k]; }
+      const fs = cssDecls(font.getAttribute('style') || '');
+      for (const k of ['font-family', 'font-size', 'font-weight', 'font-style', 'color', 'text-decoration']) if (fs[k] && !st[k]) st[k] = fs[k];
+    }
+    return st;
+  }
+  function styleDelta(decl, td, text) {
+    const d = {};
+    const font = {};
+    const fw = (decl['font-weight'] || '').toLowerCase();
+    if (fw === 'bold' || fw === 'bolder' || +fw >= 600) font.b = true;
+    if (/italic|oblique/i.test(decl['font-style'] || '')) font.i = true;
+    const deco = decl['text-decoration'] || '';
+    if (/underline/i.test(deco)) font.u = /double/i.test(decl['text-underline-style'] || decl['text-decoration-style'] || '') ? 'double' : 'single';
+    if (/line-through/i.test(deco)) font.strike = true;
+    const col = cssColor(decl.color);
+    if (col) font.color = M.rgb(col);
+    const name = fontName(decl['font-family']);
+    if (name) font.name = name;
+    const sz = fontSz(decl['font-size']);
+    if (sz) font.sz = sz;
+    if (font.b || font.i || font.u || font.strike || font.color || font.name || font.sz) d.font = font;
+    const fill = fillOf(decl, td);
+    if (fill) d.fill = fill;
+    const border = borderOf(decl);
+    if (border) d.border = border;
+    const align = {};
+    let h = (decl['text-align'] || '').toLowerCase();
+    if (!h || h === 'general' || h === 'auto') h = (td.getAttribute('align') || '').toLowerCase();
+    const H = { left: 'left', start: 'left', center: 'center', middle: 'center', right: 'right', end: 'right', justify: 'justify', distributed: 'distributed', fill: 'fill' };
+    if (H[h]) align.h = H[h];
+    const V = { top: 'top', middle: 'center', center: 'center', justify: 'justify', distributed: 'distributed' };
+    const vv = V[(decl['vertical-align'] || '').toLowerCase()];
+    if (vv) align.v = vv;
+    if (/normal|pre-wrap|pre-line|break-spaces/i.test(decl['white-space'] || '') || (text && text.indexOf('\n') >= 0)) align.wrap = true;
+    const ind = parseInt(decl['mso-char-indent-count'], 10);
+    if (ind > 0) align.indent = ind;
+    const rot = parseFloat(decl['mso-rotate']);
+    if (rot) align.rot = rot === 255 ? 255 : rot > 0 ? Math.min(90, rot) : Math.min(180, 90 - rot);
+    if (/shrink/i.test(decl['mso-text-control'] || '') || /^(1|yes|true)$/i.test(decl['mso-shrink-to-fit'] || '')) align.shrink = true;
+    if (Object.keys(align).length) d.align = align;
+    const nfSet = Object.prototype.hasOwnProperty.call(decl, 'mso-number-format');
+    const nf = nfSet ? msoFormat(decl['mso-number-format']) : null;
+    if (nf) d.nf = nf;
+    if (!Object.keys(d).length && !nfSet) return null;
+    return { d, nfSet, textFmt: nf === '@' };
+  }
+  /**
+   * HTML tables from Excel, PowerPoint and browsers. Excel's formatting is in the style sheet
+   * (and mso-number-format), not on the preview picture.
+   */
   function pasteHTML(html) {
     const g = G(), sh = g.sheet(), wb = sh.wb;
-    const doc = new DOMParser().parseFromString(html, 'text/html');
+    const doc = htmlDoc(html);
     const table = doc.querySelector('table');
     if (!table) return;
-    const grid = [];
-    const spans = [];
-    const rules = {};
-    for (const st of doc.querySelectorAll('style')) {
-      const re = /\.([\w-]+)\s*\{([^}]*)\}/g; let m;
-      while ((m = re.exec(st.textContent))) rules[m[1]] = m[2];
-    }
+    const rules = cssRules(doc);
+    const byClass = {};
+    for (const r of rules) { const m = /^\.([\w-]+)$/.exec(r.sel); if (m) byClass[m[1].toLowerCase()] = r.decl; }
+    const grid = [], spans = [];
     Array.from(table.rows).forEach((tr, i) => {
       grid[i] = grid[i] || [];
       let j = 0;
       for (const td of tr.cells) {
         while (grid[i][j] !== undefined) j++;
         const rs = +td.rowSpan || 1, cs = +td.colSpan || 1;
-        const css = (td.className && rules[td.className] ? rules[td.className] + ';' : '') + (td.getAttribute('style') || '');
-        const num = td.getAttribute('x:num');
-        const text = (td.innerText || td.textContent || '').replace(/ /g, ' ').replace(/\n$/, '');
-        grid[i][j] = { text, num: num != null && num !== '' ? +num : null, css, td };
-        for (let a = 0; a < rs; a++) for (let b = 0; b < cs; b++) if (a || b) { grid[i + a] = grid[i + a] || []; grid[i + a][j + b] = null; }
+        const text = cellText(td);
+        const decl = cellDecl(td, rules, byClass);
+        const fmt = styleDelta(decl, td, text);
+        const raw = td.getAttribute('x:num');
+        const num = raw != null && raw !== '' ? +String(raw).replace(/,/g, '') : null;
+        const bool = td.getAttribute('x:bool');
+        grid[i][j] = { text, num: num != null && !isNaN(num) ? num : null, bool: bool == null ? null : /^(1|true)$/i.test(bool), str: td.hasAttribute('x:str'), fmt };
+        for (let a = 0; a < rs; a++) for (let b = 0; b < cs; b++) if (a || b) { grid[i + a] = grid[i + a] || []; grid[i + a][j + b] = fmt && fmt.d.border ? { span: true, border: fmt.d.border } : null; }
         if (rs > 1 || cs > 1) spans.push({ r1: i, c1: j, r2: i + rs - 1, c2: j + cs - 1 });
         j += cs;
       }
     });
-    const H = grid.length, W = Math.max(...grid.map((r) => r.length));
+    if (!grid.length) return;
+    const H = grid.length, W = Math.max(0, ...grid.map((r) => r.length));
+    if (!W) return;
     const dest = destFor(H, W);
-    const cssStyle = (css) => {
-      const d = {};
-      const get = (k) => { const m = new RegExp('(?:^|;)\\s*' + k + '\\s*:\\s*([^;]+)', 'i').exec(css); return m ? m[1].trim() : null; };
-      const font = {};
-      const fw = get('font-weight'); if (fw && (fw === 'bold' || +fw >= 600)) font.b = true;
-      if (/italic/i.test(get('font-style') || '')) font.i = true;
-      if (/underline/i.test(get('text-decoration') || '')) font.u = 'single';
-      const col = cssColor(get('color')); if (col && col !== '#000000') font.color = M.rgb(col);
-      const ff = get('font-family'); if (ff) font.name = ff.split(',')[0].replace(/["']/g, '').trim();
-      const fs = get('font-size'); if (fs) { const m = /([\d.]+)\s*(pt|px)/.exec(fs); if (m) font.sz = m[2] === 'px' ? Math.round(+m[1] * 0.75 * 2) / 2 : +m[1]; }
-      if (Object.keys(font).length) d.font = font;
-      const bg = cssColor(get('background') || get('background-color'));
-      if (bg && bg !== '#FFFFFF') d.fill = { pattern: 'solid', fg: M.rgb(bg) };
-      const ta = get('text-align'); if (ta && /left|right|center|justify/.test(ta)) d.align = { h: ta.replace('justify', 'justify') };
-      const nf = get('mso-number-format'); if (nf) d.nf = nf.replace(/^["']|["']$/g, '').replace(/\\(.)/g, '$1');
-      return Object.keys(d).length ? d : null;
-    };
     O.tx(wb, L.N('Paste'), () => {
       for (let r = dest.r1; r <= dest.r2; r++) for (let c = dest.c1; c <= dest.c2; c++) {
         const it = (grid[(r - dest.r1) % H] || [])[(c - dest.c1) % W];
-        if (it === null) continue;
+        if (it && it.span) { O.put(sh, r, c, { v: null, s: wb.styles.derive(0, { border: it.border }) }); continue; }
         if (!it) { O.put(sh, r, c, null); continue; }
-        try { if (it.num != null && !isNaN(it.num)) O.setValue(sh, r, c, it.num); else O.enter(sh, r, c, it.text); } catch (e) { O.setValue(sh, r, c, it.text); }
-        const d = cssStyle(it.css);
-        if (d) { const cell = Object.assign({}, sh.get(r, c) || { v: null }); cell.s = wb.styles.derive(cell.s || 0, d); O.put(sh, r, c, cell); }
+        const fmt = it.fmt;
+        const d = fmt ? fmt.d : null;
+        O.put(sh, r, c, null);
+        if (it.bool != null) O.setValue(sh, r, c, it.bool);
+        else if (fmt && (fmt.textFmt || it.str)) O.setValue(sh, r, c, it.text === '' ? null : it.text);
+        else if (it.num != null) O.setValue(sh, r, c, it.num);
+        else if (it.text) { try { O.enter(sh, r, c, it.text); } catch (e) { O.setValue(sh, r, c, it.text); } }
+        if (!d && !(fmt && fmt.nfSet)) continue;
+        const use = d ? Object.assign({}, d) : {};
+        if (!use.nf && !(fmt && fmt.nfSet)) {
+          const cur = sh.get(r, c);
+          const got = cur && cur.s ? wb.styles.get(cur.s).nf : null;
+          if (got && got !== 'General') use.nf = got;
+        }
+        const cell = Object.assign({}, sh.get(r, c) || { v: null });
+        cell.s = wb.styles.derive(0, use);
+        if (!cell.s) delete cell.s;
+        O.put(sh, r, c, cell);
       }
       if (spans.length) O.setMerges(sh, sh.merges.concat(spans.map((m) => ({ r1: dest.r1 + m.r1, c1: dest.c1 + m.c1, r2: dest.r1 + m.r2, c2: dest.c1 + m.c2 }))));
+      for (let r = dest.r1; r <= dest.r2; r++) O.autoRow(sh, r);
     });
     g.selectRange({ r1: dest.r1, c1: dest.c1, r2: dest.r2, c2: dest.c2 }, null, { noScroll: true });
-  }
-  function cssColor(v) {
-    if (!v) return null;
-    v = v.trim();
-    let m = /^#([0-9a-f]{3}|[0-9a-f]{6})\b/i.exec(v);
-    if (m) { let x = m[1]; if (x.length === 3) x = x.split('').map((ch) => ch + ch).join(''); return '#' + x.toUpperCase(); }
-    m = /rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i.exec(v);
-    if (m) return '#' + [m[1], m[2], m[3]].map((x) => (+x).toString(16).padStart(2, '0')).join('').toUpperCase();
-    const named = { black: '#000000', white: '#FFFFFF', red: '#FF0000', green: '#008000', blue: '#0000FF', yellow: '#FFFF00', gray: '#808080', grey: '#808080', silver: '#C0C0C0', navy: '#000080', maroon: '#800000', purple: '#800080', teal: '#008080', olive: '#808000', orange: '#FFA500' };
-    return named[v.toLowerCase()] || null;
   }
 
   /* ------------------------------------------------------------ moving */

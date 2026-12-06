@@ -595,9 +595,9 @@
     if (!TE.state) return;
     const dt = e.clipboardData;
     if (!dt) return;
-    const files = Array.from(dt.files || []).filter((f) => /^image\//.test(f.type));
     e.preventDefault();
-    if (files.length && L.app) { TE.end(); L.app.insertPictureFiles(files); return; }
+    e.stopPropagation();
+    if (L.app && L.app.pasteExternal && L.app.pasteExternal(dt, { editing: true })) return;
     const text = dt.getData('text/plain');
     if (!text) return;
     L.hist.push(L.N('Paste'));

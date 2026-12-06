@@ -1166,6 +1166,73 @@
     const media = {};
     return { blocks, text, html, media, preserved: L.preserve.clipboard(blocks) };
   };
+  function imageFiles(dt) {
+    const files = Array.from((dt && dt.files) || []).filter((f) => /^image\//.test(f.type) || /\.(emf|wmf)$/i.test(f.name || ''));
+    if (files.length) return files;
+    const out = [];
+    for (const it of (dt && dt.items) || []) if (it.kind === 'file' && /^image\//.test(it.type)) { const f = it.getAsFile(); if (f) out.push(f); }
+    return out;
+  }
+  /* a copied Excel range or PowerPoint table arrives as HTML plus a picture of the selection;
+     the picture is what gets pasted only when the HTML does not describe a table or shapes */
+  async function pasteExternal(html, text, files) {
+    const dec = L.officeclip ? L.officeclip.classify(html, text, !!(files && files.length)) : null;
+    if (dec && (dec.kind === 'table' || dec.kind === 'cell') && L.htmlio) {
+      const blocks = await L.htmlio.htmlToBlocks(/<table[\s>]/i.test(html || '') ? html : gridHTML(dec.grid));
+      if (blocks && blocks.length) { E.pasteBlocks(blocks); return true; }
+    }
+    if (dec && dec.kind === 'shapes' && pasteShapes(dec.shapes)) return true;
+    if (dec && dec.kind === 'picture') return false;
+    if (html && L.htmlio && (!dec || dec.kind === 'html')) {
+      const blocks = await L.htmlio.htmlToBlocks(html);
+      if (blocks && blocks.length) { E.pasteBlocks(blocks); return true; }
+    }
+    if (text && (!dec || dec.kind === 'text')) { E.pasteText(text); return true; }
+    return false;
+  }
+  function gridHTML(grid) {
+    const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    let h = '<table border="0">';
+    for (const row of grid.rows) {
+      h += '<tr>';
+      for (const c of row.cells) {
+        if (c.hm || c.vm) continue;
+        h += `<td${c.colspan > 1 ? ` colspan="${c.colspan}"` : ''}${c.rowspan > 1 ? ` rowspan="${c.rowspan}"` : ''}>${esc(c.text || '').replace(/\n/g, '<br>')}</td>`;
+      }
+      h += '</tr>';
+    }
+    return h + '</table>';
+  }
+  function pasteShapes(shapes) {
+    if (!L.drawing || !E.sel || !shapes || !shapes.length) return false;
+    const minX = Math.min(...shapes.map((s) => s.x)), minY = Math.min(...shapes.map((s) => s.y));
+    const items = shapes.map((s) => {
+      const it = L.drawing.newShape(s.geom || 'rect', L.round(Math.max(s.geom === 'line' ? 0 : 8, s.w), 2), L.round(Math.max(s.geom === 'line' ? 0 : 8, s.h), 2), { textbox: s.geom !== 'line' });
+      if (s.fill) it.fill = s.fill.t === 'none' ? { t: 'none' } : { t: 'solid', c: s.fill.c, a: 1 };
+      if (s.line) it.line = s.line.t === 'none' ? { t: 'none' } : { c: s.line.c || '#000000', w: s.line.w || 0.75, dash: s.line.dash || 'solid' };
+      L.drawing.setWrap(it, 'none');
+      it.float.posH = { rel: 'page', off: L.round(72 + s.x - minX, 2) };
+      it.float.posV = { rel: 'page', off: L.round(72 + s.y - minY, 2) };
+      if (s.text && it.tb) {
+        const rPr = {};
+        if (s.b) rPr.b = true;
+        if (s.i) rPr.i = true;
+        if (s.font) rPr.font = s.font;
+        if (s.sz) rPr.sz = s.sz;
+        if (s.color) rPr.color = String(s.color).replace('#', '');
+        const pPr = s.algn === 'r' ? { jc: 'right' } : s.algn === 'l' ? {} : { jc: 'center' };
+        it.tb.blocks = String(s.text).split('\n').map((line) => D.para(line ? [D.text(line, rPr)] : [], pPr));
+      }
+      it.name = (s.textbox ? 'Text Box ' : 'AutoShape ') + D.nid();
+      return it;
+    });
+    E.edit(L.N('Paste'), () => {
+      let pos = E.deleteSelection();
+      for (const it of items) pos = O.insertItem(pos, it);
+      return pos;
+    });
+    return true;
+  }
   async function onPaste(e) {
     e.preventDefault();
     if (!E.sel) return;
@@ -1173,14 +1240,11 @@
     let q = null;
     try { q = cd.getData('application/x-ecrivaine'); } catch (err) { /* ignore */ }
     if (q) { try { const o = JSON.parse(q); const blocks = o.preserved ? await L.preserve.hydrateClipboard(L.opc.remapSources(o.blocks, L.opc.import(o.preserved))) : o.blocks; E.pasteBlocks(blocks); return; } catch (err) { /* fall through */ } }
-    const files = Array.from(cd.files || []).filter((f) => /^image\//.test(f.type));
+    const files = imageFiles(cd);
+    const html = cd.getData('text/html') || '';
+    const text = cd.getData('text/plain') || '';
+    if (await pasteExternal(html, text, files)) return;
     if (files.length && L.app && L.app.insertPictureFiles) { L.app.insertPictureFiles(files); return; }
-    const html = cd.getData('text/html');
-    const text = cd.getData('text/plain');
-    if (html && L.htmlio) {
-      const blocks = await L.htmlio.htmlToBlocks(html);
-      if (blocks && blocks.length) { E.pasteBlocks(blocks); return; }
-    }
     if (text) E.pasteText(text);
   }
   E.pasteBlocks = function (blocks, opts) {
@@ -1243,7 +1307,10 @@
     if (files.length) {
       if (target) E.setSel(target);
       if (files.some((f) => /\.(docx|docm|dotx|txt|html?|rtf|doc)$/i.test(f.name))) { if (L.app) L.app.openFiles(files); return; }
-      if (L.app) L.app.insertPictureFiles(files.filter((f) => /^image\//.test(f.type) || /\.(emf|wmf)$/i.test(f.name)));
+      const html = e.dataTransfer.getData('text/html') || '', text = e.dataTransfer.getData('text/plain') || '';
+      const imgs = files.filter((f) => /^image\//.test(f.type) || /\.(emf|wmf)$/i.test(f.name));
+      if (await pasteExternal(html, text, imgs)) return;
+      if (L.app) L.app.insertPictureFiles(imgs);
       return;
     }
     if (!target) return;

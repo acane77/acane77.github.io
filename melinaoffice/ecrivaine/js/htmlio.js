@@ -210,12 +210,65 @@
     return named[c] || null;
   }
   const HL_NEAR = [['yellow', 'FFFF00'], ['green', '00FF00'], ['cyan', '00FFFF'], ['magenta', 'FF00FF'], ['blue', '0000FF'], ['red', 'FF0000'], ['darkBlue', '000080'], ['darkCyan', '008080'], ['darkGreen', '008000'], ['darkMagenta', '800080'], ['darkRed', '800000'], ['darkYellow', '808000'], ['darkGray', '808080'], ['lightGray', 'C0C0C0'], ['black', '000000']];
+  /* Excel and PowerPoint put cell formatting in a <style> sheet (.xl65, td), not only on the style attribute */
+  let clipRules = null;
+  function declOf(s) {
+    const out = {};
+    for (const part of String(s).split(';')) { const i = part.indexOf(':'); if (i < 0) continue; const k = part.slice(0, i).trim().toLowerCase(); if (k) out[k] = part.slice(i + 1).trim().replace(/\s*!important$/i, ''); }
+    return out;
+  }
+  function ruleSpec(sel) {
+    const s = sel.toLowerCase();
+    const a = (s.match(/#[\w-]+/g) || []).length;
+    const b = (s.match(/\.[\w-]+/g) || []).length + (s.match(/\[[^\]]*\]/g) || []).length;
+    const c = (s.replace(/#[\w-]+|\.[\w-]+|\[[^\]]*\]|::?[a-z-]+(\([^)]*\))?/g, ' ').match(/[a-z]+/g) || []).length;
+    return a * 100 + b * 10 + c;
+  }
+  function rulesFrom(dom) {
+    const rules = [];
+    let n = 0;
+    for (const st of dom.querySelectorAll('style')) {
+      const text = st.textContent.replace(/\/\*[\s\S]*?\*\//g, '').replace(/<!--|-->/g, '');
+      const re = /([^{}@]+)\{([^{}]*)\}/g;
+      let m;
+      while ((m = re.exec(text))) for (const one of m[1].split(',')) {
+        const sel = one.trim();
+        if (!sel || sel.startsWith('@')) continue;
+        rules.push({ sel, decl: declOf(m[2]), spec: ruleSpec(sel), i: n++ });
+      }
+    }
+    return rules;
+  }
   function styleMap(el) {
     const out = {};
-    const s = el.getAttribute && el.getAttribute('style');
-    if (!s) return out;
-    for (const part of s.split(';')) { const i = part.indexOf(':'); if (i < 0) continue; out[part.slice(0, i).trim().toLowerCase()] = part.slice(i + 1).trim().replace(/\s*!important$/, ''); }
+    if (clipRules && el && el.tagName) {
+      const hits = [];
+      for (const r of clipRules) { try { if (el.matches(r.sel)) hits.push(r); } catch (e) { /* skip a selector the document cannot match */ } }
+      hits.sort((a, b) => a.spec - b.spec || a.i - b.i);
+      for (const h of hits) Object.assign(out, h.decl);
+    }
+    const s = el && el.getAttribute && el.getAttribute('style');
+    if (s) Object.assign(out, declOf(s));
     return out;
+  }
+  function oneBorder(raw) {
+    if (!raw) return null;
+    const v = String(raw).trim();
+    if (!v || /^(none|hidden|0|0px|0pt)$/i.test(v)) return null;
+    const m = /(?:([\d.]+)(px|pt|in|cm|mm)?\s+)?(solid|dotted|dashed|double)\s+(\S+)/i.exec(v);
+    if (!m) return null;
+    let sz = m[1] ? parseFloat(m[1]) : 0.5;
+    const unit = (m[2] || 'pt').toLowerCase();
+    if (unit === 'px') sz *= 0.75; else if (unit === 'in') sz *= 72; else if (unit === 'cm') sz *= 28.35; else if (unit === 'mm') sz *= 2.83;
+    const val = m[3].toLowerCase() === 'double' ? 'double' : m[3].toLowerCase() === 'dotted' ? 'dotted' : m[3].toLowerCase() === 'dashed' ? 'dashed' : 'single';
+    return { val, sz: L.round(sz, 2), color: parseColor(m[4]) || 'auto', space: 0 };
+  }
+  function cssBorders(st) {
+    const out = {};
+    const put = (side, raw) => { if (raw == null) return; const b = oneBorder(raw); if (b) out[side] = b; else delete out[side]; };
+    if (st.border) for (const s of ['top', 'right', 'bottom', 'left']) put(s, st.border);
+    for (const s of ['top', 'right', 'bottom', 'left']) if (st['border-' + s]) put(s, st['border-' + s]);
+    return Object.keys(out).length ? out : null;
   }
   /** run formatting contributed by an element */
   function elRPr(el, inherited) {
@@ -286,6 +339,7 @@
     const d = doc();
     const dp = new DOMParser();
     const dom = dp.parseFromString(String(html).replace(/<!--\[if[\s\S]*?<!\[endif\]-->/g, ''), 'text/html');
+    clipRules = rulesFrom(dom);
     const root = dom.body || dom.documentElement;
     const blocks = [];
     const pending = [];
@@ -434,6 +488,8 @@
           if (rs > 1) tc.vMerge = 'restart';
           const bg = parseColor((tst['background-color'] || tst.background || td.getAttribute('bgcolor') || '').split(' ')[0]);
           if (bg && bg !== 'FFFFFF') tc.shd = { val: 'clear', fill: bg, color: 'auto' };
+          const bds = cssBorders(tst);
+          if (bds) tc.borders = bds;
           const va = tst['vertical-align'] || td.getAttribute('valign');
           if (va === 'middle' || va === 'center') tc.vAlign = 'center'; else if (va === 'bottom') tc.vAlign = 'bottom';
           const w = pt(tst.width) || (td.getAttribute('width') && !/%/.test(td.getAttribute('width')) ? parseFloat(td.getAttribute('width')) * 0.75 : null);
@@ -466,7 +522,9 @@
       if (L.tables) L.tables.fixWidths(tbl);
       return tbl;
     }
-    await block(root, opts.baseR || {}, {}, null);
+    try {
+      await block(root, opts.baseR || {}, {}, null);
+    } finally { clipRules = null; }
     flush();
     for (const x of pending) await x;
     /* drop empty leading/trailing paragraphs that come from wrapper markup */
