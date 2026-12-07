@@ -362,9 +362,7 @@
       E.edit('Mark Index Entries', () => {
         for (const p of d.main.paras.slice()) {
           const t = D.ptext(p);
-          let i = t.toLowerCase().indexOf(m.toLowerCase());
-          const hits = [];
-          while (i >= 0) { hits.push(i + m.length); i = t.toLowerCase().indexOf(m.toLowerCase(), i + m.length); }
+          const hits = L.jpFind.hits(t, m).map((pair) => pair[1]);
           for (const at of hits.reverse()) { O.insertField(D.pos(p, at), instr, '', {}); n++; }
         }
         return E.sel;

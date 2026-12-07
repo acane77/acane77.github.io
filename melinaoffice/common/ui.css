@@ -570,6 +570,113 @@ html:not([data-look="win7"]):not([data-look="ribbon2010"]):not([data-look="xp"])
 /* modeless windows let the document keep working underneath; the overlay itself never takes clicks */
 .options-tabs .tabs-head { row-gap: 0; }
 .options-tabs .tabs-body { min-height: 300px; }
+/* Tools ▸ Options: the pages listed down the left. The row's type is the ribbon button's
+   (the look's --ui-font and --ui-size, weight 400). The glass looks restyle the shell and
+   the plates in looks.css. Other dialogs keep the top tabs.
+   These beat each look's tab rules, including a margin set with !important. */
+.tabs.tabs-side { display: flex; align-items: stretch; gap: 12px; min-height: 320px; }
+.tabs.tabs-side .tabs-side-glass {
+  flex: 0 0 172px; display: flex; flex-direction: column; width: 172px; max-width: 172px;
+  min-height: 0; max-height: min(70vh, 520px); box-sizing: border-box; padding: 4px;
+  border: 1px solid var(--field-border); border-radius: 0; background: var(--group-bg); box-shadow: none;
+}
+.tabs.tabs-side .tabs-head {
+  flex: 1 1 auto; display: flex; flex-direction: column; align-items: stretch; flex-wrap: nowrap;
+  gap: 0; width: auto; max-width: none; margin: 0; padding: 0; min-height: 0;
+  max-height: none; overflow: auto; border: 0; border-radius: 0; background: transparent;
+  box-shadow: none; position: static; z-index: auto;
+}
+.tabs.tabs-side .tab,
+.tabs.tabs-side .tab.on,
+.tabs.tabs-side .tab:hover,
+.tabs.tabs-side .tab:hover:not(.on),
+.tabs.tabs-side .tab:hover:not(.on):not(:disabled),
+.tabs.tabs-side .tab:active,
+.tabs.tabs-side .tab:active:not(.on),
+.tabs.tabs-side .tab:active:not(.on):not(:disabled),
+.tabs.tabs-side .tab:focus,
+.tabs.tabs-side .tab.on:hover,
+.tabs.tabs-side .tab.on:focus,
+.tabs.tabs-side .tab.on:active,
+.tabs.tabs-side .tab.on:focus-visible {
+  position: static; top: auto; display: block; width: 100%; min-width: 0; height: auto; min-height: 28px;
+  margin: 0 !important; padding: 5px 8px; border: 0; border-radius: 0; background: transparent;
+  box-shadow: none; color: var(--ink); font-family: var(--ui-font); font-size: var(--ui-size);
+  font-weight: 400; line-height: 1.25; text-align: left; white-space: nowrap; z-index: auto; animation: none;
+}
+.tabs.tabs-side .tab:hover:not(.on),
+.tabs.tabs-side .tab:hover:not(.on):not(:disabled),
+.tabs.tabs-side .tab:active:not(.on),
+.tabs.tabs-side .tab:active:not(.on):not(:disabled) {
+  background: var(--surface); border: 0; box-shadow: none; color: var(--ink);
+}
+.tabs.tabs-side .tab.on,
+.tabs.tabs-side .tab.on:hover,
+.tabs.tabs-side .tab.on:focus,
+.tabs.tabs-side .tab.on:active,
+.tabs.tabs-side .tab.on:focus-visible {
+  background: var(--surface); border: 0; box-shadow: inset 0 0 0 1px var(--ink); color: var(--ink);
+}
+.tabs.tabs-side .tab::before,
+.tabs.tabs-side .tab::after { content: none; }
+.tabs.tabs-side .tabs-body {
+  flex: 1 1 auto; min-width: 0; margin: 0; padding: 0 2px 0 0; border: 0; border-radius: 0;
+  background: transparent; box-shadow: none; min-height: 300px; max-height: min(70vh, 520px);
+  overflow: auto; position: static; z-index: auto;
+}
+/* Finder column: the list is the window's left edge, the pages and buttons the right column.
+   A side list that was not handed to a sidebar window keeps the card above. */
+.dlg.dlg-sidebar { overflow: hidden; }
+.dlg-split { display: flex; flex: 1 1 auto; min-height: 0; align-items: stretch; }
+.dlg-pane { flex: 1 1 auto; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.dlg-sidebar .dlg-body { flex: 1 1 auto; min-height: 0; padding: 0; overflow: hidden; display: flex; flex-direction: column; }
+.dlg-sidebar .tabs.tabs-side { flex: 1 1 auto; min-height: 0; gap: 0; }
+.dlg-sidebar .tabs.tabs-side .tabs-body {
+  flex: 1 1 auto; max-height: min(70vh, 520px); margin: 0; padding: 8px 12px 6px;
+  border: 0; border-radius: 0; background: transparent; box-shadow: none;
+}
+.dlg-sidebar .tabs-side-glass {
+  flex: 0 0 196px; width: 196px; max-width: 196px; max-height: none; align-self: stretch;
+  box-sizing: border-box; margin: 0; padding: 8px 8px; border: 0; border-radius: 0;
+  background: var(--group-bg); box-shadow: none; overflow: hidden;
+  display: flex; flex-direction: column;
+}
+.dlg-sidebar .tabs-head {
+  flex: 1 1 auto; display: flex; flex-direction: column; align-items: stretch; flex-wrap: nowrap;
+  gap: 2px; width: auto; max-width: none; margin: 0; padding: 0; min-height: 0;
+  overflow: auto; border: 0; border-radius: 0; background: transparent; box-shadow: none;
+}
+.dlg-sidebar .tab,
+.dlg-sidebar .tab.on,
+.dlg-sidebar .tab:hover,
+.dlg-sidebar .tab:hover:not(.on),
+.dlg-sidebar .tab:hover:not(.on):not(:disabled),
+.dlg-sidebar .tab:active,
+.dlg-sidebar .tab:active:not(.on),
+.dlg-sidebar .tab:active:not(.on):not(:disabled),
+.dlg-sidebar .tab:focus,
+.dlg-sidebar .tab.on:hover,
+.dlg-sidebar .tab.on:focus,
+.dlg-sidebar .tab.on:active,
+.dlg-sidebar .tab.on:focus-visible {
+  position: static; top: auto; display: block; width: 100%; min-width: 0; height: auto; min-height: 28px;
+  margin: 0 !important; padding: 4px 10px; border: 0; border-radius: 6px; background: transparent;
+  box-shadow: none; color: var(--ink); font-family: var(--ui-font); font-size: var(--ui-size);
+  font-weight: 400; line-height: 1.25; text-align: left; white-space: nowrap; z-index: auto; animation: none;
+}
+.dlg-sidebar .tab:hover:not(.on),
+.dlg-sidebar .tab:hover:not(.on):not(:disabled) {
+  background: var(--surface); box-shadow: none; color: var(--ink);
+}
+.dlg-sidebar .tab.on,
+.dlg-sidebar .tab.on:hover,
+.dlg-sidebar .tab.on:focus,
+.dlg-sidebar .tab.on:active,
+.dlg-sidebar .tab.on:focus-visible {
+  background: var(--surface); box-shadow: none; color: var(--ink);
+}
+.dlg-sidebar .tab::before,
+.dlg-sidebar .tab::after { content: none; }
 .cpk { display: inline-flex; align-items: center; gap: 4px; height: 21px; min-width: 120px; padding: 0 4px; border: 1px solid var(--field-border); background: var(--surface); cursor: default; }
 .cpk-sw { width: 26px; height: 11px; border: 1px solid var(--swatch-line); flex: none; background: var(--surface); }
 .cpk-sw.none { background: repeating-linear-gradient(45deg, #fff 0 3px, #ddd 3px 6px); }
@@ -641,6 +748,17 @@ html:not([data-look="win7"]):not([data-look="ribbon2010"]):not([data-look="xp"])
 .rb-group.folded > .rb-fold { display: flex; margin-top: 2px; }
 .rb-pop { position: fixed; z-index: 990; height: 96px; padding: 3px 6px 0; border: 1px solid var(--rb-line); border-right: 1px solid var(--rb-line); background: var(--rb-panel); box-shadow: 0 4px 12px var(--shadow-c); }
 .rb-keytip { position: fixed; z-index: 3500; transform: translateX(-50%); min-width: 14px; padding: 0 3px; border: 1px solid var(--tip-line); border-radius: 2px; background: var(--tip-bg); color: var(--ink); font: bold 10px/13px var(--ui-font); text-align: center; pointer-events: none; box-shadow: 1px 1px 2px var(--tip-shadow-c); }
+/* the style gallery sits in the ribbon as a row. A normal button: the sample fills it, the name sits on the bottom.
+   The arrow is the usual menu button, stretched to the style buttons' height. */
+.sg { display: flex; align-items: stretch; flex: none; gap: 1px; }
+.sg-strip { display: flex; align-items: stretch; gap: 2px; }
+/* the same card in the ribbon and in the colour menu: the sample fills the button, the name sits on the bottom */
+.tb-btn.rb-large[data-style] { justify-content: stretch; align-items: stretch; width: 74px; padding: 3px 3px 1px; gap: 2px; overflow: hidden; }
+.tb-btn.rb-large[data-style] .sg-sample { flex: 1 1 auto; min-height: 0; max-width: 100%; display: flex; align-items: center; justify-content: center; overflow: hidden; white-space: nowrap; padding: 0 2px; border: 1px solid var(--box-line); }
+.tb-btn.rb-large[data-style] .tb-lbl { display: block; flex: none; max-width: 100%; white-space: nowrap; text-overflow: ellipsis; line-height: 1.2; padding: 0 1px; }
+.color-menu .sg-grid { display: grid; grid-template-columns: repeat(4, 74px); gap: 4px; justify-content: start; }
+:is(.ribbon, .rb-pop) .sg > .tb-dd { align-self: stretch; height: auto; width: 16px; padding: 0; margin: 0; }
+.sg > .tb-dd .dd-arrow { margin: 0; }
 
 /* a phone or a small tablet: the command panel slides sideways, Save is one menu button, and Search commands is hidden */
 @media (max-width: 960px) {

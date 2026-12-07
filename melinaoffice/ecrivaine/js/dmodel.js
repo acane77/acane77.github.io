@@ -252,6 +252,22 @@
     if (s.builtin || /^(heading|toc|index|caption|header|footer|footnote|endnote|annotation|envelope|table of|page number|line number|macro)/.test(n)) return n.charAt(0).toUpperCase() + n.slice(1);
     return n;
   };
+  /* quick styles for the ribbon gallery (w:qFormat). A file's uiPriority wins; a style with none uses this order,
+     the same numbers Word writes, so a mixture still lines up. Nothing here is stored on the style. */
+  const GALLERY_FALLBACK = { Normal: 0, NoSpacing: 1, Heading1: 9, Heading2: 9, Heading3: 9, Heading4: 9, Heading5: 9, Heading6: 9, Heading7: 9, Heading8: 9, Heading9: 9, Title: 10, Subtitle: 11, SubtleEmphasis: 19, Emphasis: 20, IntenseEmphasis: 21, Strong: 22, Quote: 29, IntenseQuote: 30, SubtleReference: 31, IntenseReference: 32, BookTitle: 33, ListParagraph: 34, Caption: 35 };
+  D.galleryStyles = function (doc) {
+    if (!doc || !doc.styles) return [];
+    const ids = [];
+    for (const k in doc.styles) {
+      const s = doc.styles[k];
+      if (!s || s.sameAs || s.hidden || !s.q) continue;
+      if (s.type !== 'paragraph' && s.type !== 'character') continue;
+      ids.push(k);
+    }
+    const rank = (id) => { const p = doc.styles[id].prio; return p != null ? p : (id in GALLERY_FALLBACK ? GALLERY_FALLBACK[id] : 1000); };
+    ids.sort((a, b) => rank(a) - rank(b) || D.styleDisplayName(doc.styles[a]).localeCompare(D.styleDisplayName(doc.styles[b])));
+    return ids;
+  };
 
   /* ================= list (numbering) definitions ================= */
   D.BULLET_CHARS = [['•', 'Symbol', ''], ['o', 'Courier New', 'o'], ['▪', 'Wingdings', ''], ['❖', 'Wingdings', ''], ['➢', 'Wingdings', ''], ['✓', 'Wingdings', ''], ['◆', 'Wingdings', ''], ['■', 'Wingdings', '']];

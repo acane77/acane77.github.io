@@ -1,6 +1,7 @@
 /* Ecrivaine — Find, Replace and Go To: Word's special characters (^p, ^t, ^?, ^# …), wildcards
  * (?, *, [ ], {n,m}, @, < >, groups and \1 back-references), match case / whole words / sounds like /
- * all word forms, formatting criteria, Highlight All, and the Go To tab.
+ * all word forms, Japanese Find (jpfind.js) while Sounds like (Japanese) is on, formatting criteria,
+ * Highlight All, and the Go To tab.
  */
 (function () {
   'use strict';
@@ -111,9 +112,57 @@
     }
     return true;
   }
+  const LITERAL = { p: '\r', t: '\t', l: '\n', m: '\f', n: '\v', s: '\u00a0', '~': '\u2011', '-': '\u00ad', '+': '\u2014', '=': '\u2013', '^': '^', g: '\uFFFC', f: '\uFFFC', e: '\uFFFC', '%': '§', v: '¶' };
+  /** ^p, ^t and the other single-character codes, as characters the Japanese fold can see */
+  function expandLiteral(src) {
+    let out = '';
+    for (let i = 0; i < src.length; i++) {
+      const c = src[i];
+      if (c === '^' && i + 1 < src.length) {
+        const n = src[i + 1];
+        if (n === 'u' && /^\d+/.test(src.slice(i + 2))) { const m = /^\d+/.exec(src.slice(i + 2))[0]; out += String.fromCodePoint(+m); i += 1 + m.length; continue; }
+        if (n === '0' && /^0\d+/.test(src.slice(i + 1))) { const m = /^\d+/.exec(src.slice(i + 1))[0]; out += String.fromCharCode(+m); i += m.length; continue; }
+        const ch = LITERAL[n] != null ? LITERAL[n] : LITERAL[n.toLowerCase()];
+        if (ch != null) { out += ch; i++; continue; }
+      }
+      out += c;
+    }
+    return out;
+  }
+  function wordAt(text, i) {
+    if (i < 0 || i >= text.length) return false;
+    return /[\p{L}\p{N}_]/u.test(String.fromCodePoint(text.codePointAt(i)));
+  }
+  function wordBefore(text, i) {
+    if (i <= 0) return false;
+    const c = text.charCodeAt(i - 1);
+    return wordAt(text, (c >= 0xDC00 && c <= 0xDFFF) ? i - 2 : i - 1);
+  }
+  function useJp(o) {
+    /* jp is Find.MatchFuzzy; jpSounds is the Find dialog's switch. Neither one consults the other. */
+    if (!o || !o.text || o.wildcards || o.soundsLike || o.allForms || !L.jpFind) return false;
+    return !!(o.jp || o.jpSounds);
+  }
+  function jpMatches(o, st) {
+    const needle = expandLiteral(o.text);
+    const opts = L.jpFind.opts();
+    if (o.matchCase) opts.case = false;
+    const spans = L.jpFind.spans(st.text, needle, opts);
+    const edges = o.wholeWord && wordAt(needle, 0) && wordBefore(needle + ' ', needle.length);
+    const out = [];
+    for (const [s, e] of spans) {
+      if (edges && (wordBefore(st.text, s) || wordAt(st.text, e))) continue;
+      const a = toPos(st, s), b = toPos(st, e);
+      if (!formatOK(o, a, b)) continue;
+      out.push({ a, b, m: [st.text.slice(s, e)], s, e });
+      if (out.length > 20000) break;
+    }
+    return { matches: out, st };
+  }
   /** all matches in a story: [{a, b, m}] */
   FD.all = function (o, story) {
     const st = storyText(story || doc().main);
+    if (useJp(o)) return jpMatches(o, st);
     const { re, filter } = FD.compile(o);
     const out = [];
     re.lastIndex = 0;
@@ -295,6 +344,7 @@
   const hist = { find: [], repl: [] };
   G.find = function (mode) {
     if (open) { open.select(mode); return; }
+    state.jpSounds = L.jpFind ? L.jpFind.soundsOn() : false;
     if (E.sel && !E.collapsed()) { const [a, b] = E.range(); if (a.p === b.p && b.o - a.o < 255) state.text = O.textRange(a, b, '\n'); }
     const findIn = h('input', { type: 'text', id: 'fr-find', list: 'fr-fhist', value: state.text, style: 'flex:1;min-width:0' });
     const replIn = h('input', { type: 'text', id: 'fr-repl', list: 'fr-rhist', value: state.replace, style: 'flex:1;min-width:0' });
@@ -306,10 +356,17 @@
     const showFmt = () => { fmtNote.textContent = state.format ? L.t('Format: {0}', describe(state.format)) : ''; rfmtNote.textContent = state.replaceFormat ? L.t('Format: {0}', describe(state.replaceFormat)) : ''; };
     const hlChk = ui.check('&Highlight all items found in:', state.highlight, (v) => { state.highlight = v; });
     const scope = ui.select([['main', 'Main Document'], ['all', 'All stories (headers, notes, comments)']], state.scope, (v) => { state.scope = v; }, { id: 'fr-scope' });
-    const opt = (k, l) => ui.check(l, state[k], (v) => { state[k] = v; if (k === 'wildcards' && v) { soundsChk.input.checked = state.soundsLike = false; formsChk.input.checked = state.allForms = false; } });
+    const setJp = (v) => { state.jpSounds = v; if (A() && A().opts) { A().opts.jpSounds = v; A().saveOpts(); } };
+    const opt = (k, l) => ui.check(l, state[k], (v) => {
+      state[k] = v;
+      if (!v) return;
+      if (k === 'wildcards') { soundsChk.input.checked = state.soundsLike = false; formsChk.input.checked = state.allForms = false; }
+      if ((k === 'wildcards' || k === 'soundsLike' || k === 'allForms') && jpChk.input.checked) { jpChk.input.checked = false; setJp(false); }
+    });
     const caseChk = opt('matchCase', 'Matc&h case'), wholeChk = opt('wholeWord', 'Find whole words onl&y'), wildChk = opt('wildcards', 'Use wildcar&ds'), soundsChk = opt('soundsLike', 'Sounds li&ke (English)'), formsChk = opt('allForms', 'Find all &word forms (English)');
+    const jpChk = ui.check('Sounds like (&Japanese)', state.jpSounds, (v) => { setJp(v); if (v) { wildChk.input.checked = state.wildcards = false; soundsChk.input.checked = state.soundsLike = false; formsChk.input.checked = state.allForms = false; } });
     const dir = ui.select([['all', 'All'], ['down', 'Down'], ['up', 'Up']], state.dir, (v) => { state.dir = v; }, { id: 'fr-dir' });
-    const more = h('div', { class: 'col', hidden: !state.more }, ui.group('Search Options', G.f('Search:', dir), caseChk, wholeChk, wildChk, soundsChk, formsChk), h('div', { class: 'tp-btns' }, ui.button('N&o Formatting', () => { if (curTab === 1 && document.activeElement === replIn) state.replaceFormat = null; else { state.format = null; state.replaceFormat = null; } showFmt(); }, { class: 'btn small' }), ui.button('F&ormat ▾', (e) => formatMenu(e.currentTarget, document.activeElement === replIn ? 'replaceFormat' : curTab === 1 && state.lastFocus === 'repl' ? 'replaceFormat' : 'format'), { class: 'btn small' }), ui.button('Sp&ecial ▾', (e) => specialMenu(e.currentTarget, state.lastFocus === 'repl' ? replIn : findIn), { class: 'btn small' })));
+    const more = h('div', { class: 'col', hidden: !state.more }, ui.group('Search Options', G.f('Search:', dir), caseChk, wholeChk, wildChk, soundsChk, jpChk, formsChk), h('div', { class: 'tp-btns' }, ui.button('N&o Formatting', () => { if (curTab === 1 && document.activeElement === replIn) state.replaceFormat = null; else { state.format = null; state.replaceFormat = null; } showFmt(); }, { class: 'btn small' }), ui.button('F&ormat ▾', (e) => formatMenu(e.currentTarget, document.activeElement === replIn ? 'replaceFormat' : curTab === 1 && state.lastFocus === 'repl' ? 'replaceFormat' : 'format'), { class: 'btn small' }), ui.button('Sp&ecial ▾', (e) => specialMenu(e.currentTarget, state.lastFocus === 'repl' ? replIn : findIn), { class: 'btn small' })));
     findIn.addEventListener('focus', () => { state.lastFocus = 'find'; });
     replIn.addEventListener('focus', () => { state.lastFocus = 'repl'; });
     const moreBtn = ui.button(state.more ? '<< &Less' : '&More >>', () => { state.more = !state.more; more.hidden = !state.more; moreBtn.innerHTML = ui.ampHTML(state.more ? '<< &Less' : '&More >>'); });

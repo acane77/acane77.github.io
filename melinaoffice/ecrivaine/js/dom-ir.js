@@ -600,6 +600,7 @@ MatchWholeWord rw
 MatchWildcards rw
 MatchSoundsLike rw
 MatchAllWordForms rw
+MatchFuzzy rw
 Forward rw
 Wrap rw
 Format rw

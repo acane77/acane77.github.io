@@ -576,6 +576,8 @@
     const pwInp = h('input', { type: 'password', id: 'op-pw', value: d.openPassword || '', style: 'width:220px', autocomplete: 'new-password' });
     const chk = (label, get, set) => ui.check(label, get(), set);
     const opt = (k, l, def) => chk(l, () => (o[k] !== undefined ? !!o[k] : !!def), (v) => { o[k] = v; });
+    const jp = (o.jp = o.jp || {});
+    const jopt = (k, l) => chk(l, () => jp[k] !== false, (v) => { jp[k] = v; });
     const lyo = (k, l) => chk(l, () => !!LY.opts[k], (v) => { LY.opts[k] = v; rerender = true; });
     let rerender = false;
     const fieldShade = ui.select([['never', 'Never'], ['always', 'Always'], ['selected', 'When selected']], o.fieldShading || 'selected', (v) => { o.fieldShading = v; }, { id: 'op-fs' });
@@ -601,9 +603,10 @@
       { label: 'Track Changes', body: h('div', { class: 'col' }, ui.group('Markup', G.f('&Insertions color:', insColor, 'wide')), ui.group('Balloons', G.f('Use &Balloons (Print and Web Layout):', balloons, 'wide'))) },
       { label: 'User Information', body: h('div', { class: 'col' }, G.f('&Name:', uname, 'wide'), G.f('&Initials:', uinit, 'wide'), h('label', { for: 'op-ua', text: 'Mailing address:' }), uaddr) },
       { label: 'Compatibility', body: h('div', { class: 'col' }, G.f('&Lay out this document as if created in:', compat, 'wide'), h('div', { class: 'tp-note', text: 'Word 2003 layout positions tables by their cell margins and keeps legacy spacing rules; later versions align tables with the text.' })) },
-    ], { view: 0, general: 1, edit: 2, print: 3, save: 4, security: 5, spelling: 6, track: 7, user: 8, compat: 9 }[tab] || 0);
+      { label: 'Japanese Find', body: h('div', { class: 'col jp-find' }, chk('Sounds like (&Japanese)', () => L.jpFind.soundsOn(), (v) => { o.jpSounds = v; }), h('div', { class: 'tp-note', text: 'Used by Find and Replace, file search and Mark All while Sounds like (Japanese) is on.' }), ui.group('Treat as E&qual', h('div', { class: 'grid2', style: 'grid-auto-flow:column;grid-template-rows:repeat(9,auto)' }, jopt('case', 'Match &case|Japanese Find'), jopt('bv', 'Match &ba/va ha/fa'), jopt('dz', 'Match &di/ji, du/zu'), jopt('zj', 'Match &se/she, ze/je'), jopt('oldKana', 'Match &old kana forms'), jopt('hf', 'Match &hyu/iyu, byu/vyu'), jopt('tc', 'Match &tsi/thi/chi, dhi/zi'), jopt('hiragana', 'Match &hiragana/katakana'), jopt('ay', 'Match a/&iya after "i" or "e" sounds (piano/piyano)'), jopt('byte', 'Match &full/half width form'), jopt('dash', 'Match &minus/dash/cho-on'), jopt('vowel', 'Match short and long &vowels'), jopt('iteration', "Match 'repeat character' mar&ks"), jopt('kanji', 'Match &variant-form kanji (itaiji)'), jopt('kiku', 'Match ki/k&u (tekisuto/tekusuto)'), jopt('small', 'Match contractions (&yo-on, sokuon)'))), ui.group('&Ignore', jopt('punct', '&Punctuation characters'), jopt('space', 'S&pace characters'))) },
+    ], { view: 0, general: 1, edit: 2, print: 3, save: 4, security: 5, spelling: 6, track: 7, user: 8, compat: 9, japanese: 10 }[tab] || 0, { side: true });
     tabs.classList.add('options-tabs');
-    ui.dialog({ title: 'Options', width: 560, body: tabs, buttons: [{ label: 'OK', primary: true, onClick: () => {
+    ui.dialog({ title: 'Options', width: 740, sidebar: true, body: tabs, buttons: [{ label: 'OK', primary: true, onClick: () => {
       const newPw = pwInp.value;
       if (newPw !== (d.openPassword || '')) {
         if (!newPw) { d.openPassword = null; A().status(L.N('The password to open was removed; the next save is not encrypted.')); }

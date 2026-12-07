@@ -769,7 +769,7 @@
 [data-look="ribbon2010"] .dlg.is-opening, [data-look="ribbon2010"] .dlg.is-closing { transform-origin: 50% 45%; }
 [data-look="ribbon2010"] .dlg.is-opening { animation: win7-open 250ms cubic-bezier(0.16, 1, 0.3, 1) both; }
 [data-look="ribbon2010"] .dlg.is-closing { animation: win7-close 300ms cubic-bezier(0.16, 1, 0.3, 1) both; pointer-events: none; }
-[data-look="ribbon2010"] .dlg::before { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; border-radius: 7px; opacity: .6; background: linear-gradient(transparent 20%, #ffffffb3 40%, transparent 41%), linear-gradient(to right, #ffffff66, #0000001a, #ffffff33), #4580c450; box-shadow: inset 0 0 0 1px #fffd; }
+[data-look="ribbon2010"] .dlg::before { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; border-radius: 7px; opacity: .6; background: #4580c450; box-shadow: inset 0 0 0 1px #fffd; }
 [data-look="ribbon2010"] .dlg-title { position: relative; z-index: 1; box-sizing: content-box; height: 21px; flex-shrink: 0; margin: 0; padding: 3px 5px 3px 10px; background: var(--w7-stripes); background-attachment: fixed; border: 0; border-top-left-radius: 8px; border-top-right-radius: 7px; color: #000; font: 11px/13.75px "Microsoft Yahei UI", "Segoe UI", system-ui, var(--ui-cjk, sans-serif); box-shadow: inset 0 1px 0 #fffd, inset 1px 0 0 #fffd, inset -1px 0 0 #fffd; }
 [data-look="ribbon2010"] .dlg-ttl { overflow: visible; text-shadow: 0 0 12px #fff, 0 0 5px #fff !important; }
 [data-look="ribbon2010"] .dlg-title > .dlg-x { margin-right: 2px; height: 21px; min-height: 19px; min-width: 29px; margin-top: -8px; padding: 0; position: relative; border: 1px solid #000000b3; border-radius: 0; box-shadow: inset 0 0 0 1px #fffa; background: none; }
@@ -992,16 +992,91 @@
 [data-look="ribbon2010"] .rb-panel, [data-look="ribbon2010"] .rb-pop { background: linear-gradient(#fff, #eaedf1); border-top: none; border-bottom: 1px solid #8b9097; }
 [data-look="ribbon2010"] .rb-panel { box-shadow: 0 1px 3px #8b9097; }
 [data-look="ribbon2010"] .rb-group:not(.rb-pop) { border-right: 1px solid #fff; box-shadow: inset -1px 0 #e0e0e0; }
-[data-look="ribbon2010"] :is(.ribbon, .rb-pop) :is(.tb-btn, .tb-dd, .rb-launch, .rb-pin) { border-radius: 3px; }
+[data-look="ribbon2010"] :is(.ribbon, .rb-pop, .sg-menu) :is(.tb-btn, .tb-dd, .rb-launch, .rb-pin) { border-radius: 3px; }
 /* sample.html: hover glass with a pale top and bottom, pressed gold with an inset shadow.
    A button that stays selected uses the original ribbon hover: flat #fdeeb3, edge #F1C43F (ribbon.css .ribbon-button:hover). */
-[data-look="ribbon2010"] :is(.ribbon, .rb-pop) :is(.tb-btn:not(.dis):hover, .tb-dd:hover, .tb-split:hover > .tb-btn:not(.dis), .tb-split:hover > .tb-dd, .rb-launch:hover, .rb-pin:hover) { border: 1px solid #f1ca58; border-bottom-color: #f6d74b; background: linear-gradient(#fdf9e8 0%, #fdeeb3 8%, #fde38a 40%, #fde48c 48%, #fdf4c6 78%, #fdfdeb 100%); }
-[data-look="ribbon2010"] :is(.ribbon, .rb-pop) .tb-btn.on:not(.dis) { border: 1px solid #F1C43F; background: #fdeeb3; box-shadow: none; }
-[data-look="ribbon2010"] :is(.ribbon, .rb-pop) :is(.tb-btn:not(.dis):active, .tb-split:active > .tb-btn:not(.dis), .tb-dd:active, .rb-launch:active, .rb-pin:active) { border-color: #c2762b; border-bottom-color: #c29e47; background: linear-gradient(#f3c25f, #f8cf6e 2px, #fddd81 5px, #fddd81 calc(100% - 2px), #f6ce6f); box-shadow: inset 0 1px 2px rgba(140, 72, 8, .40); transition-duration: 250ms; }
+[data-look="ribbon2010"] :is(.ribbon, .rb-pop, .sg-menu) :is(.tb-btn:not(.dis):hover, .tb-dd:hover, .tb-split:hover > .tb-btn:not(.dis), .tb-split:hover > .tb-dd, .rb-launch:hover, .rb-pin:hover) { border: 1px solid #f1ca58; border-bottom-color: #f6d74b; background: linear-gradient(#fdf9e8 0%, #fdeeb3 8%, #fde38a 40%, #fde48c 48%, #fdf4c6 78%, #fdfdeb 100%); }
+[data-look="ribbon2010"] :is(.ribbon, .rb-pop, .sg-menu) .tb-btn.on:not(.dis) { border: 1px solid #F1C43F; background: #fdeeb3; box-shadow: none; }
+/* Tools ▸ Options: the ribbon's menu glass, and the ribbon's own gold plates. */
+[data-look="ribbon2010"] .tabs.tabs-side .tabs-side-glass {
+  border: 1px solid #b6babf; border-radius: 10px; padding: 4px;
+  background: rgba(234, 237, 241, .75); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
+  box-shadow: none;
+}
+/* Finder column. The rows are the ribbon's gold buttons: hover glass, pressed gold, a selected row stays the flat gold.
+   The stripes are painted once, on the window. The title and the column add no fill of their own. */
+[data-look="ribbon2010"] .dlg.dlg-sidebar { background: var(--w7-stripes); }
+[data-look="ribbon2010"] .dlg.dlg-sidebar > .dlg-title,
+[data-look="ribbon2010"] .dlg-split { background: transparent; }
+[data-look="ribbon2010"] .dlg.dlg-sidebar .tabs-side-glass {
+  border: 0; border-radius: 0; padding: 8px; background: transparent; box-shadow: none;
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+}
+[data-look="ribbon2010"] .dlg.dlg-sidebar .dlg-pane :is(.dlg-body, .dlg-foot) { margin-left: 0; }
+[data-look="ribbon2010"] .dlg-sidebar .tab::before,
+[data-look="ribbon2010"] .dlg-sidebar .tab::after { content: none; }
+[data-look="ribbon2010"] .dlg-sidebar .tab,
+[data-look="ribbon2010"] .dlg-sidebar .tab:hover,
+[data-look="ribbon2010"] .dlg-sidebar .tab:focus,
+[data-look="ribbon2010"] .dlg-sidebar .tab.on,
+[data-look="ribbon2010"] .dlg-sidebar .tab.on:hover,
+[data-look="ribbon2010"] .dlg-sidebar .tab.on:focus,
+[data-look="ribbon2010"] .dlg-sidebar .tab.on:focus-visible {
+  border: 1px solid transparent; border-radius: 3px; background: transparent; box-shadow: none; color: inherit;
+}
+[data-look="ribbon2010"] .dlg-sidebar .tab:hover:not(.on),
+[data-look="ribbon2010"] .dlg-sidebar .tab:hover:not(.on):not(:disabled) {
+  border: 1px solid #f1ca58; border-bottom-color: #f6d74b;
+  background: linear-gradient(#fdf9e8 0%, #fdeeb3 8%, #fde38a 40%, #fde48c 48%, #fdf4c6 78%, #fdfdeb 100%);
+  box-shadow: none; color: inherit;
+}
+[data-look="ribbon2010"] .dlg-sidebar .tab.on,
+[data-look="ribbon2010"] .dlg-sidebar .tab.on:hover,
+[data-look="ribbon2010"] .dlg-sidebar .tab.on:focus,
+[data-look="ribbon2010"] .dlg-sidebar .tab.on:active,
+[data-look="ribbon2010"] .dlg-sidebar .tab.on:focus-visible {
+  border: 1px solid #F1C43F; background: #fdeeb3; box-shadow: none; color: inherit;
+}
+[data-look="ribbon2010"] .dlg-sidebar .tab:active:not(.on),
+[data-look="ribbon2010"] .dlg-sidebar .tab:active:not(.on):not(:disabled) {
+  border-color: #c2762b; border-bottom-color: #c29e47;
+  background: linear-gradient(#f3c25f, #f8cf6e 2px, #fddd81 5px, #fddd81 calc(100% - 2px), #f6ce6f);
+  box-shadow: inset 0 1px 2px rgba(140, 72, 8, .40); color: inherit;
+}
+[data-look="ribbon2010"] .tabs.tabs-side .tabs-head { gap: 2px; }
+[data-look="ribbon2010"] .tabs.tabs-side .tab,
+[data-look="ribbon2010"] .tabs.tabs-side .tab.on,
+[data-look="ribbon2010"] .tabs.tabs-side .tab:hover,
+[data-look="ribbon2010"] .tabs.tabs-side .tab:focus,
+[data-look="ribbon2010"] .tabs.tabs-side .tab.on:hover,
+[data-look="ribbon2010"] .tabs.tabs-side .tab.on:focus,
+[data-look="ribbon2010"] .tabs.tabs-side .tab.on:focus-visible {
+  border: 1px solid transparent; border-radius: 3px; background: transparent; box-shadow: none; color: inherit;
+}
+[data-look="ribbon2010"] .tabs.tabs-side .tab:hover:not(.on),
+[data-look="ribbon2010"] .tabs.tabs-side .tab:hover:not(.on):not(:disabled) {
+  border: 1px solid #f1ca58; border-bottom-color: #f6d74b;
+  background: linear-gradient(#fdf9e8 0%, #fdeeb3 8%, #fde38a 40%, #fde48c 48%, #fdf4c6 78%, #fdfdeb 100%);
+  box-shadow: none; color: inherit;
+}
+[data-look="ribbon2010"] .tabs.tabs-side .tab.on,
+[data-look="ribbon2010"] .tabs.tabs-side .tab.on:hover,
+[data-look="ribbon2010"] .tabs.tabs-side .tab.on:focus,
+[data-look="ribbon2010"] .tabs.tabs-side .tab.on:active,
+[data-look="ribbon2010"] .tabs.tabs-side .tab.on:focus-visible {
+  border: 1px solid #F1C43F; background: #fdeeb3; box-shadow: none; color: inherit;
+}
+[data-look="ribbon2010"] .tabs.tabs-side .tab:active:not(.on),
+[data-look="ribbon2010"] .tabs.tabs-side .tab:active:not(.on):not(:disabled) {
+  border-color: #c2762b; border-bottom-color: #c29e47;
+  background: linear-gradient(#f3c25f, #f8cf6e 2px, #fddd81 5px, #fddd81 calc(100% - 2px), #f6ce6f);
+  box-shadow: inset 0 1px 2px rgba(140, 72, 8, .40); color: inherit;
+}
+[data-look="ribbon2010"] :is(.ribbon, .rb-pop, .sg-menu) :is(.tb-btn:not(.dis):active, .tb-split:active > .tb-btn:not(.dis), .tb-dd:active, .rb-launch:active, .rb-pin:active) { border-color: #c2762b; border-bottom-color: #c29e47; background: linear-gradient(#f3c25f, #f8cf6e 2px, #fddd81 5px, #fddd81 calc(100% - 2px), #f6ce6f); box-shadow: inset 0 1px 2px rgba(140, 72, 8, .40); transition-duration: 250ms; }
 [data-look="ribbon2010"] .rb-bar .cmd-search input { height: 21px; border-radius: 2px; border: 1px solid #8e8f8f; background: #fff; padding: 0 6px 0 22px; }
 /* tabs change at once; toolbar buttons fade like the Windows 7 toolbar (1s, 250ms while pressed) */
 [data-look="ribbon2010"] .ribbon .rb-tab:not(.dis) { transition: none; }
-[data-look="ribbon2010"] :is(.ribbon, .rb-pop) :is(.tb-btn, .tb-dd, .rb-launch, .rb-pin):not(.dis) { transition: background 1s var(--w7-ease), border-color 1s var(--w7-ease); }
+[data-look="ribbon2010"] :is(.ribbon, .rb-pop, .sg-menu) :is(.tb-btn, .tb-dd, .rb-launch, .rb-pin):not(.dis) { transition: background 1s var(--w7-ease), border-color 1s var(--w7-ease); }
 /* lists opened from the ribbon (font, colour, grid): Paper 2016's rounded menu, in the ribbon gray, with the gold selection */
 [data-look="ribbon2010"] .menu:is(.combo-list, .color-menu, .grid-menu, .cs-pop) {
   background: rgba(234, 237, 241, .75); backdrop-filter: blur(5px); color: #444; border: 1px solid #b6babf; border-radius: 10px; padding: 4px;
@@ -1409,16 +1484,16 @@
 [data-look="goldengate"] .rb-panel, [data-look="goldengate"] .rb-pop { background: linear-gradient(#fff, #eaedf1); border-top: none; border-bottom: 1px solid #8b9097; }
 [data-look="goldengate"] .rb-panel { box-shadow: 0 1px 3px #8b9097; }
 [data-look="goldengate"] .rb-group:not(.rb-pop) { border-right: 1px solid #fff; box-shadow: inset -1px 0 #e0e0e0; }
-[data-look="goldengate"] :is(.ribbon, .rb-pop) :is(.tb-btn, .tb-dd, .rb-launch, .rb-pin) { border-radius: 3px; }
+[data-look="goldengate"] :is(.ribbon, .rb-pop, .sg-menu) :is(.tb-btn, .tb-dd, .rb-launch, .rb-pin) { border-radius: 3px; }
 /* sample.html: hover glass with a pale top and bottom, pressed gold with an inset shadow.
    A button that stays selected uses the original ribbon hover: flat #fdeeb3, edge #F1C43F (ribbon.css .ribbon-button:hover). */
-[data-look="goldengate"] :is(.ribbon, .rb-pop) :is(.tb-btn:not(.dis):hover, .tb-dd:hover, .tb-split:hover > .tb-btn:not(.dis), .tb-split:hover > .tb-dd, .rb-launch:hover, .rb-pin:hover) { border: 1px solid #f1ca58; border-bottom-color: #f6d74b; background: linear-gradient(#fdf9e8 0%, #fdeeb3 8%, #fde38a 40%, #fde48c 48%, #fdf4c6 78%, #fdfdeb 100%); }
-[data-look="goldengate"] :is(.ribbon, .rb-pop) .tb-btn.on:not(.dis) { border: 1px solid #F1C43F; background: #fdeeb3; box-shadow: none; }
-[data-look="goldengate"] :is(.ribbon, .rb-pop) :is(.tb-btn:not(.dis):active, .tb-split:active > .tb-btn:not(.dis), .tb-dd:active, .rb-launch:active, .rb-pin:active) { border-color: #c2762b; border-bottom-color: #c29e47; background: linear-gradient(#f3c25f, #f8cf6e 2px, #fddd81 5px, #fddd81 calc(100% - 2px), #f6ce6f); box-shadow: inset 0 1px 2px rgba(140, 72, 8, .40); transition-duration: 250ms; }
+[data-look="goldengate"] :is(.ribbon, .rb-pop, .sg-menu) :is(.tb-btn:not(.dis):hover, .tb-dd:hover, .tb-split:hover > .tb-btn:not(.dis), .tb-split:hover > .tb-dd, .rb-launch:hover, .rb-pin:hover) { border: 1px solid #f1ca58; border-bottom-color: #f6d74b; background: linear-gradient(#fdf9e8 0%, #fdeeb3 8%, #fde38a 40%, #fde48c 48%, #fdf4c6 78%, #fdfdeb 100%); }
+[data-look="goldengate"] :is(.ribbon, .rb-pop, .sg-menu) .tb-btn.on:not(.dis) { border: 1px solid #F1C43F; background: #fdeeb3; box-shadow: none; }
+[data-look="goldengate"] :is(.ribbon, .rb-pop, .sg-menu) :is(.tb-btn:not(.dis):active, .tb-split:active > .tb-btn:not(.dis), .tb-dd:active, .rb-launch:active, .rb-pin:active) { border-color: #c2762b; border-bottom-color: #c29e47; background: linear-gradient(#f3c25f, #f8cf6e 2px, #fddd81 5px, #fddd81 calc(100% - 2px), #f6ce6f); box-shadow: inset 0 1px 2px rgba(140, 72, 8, .40); transition-duration: 250ms; }
 [data-look="goldengate"] .rb-bar .cmd-search input { height: 21px; border-radius: 2px; border: 1px solid #8e8f8f; background: #fff; padding: 0 6px 0 22px; }
 /* tabs change at once; toolbar buttons fade like the Windows 7 toolbar (1s, 250ms while pressed) */
 [data-look="goldengate"] .ribbon .rb-tab:not(.dis) { transition: none; }
-[data-look="goldengate"] :is(.ribbon, .rb-pop) :is(.tb-btn, .tb-dd, .rb-launch, .rb-pin):not(.dis) { transition: background 1s var(--w7-ease), border-color 1s var(--w7-ease); }
+[data-look="goldengate"] :is(.ribbon, .rb-pop, .sg-menu) :is(.tb-btn, .tb-dd, .rb-launch, .rb-pin):not(.dis) { transition: background 1s var(--w7-ease), border-color 1s var(--w7-ease); }
 /* lists opened from the ribbon (font, colour, grid): Paper 2016's rounded menu, in the ribbon gray, with the gold selection */
 [data-look="goldengate"] .menu:is(.combo-list, .color-menu, .grid-menu, .cs-pop) {
   background: rgba(234, 237, 241, .75); backdrop-filter: blur(5px); color: #444; border: 1px solid #b6babf; border-radius: 10px; padding: 4px;
@@ -1540,21 +1615,95 @@
 }
 [data-look="goldengate"] .rb-groups { margin: 0 auto; }
 [data-look="goldengate"] .rb-group:not(.rb-pop) { border-right: 0; box-shadow: inset -1px 0 rgba(0,0,0,.08); }
-[data-look="goldengate"] :is(.ribbon, .rb-pop, .floatbar, .minibar) :is(.tb-btn, .tb-dd, .rb-launch, .rb-pin) {
+[data-look="goldengate"] :is(.ribbon, .rb-pop, .sg-menu, .floatbar, .minibar) :is(.tb-btn, .tb-dd, .rb-launch, .rb-pin) {
   border: 0; border-radius: 12px; background: transparent; box-shadow: none; margin: 2px 1px;
 }
-[data-look="goldengate"] :is(.ribbon, .rb-pop, .floatbar, .minibar) :is(.tb-btn:not(.dis):hover, .tb-dd:hover, .tb-split:hover > .tb-btn:not(.dis), .tb-split:hover > .tb-dd, .rb-launch:hover, .rb-pin:hover) {
+[data-look="goldengate"] :is(.ribbon, .rb-pop, .sg-menu, .floatbar, .minibar) :is(.tb-btn:not(.dis):hover, .tb-dd:hover, .tb-split:hover > .tb-btn:not(.dis), .tb-split:hover > .tb-dd, .rb-launch:hover, .rb-pin:hover) {
   border: 0; background: var(--gg-hover); box-shadow: none;
 }
-[data-look="goldengate"] :is(.ribbon, .rb-pop, .floatbar, .minibar) .tb-btn.on:not(.dis),
-[data-look="goldengate"] :is(.ribbon, .rb-pop, .floatbar, .minibar) .tb-btn.on:not(.dis):hover {
+[data-look="goldengate"] :is(.ribbon, .rb-pop, .sg-menu, .floatbar, .minibar) .tb-btn.on:not(.dis),
+[data-look="goldengate"] :is(.ribbon, .rb-pop, .sg-menu, .floatbar, .minibar) .tb-btn.on:not(.dis):hover {
   border: 0; background: var(--gg-on); box-shadow: none;
 }
-[data-look="goldengate"] :is(.ribbon, .rb-pop, .floatbar, .minibar) :is(.tb-btn:not(.dis):active, .tb-split:active > .tb-btn:not(.dis), .tb-dd:active, .rb-launch:active, .rb-pin:active),
-[data-look="goldengate"] :is(.ribbon, .rb-pop, .floatbar, .minibar) .tb-btn.on:not(.dis):active {
+[data-look="goldengate"] :is(.ribbon, .rb-pop, .sg-menu, .floatbar, .minibar) :is(.tb-btn:not(.dis):active, .tb-split:active > .tb-btn:not(.dis), .tb-dd:active, .rb-launch:active, .rb-pin:active),
+[data-look="goldengate"] :is(.ribbon, .rb-pop, .sg-menu, .floatbar, .minibar) .tb-btn.on:not(.dis):active {
   border: 0; background: var(--gg-down); box-shadow: none;
 }
 [data-look="goldengate"] .tb-btn.rb-large { height: 75px; }
+
+/* Tools ▸ Options lists its pages in the same glass as a menu, with the ribbon's own plates. */
+[data-look="goldengate"] .tabs.tabs-side .tabs-side-glass {
+  border: 0; border-radius: 12px; padding: 5px;
+  background: rgba(217, 217, 217, 0.73);
+  -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.2),
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.85),
+    inset 0 6px 5px -4px rgba(255, 255, 255, 0.12),
+    inset 0 -6px 5px -4px rgba(255, 255, 255, 0.1);
+}
+/* the plates are the ribbon's: a gray hover, the selected plate, and the pressed plate.
+   Selected stays that plate, including while the pointer is on it. */
+:is([data-look="goldengate"], [data-look="goldengatedark"], [data-look="vscodegg"]) .tabs.tabs-side .tabs-head { gap: 2px; }
+:is([data-look="goldengate"], [data-look="goldengatedark"], [data-look="vscodegg"]) .tabs.tabs-side .tab,
+:is([data-look="goldengate"], [data-look="goldengatedark"], [data-look="vscodegg"]) .tabs.tabs-side .tab.on,
+:is([data-look="goldengate"], [data-look="goldengatedark"], [data-look="vscodegg"]) .tabs.tabs-side .tab:hover,
+:is([data-look="goldengate"], [data-look="goldengatedark"], [data-look="vscodegg"]) .tabs.tabs-side .tab:hover:not(.on),
+:is([data-look="goldengate"], [data-look="goldengatedark"], [data-look="vscodegg"]) .tabs.tabs-side .tab:hover:not(.on):not(:disabled),
+:is([data-look="goldengate"], [data-look="goldengatedark"], [data-look="vscodegg"]) .tabs.tabs-side .tab:focus,
+:is([data-look="goldengate"], [data-look="goldengatedark"], [data-look="vscodegg"]) .tabs.tabs-side .tab.on:hover,
+:is([data-look="goldengate"], [data-look="goldengatedark"], [data-look="vscodegg"]) .tabs.tabs-side .tab.on:focus,
+:is([data-look="goldengate"], [data-look="goldengatedark"], [data-look="vscodegg"]) .tabs.tabs-side .tab.on:focus-visible {
+  border: 0; border-radius: 12px; background: transparent; box-shadow: none; color: inherit;
+}
+:is([data-look="goldengate"], [data-look="goldengatedark"], [data-look="vscodegg"]) .tabs.tabs-side .tab:hover:not(.on),
+:is([data-look="goldengate"], [data-look="goldengatedark"], [data-look="vscodegg"]) .tabs.tabs-side .tab:hover:not(.on):not(:disabled) {
+  background: var(--gg-hover); box-shadow: none; color: inherit;
+}
+:is([data-look="goldengate"], [data-look="goldengatedark"], [data-look="vscodegg"]) .tabs.tabs-side .tab.on,
+:is([data-look="goldengate"], [data-look="goldengatedark"], [data-look="vscodegg"]) .tabs.tabs-side .tab.on:hover,
+:is([data-look="goldengate"], [data-look="goldengatedark"], [data-look="vscodegg"]) .tabs.tabs-side .tab.on:focus,
+:is([data-look="goldengate"], [data-look="goldengatedark"], [data-look="vscodegg"]) .tabs.tabs-side .tab.on:focus-visible {
+  background: var(--gg-on); box-shadow: none; color: inherit;
+}
+:is([data-look="goldengate"], [data-look="goldengatedark"], [data-look="vscodegg"]) .tabs.tabs-side .tab:active,
+:is([data-look="goldengate"], [data-look="goldengatedark"], [data-look="vscodegg"]) .tabs.tabs-side .tab:active:not(.on),
+:is([data-look="goldengate"], [data-look="goldengatedark"], [data-look="vscodegg"]) .tabs.tabs-side .tab:active:not(.on):not(:disabled),
+:is([data-look="goldengate"], [data-look="goldengatedark"], [data-look="vscodegg"]) .tabs.tabs-side .tab.on:active {
+  border: 0; background: var(--gg-down); box-shadow: none; color: inherit;
+}
+/* Finder column on a sidebar window: the same plates, inset from the glass edge. */
+:is([data-look="goldengate"], [data-look="goldengatedark"], [data-look="vscodegg"]) .dlg-sidebar .tab::before,
+:is([data-look="goldengate"], [data-look="goldengatedark"], [data-look="vscodegg"]) .dlg-sidebar .tab::after { content: none; }
+:is([data-look="goldengate"], [data-look="goldengatedark"], [data-look="vscodegg"]) .dlg-sidebar .tabs-head { gap: 2px; }
+:is([data-look="goldengate"], [data-look="goldengatedark"], [data-look="vscodegg"]) .dlg-sidebar .tab,
+:is([data-look="goldengate"], [data-look="goldengatedark"], [data-look="vscodegg"]) .dlg-sidebar .tab.on,
+:is([data-look="goldengate"], [data-look="goldengatedark"], [data-look="vscodegg"]) .dlg-sidebar .tab:hover,
+:is([data-look="goldengate"], [data-look="goldengatedark"], [data-look="vscodegg"]) .dlg-sidebar .tab:hover:not(.on),
+:is([data-look="goldengate"], [data-look="goldengatedark"], [data-look="vscodegg"]) .dlg-sidebar .tab:hover:not(.on):not(:disabled),
+:is([data-look="goldengate"], [data-look="goldengatedark"], [data-look="vscodegg"]) .dlg-sidebar .tab:focus,
+:is([data-look="goldengate"], [data-look="goldengatedark"], [data-look="vscodegg"]) .dlg-sidebar .tab.on:hover,
+:is([data-look="goldengate"], [data-look="goldengatedark"], [data-look="vscodegg"]) .dlg-sidebar .tab.on:focus,
+:is([data-look="goldengate"], [data-look="goldengatedark"], [data-look="vscodegg"]) .dlg-sidebar .tab.on:focus-visible {
+  border: 0; border-radius: 6px; background: transparent; box-shadow: none; color: inherit;
+}
+:is([data-look="goldengate"], [data-look="goldengatedark"], [data-look="vscodegg"]) .dlg-sidebar .tab:hover:not(.on),
+:is([data-look="goldengate"], [data-look="goldengatedark"], [data-look="vscodegg"]) .dlg-sidebar .tab:hover:not(.on):not(:disabled) {
+  background: var(--gg-hover); box-shadow: none; color: inherit;
+}
+:is([data-look="goldengate"], [data-look="goldengatedark"], [data-look="vscodegg"]) .dlg-sidebar .tab.on,
+:is([data-look="goldengate"], [data-look="goldengatedark"], [data-look="vscodegg"]) .dlg-sidebar .tab.on:hover,
+:is([data-look="goldengate"], [data-look="goldengatedark"], [data-look="vscodegg"]) .dlg-sidebar .tab.on:focus,
+:is([data-look="goldengate"], [data-look="goldengatedark"], [data-look="vscodegg"]) .dlg-sidebar .tab.on:focus-visible {
+  background: var(--gg-on); box-shadow: none; color: inherit;
+}
+:is([data-look="goldengate"], [data-look="goldengatedark"], [data-look="vscodegg"]) .dlg-sidebar .tab:active,
+:is([data-look="goldengate"], [data-look="goldengatedark"], [data-look="vscodegg"]) .dlg-sidebar .tab:active:not(.on),
+:is([data-look="goldengate"], [data-look="goldengatedark"], [data-look="vscodegg"]) .dlg-sidebar .tab:active:not(.on):not(:disabled),
+:is([data-look="goldengate"], [data-look="goldengatedark"], [data-look="vscodegg"]) .dlg-sidebar .tab.on:active {
+  border: 0; border-radius: 6px; background: var(--gg-down); box-shadow: none; color: inherit;
+}
 
 /* document window: traffic lights, centred title, the copied open and close motion */
 [data-look="goldengate"] .dlg {
@@ -1600,6 +1749,28 @@
 [data-look="goldengate"] .dlg.toolbox > .dlg-title::after { content: none; }
 [data-look="goldengate"] .dlg-body,
 [data-look="goldengate"] .dlg-foot { margin: 0; background: #fff; border: 0; box-shadow: none; }
+/* the whole window is the frost. The title bar is not drawn: its caption is hidden and the close light sits on the sidebar. */
+[data-look="goldengate"] .dlg.dlg-sidebar {
+  background: rgba(217, 217, 217, 0.73);
+  -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%);
+}
+[data-look="goldengate"] .dlg.dlg-sidebar > .dlg-title {
+  position: absolute; z-index: 3; top: 0; left: 0; width: 196px; height: 36px; box-sizing: border-box;
+  margin: 0; padding: 12px 0 0 14px; background: transparent; border-radius: 0; box-shadow: none;
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+}
+[data-look="goldengate"] .dlg.dlg-sidebar .dlg-ttl,
+[data-look="goldengate"] .dlg.dlg-sidebar .dlg-x.dlg-help { display: none; }
+[data-look="goldengate"] .dlg.dlg-sidebar .tabs-side-glass {
+  border: 0; border-radius: 0; padding: 40px 8px 8px;
+  background: transparent; box-shadow: none;
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+}
+[data-look="goldengate"] .dlg.dlg-sidebar .dlg-pane,
+[data-look="goldengate"] .dlg.dlg-sidebar :is(.dlg-body, .dlg-foot) { background: #fff; }
+:is([data-look="goldengate"], [data-look="goldengatedark"], [data-look="vscodegg"]) .dlg.dlg-sidebar .tabs.tabs-side .tabs-body {
+  padding-top: 30px; padding-left: 30px;
+}
 [data-look="goldengate"] .dlg > .dlg-foot:not(:empty),
 [data-look="goldengate"] .dlg > .dlg-body:last-child,
 [data-look="goldengate"] .dlg > .dlg-body:has(+ .dlg-foot:empty) { border-bottom-left-radius: 16px; border-bottom-right-radius: 16px; }
@@ -1980,6 +2151,8 @@
 
 @media (prefers-reduced-transparency: reduce) {
   [data-look="goldengate"] .gg-menu-glass,
+  [data-look="goldengate"] .tabs.tabs-side .tabs-side-glass,
+  [data-look="goldengate"] .dlg.dlg-sidebar,
   [data-look="goldengate"] .rb-pop,
   [data-look="goldengate"] .rb-panel,
   [data-look="goldengate"] .rb-tabs,
@@ -1988,7 +2161,9 @@
     backdrop-filter: none; -webkit-backdrop-filter: none;
   }
   [data-look="goldengate"] .rb-panel { background: var(--gg-glass); }
-  [data-look="goldengate"] .gg-menu-glass { background: #f0f0f0; }
+  [data-look="goldengate"] .gg-menu-glass,
+  [data-look="goldengate"] .tabs.tabs-side .tabs-side-glass,
+  [data-look="goldengate"] .dlg.dlg-sidebar { background: #f0f0f0; }
   [data-look="goldengate"] :is(.minibar, .toast, .tooltip, .scout-balloon) { background: #f6f6f6; }
 }
 
@@ -2381,16 +2556,16 @@
 [data-look="goldengatedark"] .rb-panel, [data-look="goldengatedark"] .rb-pop { background: linear-gradient(#1E1E1E, #2C2C2C); border-top: none; border-bottom: 1px solid #3A3A3C; }
 [data-look="goldengatedark"] .rb-panel { box-shadow: 0 1px 3px #8b9097; }
 [data-look="goldengatedark"] .rb-group:not(.rb-pop) { border-right: 1px solid #3A3A3C; box-shadow: inset -1px 0 rgba(255,255,255,.10); }
-[data-look="goldengatedark"] :is(.ribbon, .rb-pop) :is(.tb-btn, .tb-dd, .rb-launch, .rb-pin) { border-radius: 3px; }
+[data-look="goldengatedark"] :is(.ribbon, .rb-pop, .sg-menu) :is(.tb-btn, .tb-dd, .rb-launch, .rb-pin) { border-radius: 3px; }
 /* sample.html: hover glass with a pale top and bottom, pressed gold with an inset shadow.
    A button that stays selected uses the original ribbon hover: flat #fdeeb3, edge #F1C43F (ribbon.css .ribbon-button:hover). */
-[data-look="goldengatedark"] :is(.ribbon, .rb-pop) :is(.tb-btn:not(.dis):hover, .tb-dd:hover, .tb-split:hover > .tb-btn:not(.dis), .tb-split:hover > .tb-dd, .rb-launch:hover, .rb-pin:hover) { border: 1px solid #f1ca58; border-bottom-color: #f6d74b; background: linear-gradient(#1E1E1E 0%, #fdeeb3 8%, #fde38a 40%, #fde48c 48%, #fdf4c6 78%, #1E1E1E 100%); }
-[data-look="goldengatedark"] :is(.ribbon, .rb-pop) .tb-btn.on:not(.dis) { border: 1px solid #F1C43F; background: #fdeeb3; box-shadow: none; }
-[data-look="goldengatedark"] :is(.ribbon, .rb-pop) :is(.tb-btn:not(.dis):active, .tb-split:active > .tb-btn:not(.dis), .tb-dd:active, .rb-launch:active, .rb-pin:active) { border-color: #c2762b; border-bottom-color: #c29e47; background: linear-gradient(#f3c25f, #f8cf6e 2px, #fddd81 5px, #fddd81 calc(100% - 2px), #f6ce6f); box-shadow: inset 0 1px 2px rgba(140, 72, 8, .40); transition-duration: 250ms; }
+[data-look="goldengatedark"] :is(.ribbon, .rb-pop, .sg-menu) :is(.tb-btn:not(.dis):hover, .tb-dd:hover, .tb-split:hover > .tb-btn:not(.dis), .tb-split:hover > .tb-dd, .rb-launch:hover, .rb-pin:hover) { border: 1px solid #f1ca58; border-bottom-color: #f6d74b; background: linear-gradient(#1E1E1E 0%, #fdeeb3 8%, #fde38a 40%, #fde48c 48%, #fdf4c6 78%, #1E1E1E 100%); }
+[data-look="goldengatedark"] :is(.ribbon, .rb-pop, .sg-menu) .tb-btn.on:not(.dis) { border: 1px solid #F1C43F; background: #fdeeb3; box-shadow: none; }
+[data-look="goldengatedark"] :is(.ribbon, .rb-pop, .sg-menu) :is(.tb-btn:not(.dis):active, .tb-split:active > .tb-btn:not(.dis), .tb-dd:active, .rb-launch:active, .rb-pin:active) { border-color: #c2762b; border-bottom-color: #c29e47; background: linear-gradient(#f3c25f, #f8cf6e 2px, #fddd81 5px, #fddd81 calc(100% - 2px), #f6ce6f); box-shadow: inset 0 1px 2px rgba(140, 72, 8, .40); transition-duration: 250ms; }
 [data-look="goldengatedark"] .rb-bar .cmd-search input { height: 21px; border-radius: 2px; border: 1px solid #3A3A3C; background: #1E1E1E; padding: 0 6px 0 22px; }
 /* tabs change at once; toolbar buttons fade like the Windows 7 toolbar (1s, 250ms while pressed) */
 [data-look="goldengatedark"] .ribbon .rb-tab:not(.dis) { transition: none; }
-[data-look="goldengatedark"] :is(.ribbon, .rb-pop) :is(.tb-btn, .tb-dd, .rb-launch, .rb-pin):not(.dis) { transition: background 1s var(--w7-ease), border-color 1s var(--w7-ease); }
+[data-look="goldengatedark"] :is(.ribbon, .rb-pop, .sg-menu) :is(.tb-btn, .tb-dd, .rb-launch, .rb-pin):not(.dis) { transition: background 1s var(--w7-ease), border-color 1s var(--w7-ease); }
 /* lists opened from the ribbon (font, colour, grid): Paper 2016's rounded menu, in the ribbon gray, with the gold selection */
 [data-look="goldengatedark"] .menu:is(.combo-list, .color-menu, .grid-menu, .cs-pop) {
   background: rgba(234, 237, 241, .75); backdrop-filter: blur(5px); color: #DCDCDC; border: 1px solid #3A3A3C; border-radius: 10px; padding: 4px;
@@ -2512,21 +2687,33 @@
 }
 [data-look="goldengatedark"] .rb-groups { margin: 0 auto; }
 [data-look="goldengatedark"] .rb-group:not(.rb-pop) { border-right: 0; box-shadow: inset -1px 0 rgba(255,255,255,.10); }
-[data-look="goldengatedark"] :is(.ribbon, .rb-pop, .floatbar, .minibar) :is(.tb-btn, .tb-dd, .rb-launch, .rb-pin) {
+[data-look="goldengatedark"] :is(.ribbon, .rb-pop, .sg-menu, .floatbar, .minibar) :is(.tb-btn, .tb-dd, .rb-launch, .rb-pin) {
   border: 0; border-radius: 12px; background: transparent; box-shadow: none; margin: 2px 1px;
 }
-[data-look="goldengatedark"] :is(.ribbon, .rb-pop, .floatbar, .minibar) :is(.tb-btn:not(.dis):hover, .tb-dd:hover, .tb-split:hover > .tb-btn:not(.dis), .tb-split:hover > .tb-dd, .rb-launch:hover, .rb-pin:hover) {
+[data-look="goldengatedark"] :is(.ribbon, .rb-pop, .sg-menu, .floatbar, .minibar) :is(.tb-btn:not(.dis):hover, .tb-dd:hover, .tb-split:hover > .tb-btn:not(.dis), .tb-split:hover > .tb-dd, .rb-launch:hover, .rb-pin:hover) {
   border: 0; background: var(--gg-hover); box-shadow: none;
 }
-[data-look="goldengatedark"] :is(.ribbon, .rb-pop, .floatbar, .minibar) .tb-btn.on:not(.dis),
-[data-look="goldengatedark"] :is(.ribbon, .rb-pop, .floatbar, .minibar) .tb-btn.on:not(.dis):hover {
+[data-look="goldengatedark"] :is(.ribbon, .rb-pop, .sg-menu, .floatbar, .minibar) .tb-btn.on:not(.dis),
+[data-look="goldengatedark"] :is(.ribbon, .rb-pop, .sg-menu, .floatbar, .minibar) .tb-btn.on:not(.dis):hover {
   border: 0; background: var(--gg-on); box-shadow: none;
 }
-[data-look="goldengatedark"] :is(.ribbon, .rb-pop, .floatbar, .minibar) :is(.tb-btn:not(.dis):active, .tb-split:active > .tb-btn:not(.dis), .tb-dd:active, .rb-launch:active, .rb-pin:active),
-[data-look="goldengatedark"] :is(.ribbon, .rb-pop, .floatbar, .minibar) .tb-btn.on:not(.dis):active {
+[data-look="goldengatedark"] :is(.ribbon, .rb-pop, .sg-menu, .floatbar, .minibar) :is(.tb-btn:not(.dis):active, .tb-split:active > .tb-btn:not(.dis), .tb-dd:active, .rb-launch:active, .rb-pin:active),
+[data-look="goldengatedark"] :is(.ribbon, .rb-pop, .sg-menu, .floatbar, .minibar) .tb-btn.on:not(.dis):active {
   border: 0; background: var(--gg-down); box-shadow: none;
 }
 [data-look="goldengatedark"] .tb-btn.rb-large { height: 75px; }
+
+[data-look="goldengatedark"] .tabs.tabs-side .tabs-side-glass {
+  border: 0; border-radius: 12px; padding: 5px;
+  background: rgba(44, 44, 46, 0.80);
+  -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.18),
+    inset 0 6px 5px -4px rgba(255, 255, 255, 0.06),
+    inset 0 -6px 5px -4px rgba(255, 255, 255, 0.04);
+}
 
 /* document window: traffic lights, centred title, the copied open and close motion */
 [data-look="goldengatedark"] .dlg {
@@ -2572,6 +2759,24 @@
 [data-look="goldengatedark"] .dlg.toolbox > .dlg-title::after { content: none; }
 [data-look="goldengatedark"] .dlg-body,
 [data-look="goldengatedark"] .dlg-foot { margin: 0; background: #1E1E1E; border: 0; box-shadow: none; }
+[data-look="goldengatedark"] .dlg.dlg-sidebar {
+  background: rgba(44, 44, 46, 0.80);
+  -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%);
+}
+[data-look="goldengatedark"] .dlg.dlg-sidebar > .dlg-title {
+  position: absolute; z-index: 3; top: 0; left: 0; width: 196px; height: 36px; box-sizing: border-box;
+  margin: 0; padding: 12px 0 0 14px; background: transparent; border-radius: 0; box-shadow: none;
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+}
+[data-look="goldengatedark"] .dlg.dlg-sidebar .dlg-ttl,
+[data-look="goldengatedark"] .dlg.dlg-sidebar .dlg-x.dlg-help { display: none; }
+[data-look="goldengatedark"] .dlg.dlg-sidebar .tabs-side-glass {
+  border: 0; border-radius: 0; padding: 40px 8px 8px;
+  background: transparent; box-shadow: none;
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+}
+[data-look="goldengatedark"] .dlg.dlg-sidebar .dlg-pane,
+[data-look="goldengatedark"] .dlg.dlg-sidebar :is(.dlg-body, .dlg-foot) { background: #1E1E1E; }
 [data-look="goldengatedark"] .dlg > .dlg-foot:not(:empty),
 [data-look="goldengatedark"] .dlg > .dlg-body:last-child,
 [data-look="goldengatedark"] .dlg > .dlg-body:has(+ .dlg-foot:empty) { border-bottom-left-radius: 16px; border-bottom-right-radius: 16px; }
@@ -2952,6 +3157,8 @@
 
 @media (prefers-reduced-transparency: reduce) {
   [data-look="goldengatedark"] .gg-menu-glass,
+  [data-look="goldengatedark"] .tabs.tabs-side .tabs-side-glass,
+  [data-look="goldengatedark"] .dlg.dlg-sidebar,
   [data-look="goldengatedark"] .rb-pop,
   [data-look="goldengatedark"] .rb-panel,
   [data-look="goldengatedark"] .rb-tabs,
@@ -2960,7 +3167,9 @@
     backdrop-filter: none; -webkit-backdrop-filter: none;
   }
   [data-look="goldengatedark"] .rb-panel { background: var(--gg-glass); }
-  [data-look="goldengatedark"] .gg-menu-glass { background: #2C2C2C; }
+  [data-look="goldengatedark"] .gg-menu-glass,
+  [data-look="goldengatedark"] .tabs.tabs-side .tabs-side-glass,
+  [data-look="goldengatedark"] .dlg.dlg-sidebar { background: #2C2C2C; }
   [data-look="goldengatedark"] :is(.minibar, .toast, .tooltip, .scout-balloon) { background: #2C2C2C; }
 }
 
@@ -3641,16 +3850,16 @@
 [data-look="vscodegg"] .rb-panel, [data-look="vscodegg"] .rb-pop { background: linear-gradient(#fff, #eaedf1); border-top: none; border-bottom: 1px solid #8b9097; }
 [data-look="vscodegg"] .rb-panel { box-shadow: 0 1px 3px #8b9097; }
 [data-look="vscodegg"] .rb-group:not(.rb-pop) { border-right: 1px solid #fff; box-shadow: inset -1px 0 #e0e0e0; }
-[data-look="vscodegg"] :is(.ribbon, .rb-pop) :is(.tb-btn, .tb-dd, .rb-launch, .rb-pin) { border-radius: 3px; }
+[data-look="vscodegg"] :is(.ribbon, .rb-pop, .sg-menu) :is(.tb-btn, .tb-dd, .rb-launch, .rb-pin) { border-radius: 3px; }
 /* sample.html: hover glass with a pale top and bottom, pressed gold with an inset shadow.
    A button that stays selected uses the original ribbon hover: flat #fdeeb3, edge #F1C43F (ribbon.css .ribbon-button:hover). */
-[data-look="vscodegg"] :is(.ribbon, .rb-pop) :is(.tb-btn:not(.dis):hover, .tb-dd:hover, .tb-split:hover > .tb-btn:not(.dis), .tb-split:hover > .tb-dd, .rb-launch:hover, .rb-pin:hover) { border: 1px solid #f1ca58; border-bottom-color: #f6d74b; background: linear-gradient(#fdf9e8 0%, #fdeeb3 8%, #fde38a 40%, #fde48c 48%, #fdf4c6 78%, #fdfdeb 100%); }
-[data-look="vscodegg"] :is(.ribbon, .rb-pop) .tb-btn.on:not(.dis) { border: 1px solid #F1C43F; background: #fdeeb3; box-shadow: none; }
-[data-look="vscodegg"] :is(.ribbon, .rb-pop) :is(.tb-btn:not(.dis):active, .tb-split:active > .tb-btn:not(.dis), .tb-dd:active, .rb-launch:active, .rb-pin:active) { border-color: #c2762b; border-bottom-color: #c29e47; background: linear-gradient(#f3c25f, #f8cf6e 2px, #fddd81 5px, #fddd81 calc(100% - 2px), #f6ce6f); box-shadow: inset 0 1px 2px rgba(140, 72, 8, .40); transition-duration: 250ms; }
+[data-look="vscodegg"] :is(.ribbon, .rb-pop, .sg-menu) :is(.tb-btn:not(.dis):hover, .tb-dd:hover, .tb-split:hover > .tb-btn:not(.dis), .tb-split:hover > .tb-dd, .rb-launch:hover, .rb-pin:hover) { border: 1px solid #f1ca58; border-bottom-color: #f6d74b; background: linear-gradient(#fdf9e8 0%, #fdeeb3 8%, #fde38a 40%, #fde48c 48%, #fdf4c6 78%, #fdfdeb 100%); }
+[data-look="vscodegg"] :is(.ribbon, .rb-pop, .sg-menu) .tb-btn.on:not(.dis) { border: 1px solid #F1C43F; background: #fdeeb3; box-shadow: none; }
+[data-look="vscodegg"] :is(.ribbon, .rb-pop, .sg-menu) :is(.tb-btn:not(.dis):active, .tb-split:active > .tb-btn:not(.dis), .tb-dd:active, .rb-launch:active, .rb-pin:active) { border-color: #c2762b; border-bottom-color: #c29e47; background: linear-gradient(#f3c25f, #f8cf6e 2px, #fddd81 5px, #fddd81 calc(100% - 2px), #f6ce6f); box-shadow: inset 0 1px 2px rgba(140, 72, 8, .40); transition-duration: 250ms; }
 [data-look="vscodegg"] .rb-bar .cmd-search input { height: 21px; border-radius: 2px; border: 1px solid #8e8f8f; background: var(--vsc-editor); padding: 0 6px 0 22px; }
 /* tabs change at once; toolbar buttons fade like the Windows 7 toolbar (1s, 250ms while pressed) */
 [data-look="vscodegg"] .ribbon .rb-tab:not(.dis) { transition: none; }
-[data-look="vscodegg"] :is(.ribbon, .rb-pop) :is(.tb-btn, .tb-dd, .rb-launch, .rb-pin):not(.dis) { transition: background 1s var(--w7-ease), border-color 1s var(--w7-ease); }
+[data-look="vscodegg"] :is(.ribbon, .rb-pop, .sg-menu) :is(.tb-btn, .tb-dd, .rb-launch, .rb-pin):not(.dis) { transition: background 1s var(--w7-ease), border-color 1s var(--w7-ease); }
 /* lists opened from the ribbon (font, colour, grid): Paper 2016's rounded menu, in the ribbon gray, with the gold selection */
 [data-look="vscodegg"] .menu:is(.combo-list, .color-menu, .grid-menu, .cs-pop) {
   background: rgba(234, 237, 241, .75); backdrop-filter: blur(5px); color: #444; border: 1px solid #b6babf; border-radius: 10px; padding: 4px;
@@ -3798,21 +4007,42 @@
 }
 [data-look="vscodegg"] .rb-groups { margin: 0 auto; }
 [data-look="vscodegg"] .rb-group:not(.rb-pop) { border-right: 0; box-shadow: inset -1px 0 var(--vsc-border); }
-[data-look="vscodegg"] :is(.ribbon, .rb-pop, .floatbar, .minibar) :is(.tb-btn, .tb-dd, .rb-launch, .rb-pin) {
+[data-look="vscodegg"] :is(.ribbon, .rb-pop, .sg-menu, .floatbar, .minibar) :is(.tb-btn, .tb-dd, .rb-launch, .rb-pin) {
   border: 0; border-radius: 12px; background: transparent; box-shadow: none; margin: 2px 1px;
 }
-[data-look="vscodegg"] :is(.ribbon, .rb-pop, .floatbar, .minibar) :is(.tb-btn:not(.dis):hover, .tb-dd:hover, .tb-split:hover > .tb-btn:not(.dis), .tb-split:hover > .tb-dd, .rb-launch:hover, .rb-pin:hover) {
+[data-look="vscodegg"] :is(.ribbon, .rb-pop, .sg-menu, .floatbar, .minibar) :is(.tb-btn:not(.dis):hover, .tb-dd:hover, .tb-split:hover > .tb-btn:not(.dis), .tb-split:hover > .tb-dd, .rb-launch:hover, .rb-pin:hover) {
   border: 0; background: var(--gg-hover); box-shadow: none;
 }
-[data-look="vscodegg"] :is(.ribbon, .rb-pop, .floatbar, .minibar) .tb-btn.on:not(.dis),
-[data-look="vscodegg"] :is(.ribbon, .rb-pop, .floatbar, .minibar) .tb-btn.on:not(.dis):hover {
+[data-look="vscodegg"] :is(.ribbon, .rb-pop, .sg-menu, .floatbar, .minibar) .tb-btn.on:not(.dis),
+[data-look="vscodegg"] :is(.ribbon, .rb-pop, .sg-menu, .floatbar, .minibar) .tb-btn.on:not(.dis):hover {
   border: 0; background: var(--gg-on); box-shadow: none;
 }
-[data-look="vscodegg"] :is(.ribbon, .rb-pop, .floatbar, .minibar) :is(.tb-btn:not(.dis):active, .tb-split:active > .tb-btn:not(.dis), .tb-dd:active, .rb-launch:active, .rb-pin:active),
-[data-look="vscodegg"] :is(.ribbon, .rb-pop, .floatbar, .minibar) .tb-btn.on:not(.dis):active {
+[data-look="vscodegg"] :is(.ribbon, .rb-pop, .sg-menu, .floatbar, .minibar) :is(.tb-btn:not(.dis):active, .tb-split:active > .tb-btn:not(.dis), .tb-dd:active, .rb-launch:active, .rb-pin:active),
+[data-look="vscodegg"] :is(.ribbon, .rb-pop, .sg-menu, .floatbar, .minibar) .tb-btn.on:not(.dis):active {
   border: 0; background: var(--gg-down); box-shadow: none;
 }
 [data-look="vscodegg"] .tb-btn.rb-large { height: 75px; }
+
+[data-look="vscodegg"] .tabs.tabs-side .tabs-side-glass {
+  border: 0; border-radius: 12px; padding: 5px;
+  background: var(--gg-menu-fill);
+  -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.2),
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.85),
+    inset 0 6px 5px -4px rgba(255, 255, 255, 0.12),
+    inset 0 -6px 5px -4px rgba(255, 255, 255, 0.1);
+}
+html[data-look="vscodegg"]:is(:has(body.vscode-dark), :has(body.vscode-high-contrast)) .tabs.tabs-side .tabs-side-glass,
+body:is(.vscode-dark, .vscode-high-contrast) [data-look="vscodegg"] .tabs.tabs-side .tabs-side-glass {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.18),
+    inset 0 6px 5px -4px rgba(255, 255, 255, 0.06),
+    inset 0 -6px 5px -4px rgba(255, 255, 255, 0.04);
+}
 
 /* document window: traffic lights, centred title, the copied open and close motion */
 [data-look="vscodegg"] .dlg {
@@ -3858,6 +4088,24 @@
 [data-look="vscodegg"] .dlg.toolbox > .dlg-title::after { content: none; }
 [data-look="vscodegg"] .dlg-body,
 [data-look="vscodegg"] .dlg-foot { margin: 0; background: var(--vsc-editor); border: 0; box-shadow: none; }
+[data-look="vscodegg"] .dlg.dlg-sidebar {
+  background: var(--gg-menu-fill);
+  -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%);
+}
+[data-look="vscodegg"] .dlg.dlg-sidebar > .dlg-title {
+  position: absolute; z-index: 3; top: 0; left: 0; width: 196px; height: 36px; box-sizing: border-box;
+  margin: 0; padding: 12px 0 0 14px; background: transparent; border-radius: 0; box-shadow: none;
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+}
+[data-look="vscodegg"] .dlg.dlg-sidebar .dlg-ttl,
+[data-look="vscodegg"] .dlg.dlg-sidebar .dlg-x.dlg-help { display: none; }
+[data-look="vscodegg"] .dlg.dlg-sidebar .tabs-side-glass {
+  border: 0; border-radius: 0; padding: 40px 8px 8px;
+  background: transparent; box-shadow: none;
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+}
+[data-look="vscodegg"] .dlg.dlg-sidebar .dlg-pane,
+[data-look="vscodegg"] .dlg.dlg-sidebar :is(.dlg-body, .dlg-foot) { background: var(--vsc-editor); }
 [data-look="vscodegg"] .dlg > .dlg-foot:not(:empty),
 [data-look="vscodegg"] .dlg > .dlg-body:last-child,
 [data-look="vscodegg"] .dlg > .dlg-body:has(+ .dlg-foot:empty) { border-bottom-left-radius: 16px; border-bottom-right-radius: 16px; }
@@ -4232,6 +4480,8 @@
 
 @media (prefers-reduced-transparency: reduce) {
   [data-look="vscodegg"] .gg-menu-glass,
+  [data-look="vscodegg"] .tabs.tabs-side .tabs-side-glass,
+  [data-look="vscodegg"] .dlg.dlg-sidebar,
   [data-look="vscodegg"] .rb-pop,
   [data-look="vscodegg"] .rb-panel,
   [data-look="vscodegg"] .rb-tabs,
@@ -4240,7 +4490,9 @@
     backdrop-filter: none; -webkit-backdrop-filter: none;
   }
   [data-look="vscodegg"] .rb-panel { background: var(--gg-glass); }
-  [data-look="vscodegg"] .gg-menu-glass { background: var(--gg-solid); }
+  [data-look="vscodegg"] .gg-menu-glass,
+  [data-look="vscodegg"] .tabs.tabs-side .tabs-side-glass,
+  [data-look="vscodegg"] .dlg.dlg-sidebar { background: var(--gg-solid); }
   [data-look="vscodegg"] :is(.minibar, .toast, .tooltip, .scout-balloon) { background: var(--gg-solid-bar); }
 }
 

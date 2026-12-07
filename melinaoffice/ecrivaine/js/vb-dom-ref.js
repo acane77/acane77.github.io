@@ -340,7 +340,7 @@
         members: [
           m('Execute', 'call', N('Match case, whole word, wildcards, sounds-like, all word forms, forward, wrap, format and replace. Kashida, diacritics, alef hamza and control matching fail. wdFindAsk fails. Replace is wdReplaceNone, wdReplaceOne or wdReplaceAll.')),
           m('Found', 'get'),
-          m('Text, MatchCase, MatchWholeWord, MatchWildcards, MatchSoundsLike, MatchAllWordForms, Forward, Wrap, Format, Replacement', 'rw', N('Set them, then call Execute with no arguments.')),
+          m('Text, MatchCase, MatchWholeWord, MatchWildcards, MatchSoundsLike, MatchAllWordForms, MatchFuzzy, Forward, Wrap, Format, Replacement', 'rw', N('Set them, then call Execute with no arguments. MatchFuzzy uses the Japanese Find equivalences.')),
           m('Replacement.Text', 'rw'),
           m('ClearFormatting', 'call'),
           m('Replacement.Font, Replacement.ParagraphFormat', 'get', N('Replace-with formatting is not a full Font object.'), 'G-ENGINE'),

@@ -139,22 +139,20 @@
       const go = () => {
         P.searchQuery = q.value;
         L.clear(res);
-        const needle = q.value.trim().toLowerCase();
+        const needle = q.value.trim();
         if (!needle) return;
         let n = 0;
         D.reindex(doc());
         for (const st of D.stories(doc())) for (const p of st.paras || []) {
           const t = D.ptext(p);
-          let i = t.toLowerCase().indexOf(needle);
-          while (i >= 0 && n < 200) {
+          for (const [i, end] of L.jpFind.hits(t, needle)) {
+            if (n >= 200) break;
             n++;
-            const a = Math.max(0, i - 30), e = Math.min(t.length, i + needle.length + 40);
+            const a = Math.max(0, i - 30), e = Math.min(t.length, end + 40);
             const hit = h('div', { class: 'search-hit', translate: 'no' });
-            hit.append(document.createTextNode((a > 0 ? '…' : '') + t.slice(a, i)), h('b', null, document.createTextNode(t.slice(i, i + needle.length))), document.createTextNode(t.slice(i + needle.length, e) + (e < t.length ? '…' : '')));
-            const off = i;
-            hit.addEventListener('click', () => A().gotoPos(D.pos(p, off), D.pos(p, off + needle.length)));
+            hit.append(document.createTextNode((a > 0 ? '…' : '') + t.slice(a, i)), h('b', null, document.createTextNode(t.slice(i, end))), document.createTextNode(t.slice(end, e) + (e < t.length ? '…' : '')));
+            hit.addEventListener('click', () => A().gotoPos(D.pos(p, i), D.pos(p, end)));
             res.appendChild(hit);
-            i = t.toLowerCase().indexOf(needle, i + needle.length);
           }
         }
         res.prepend(h('div', { class: 'tp-note', text: n === 1 ? L.t('{0} match in {1}', n, A().fileName) : n ? L.t('{0} matches in {1}', n, A().fileName) : 'No matches were found in this document.' }));
@@ -303,19 +301,16 @@
     D.reindex(d);
     const box = h('div', { class: 'help-topic' }, h('h4', { text: 'In this document' }));
     out.appendChild(box);
-    const needle = text.toLowerCase();
     let n = 0;
     for (const st of D.stories(d)) for (const p of st.paras || []) {
       const t = D.ptext(p);
-      let i = t.toLowerCase().indexOf(needle);
-      while (i >= 0 && n < 50) {
-        const a = i, bEnd = i + needle.length;
+      for (const [a, bEnd] of L.jpFind.hits(t, text)) {
+        if (n >= 50) break;
         const snip = (a > 30 ? '…' : '') + t.slice(Math.max(0, a - 30), a);
         const hit = h('button', { class: 'search-hit', type: 'button', translate: 'no' }, document.createTextNode(snip.replace(/[￼\t]/g, ' ')), h('b', null, document.createTextNode(t.slice(a, bEnd))), document.createTextNode(t.slice(bEnd, bEnd + 40).replace(/[￼\t]/g, ' ') + (t.length > bEnd + 40 ? '…' : '')));
         hit.addEventListener('click', () => A().gotoPos(D.pos(p, a), D.pos(p, bEnd)));
         box.appendChild(hit);
         n++;
-        i = t.toLowerCase().indexOf(needle, bEnd);
       }
     }
     if (!n) box.appendChild(h('p', { class: 'tp-note', text: 'The text was not found in this document.' }));
@@ -458,7 +453,55 @@
       return E.sel;
     });
   }
+  function renameStyle(id) {
+    const d = doc();
+    const cur = d.styles[id];
+    if (!cur) return;
+    const shown = D.styleDisplayName(cur);
+    ui.prompt('New name:', shown, 'Rename Style').then((nm) => {
+      if (nm == null) return;
+      const name = nm.trim();
+      if (!name) { ui.msg('Please enter a name for the style.', { icon: 'warn' }); return; }
+      if (name === cur.name || name === shown) return;
+      const exists = D.findStyleByName(d, name);
+      if (exists && exists.id !== id) { ui.msg(L.t('A style named {0} already exists.', name), { icon: 'warn' }); return; }
+      E.edit(L.N('Rename Style'), () => {
+        D.touchKey(d, 'styles');
+        const s = d.styles[id];
+        if (s) s.name = name;
+        D.stylesChanged();
+        return E.sel;
+      });
+    });
+  }
+  function removeFromGallery(id) {
+    const d = doc();
+    if (!d.styles[id]) return;
+    E.edit(L.N('Remove from Style Gallery'), () => {
+      D.touchKey(d, 'styles');
+      const s = d.styles[id];
+      if (s) s.q = false;
+      D.stylesChanged();
+      return E.sel;
+    });
+  }
+  /* the ribbon gallery's menu (Office 365). The task pane keeps styleMenu. */
+  function galleryMenu(id, at, depth) {
+    const d = doc();
+    const s = d.styles[id];
+    if (!s) return;
+    const name = D.styleDisplayName(s);
+    ui.openMenu([
+      { label: L.t('&Update {0} to Match Selection', name), raw: true, enabled: () => !!E.sel, run: () => updateStyleFromSel(id) },
+      { label: '&Modify...', run: () => L.dlg.style(id) },
+      { label: L.t('&Select All {0} Instance(s)', countUses(id)), enabled: () => countUses(id) > 0, run: () => selectAllOfStyle(id) },
+      '-',
+      { label: '&Rename...', run: () => renameStyle(id) },
+      { label: '&Remove from Style Gallery', run: () => removeFromGallery(id) },
+    ], at, depth ? { depth } : undefined);
+  }
   P.styleMenu = styleMenu;
+  P.galleryMenu = galleryMenu;
   /* ---------- Reveal Formatting ---------- */
   TP.register({
     id: 'reveal', title: 'Reveal Formatting',

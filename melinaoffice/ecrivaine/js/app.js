@@ -442,6 +442,105 @@
     E.edit(L.N('Style'), () => { O.applyStyle(a, b, s.id); return E.sel; });
     E.refocus();
   };
+  /* Home ▸ Styles: a standard button. The sample sits on white, and the style's name is the button's label. The arrow opens the colour menu. */
+  A.styleGallery = function () {
+    const VISIBLE = 5;
+    const SAMPLE = 'AaBbCcDdEe';
+    const root = h('div', { class: 'sg' });
+    const strip = h('div', { class: 'sg-strip' });
+    const more = h('button', { type: 'button', class: 'tb-dd', 'aria-label': 'More', 'data-tip': 'More', 'aria-haspopup': 'true' }, h('span', { class: 'dd-arrow' }));
+    root.append(strip, more);
+    let sig = '', start = 0;
+    const currentId = () => {
+      const d = doc();
+      if (!E.sel || !d) return '';
+      let ch = '';
+      if (E.collapsed()) { const st = E.curRun().style; if (st && st !== 'DefaultParagraphFont') ch = st; }
+      else {
+        const it = D.itemBefore(E.sel.f.p, E.sel.f.o) || D.itemAfter(E.sel.f.p, E.sel.f.o);
+        if (it && it.rPr && it.rPr.style && it.rPr.style !== 'DefaultParagraphFont') ch = it.rPr.style;
+      }
+      if (ch && d.styles[ch] && d.styles[ch].q) return ch;
+      const sid = E.sel.f.p.pPr.style || 'Normal';
+      return d.styles[sid] ? sid : 'Normal';
+    };
+    const previewCSS = (d, id) => {
+      const s = d.styles[id];
+      const r = s.type === 'paragraph' ? D.styleProps(d, id).rPr : D.mergeRPr(d.defaults.rPr, D.charStyleProps(d, id));
+      const sz = Math.min(13, Math.max(10, r.sz || 12));
+      const color = r.color && r.color !== 'auto' && typeof r.color === 'string' ? 'color:#' + r.color.replace('#', '') + ';' : '';
+      /* white is the page behind the sample, the same as the document, not a chrome colour */
+      return `font-family:${L.fontStack(r.font)};font-size:${Math.round(sz)}px;line-height:1.1;background:#fff;${r.b ? 'font-weight:bold;' : ''}${r.i ? 'font-style:italic;' : ''}${color}`;
+    };
+    const card = (d, id) => {
+      const name = D.styleDisplayName(d.styles[id]);
+      const btn = h('button', { type: 'button', class: 'tb-btn rb-large with-label', translate: 'no', 'data-style': id, 'aria-label': name });
+      const face = h('span', { class: 'sg-sample', style: previewCSS(d, id), translate: 'no' });
+      face.appendChild(document.createTextNode(SAMPLE));
+      const lbl = document.createElement('span');
+      lbl.className = 'tb-lbl';
+      lbl.appendChild(document.createTextNode(name));
+      btn.append(face, lbl);
+      btn.addEventListener('pointerdown', (e) => { if (e.button === 0 || e.button === 2) e.preventDefault(); });
+      btn.addEventListener('click', () => { ui.closeMenus(); if (!E.sel) return; A.applyStyle(id); E.refocus(); });
+      btn.addEventListener('contextmenu', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        /* a right-click inside the gallery keeps that popup; the shortcut menu opens over it */
+        const inPop = !!e.currentTarget.closest('.sg-menu');
+        if (!inPop) ui.closeMenus();
+        if (L.panes && L.panes.galleryMenu) L.panes.galleryMenu(id, { x: e.clientX, y: e.clientY }, inPop ? 1 : 0);
+      });
+      return btn;
+    };
+    function openPop() {
+      const r = more.getBoundingClientRect();
+      const menu = ui.openMenu([{ custom(close) {
+        const d = doc();
+        const cur = currentId();
+        const el = h('div', { class: 'color-panel' });
+        const grid = h('div', { class: 'sg-grid' });
+        for (const id of D.galleryStyles(d)) { const b = card(d, id); if (id === cur) b.classList.add('on'); grid.appendChild(b); }
+        const clear = h('button', { class: 'cp-wide', type: 'button', text: 'Clear Formatting' });
+        clear.addEventListener('click', () => { close(); ui.exec('clearFormats'); E.refocus(); });
+        el.append(grid, h('div', { class: 'cp-sep' }), clear);
+        return el;
+      } }], { left: r.left, bottom: r.bottom }, { cls: 'color-menu sg-menu' });
+      /* the popup's right edge lines up with the dropdown button */
+      const host = menu.parentElement && menu.parentElement.classList.contains('gg-menu-glass') ? menu.parentElement : menu;
+      const w = host.getBoundingClientRect().width;
+      host.style.left = Math.max(2, r.right - w) + 'px';
+      host.style.top = r.bottom + 'px';
+    }
+    function paint() {
+      const d = doc();
+      if (!d || !d.styles) return;
+      const ids = D.galleryStyles(d);
+      const cur = currentId();
+      const nextSig = (D.styleVer || 0) + '\0' + ids.join('\0');
+      let nextStart = start;
+      const i = ids.indexOf(cur);
+      if (i >= 0 && (i < start || i >= start + VISIBLE)) nextStart = Math.max(0, Math.min(i, Math.max(0, ids.length - VISIBLE)));
+      if (nextStart > Math.max(0, ids.length - VISIBLE)) nextStart = Math.max(0, ids.length - VISIBLE);
+      if (nextSig !== sig || nextStart !== start) {
+        if (nextSig !== sig && document.querySelector('.menu.color-menu')) ui.closeMenus();
+        sig = nextSig;
+        start = nextStart;
+        L.clear(strip);
+        for (const id of ids.slice(start, start + VISIBLE)) strip.appendChild(card(d, id));
+      }
+      for (const b of strip.querySelectorAll('[data-style]')) b.classList.toggle('on', b.dataset.style === cur);
+      const menu = document.querySelector('.menu.color-menu');
+      if (menu) for (const b of menu.querySelectorAll('[data-style]')) b.classList.toggle('on', b.dataset.style === cur);
+    }
+    more.addEventListener('pointerdown', (e) => e.preventDefault());
+    more.addEventListener('click', openPop);
+    paint();
+    L.bus.on('ui-refresh', paint);
+    L.bus.on('doc-changed', paint);
+    L.bus.on('doc-loaded', paint);
+    return root;
+  };
   A.historyMenu = (r, kind) => ui.historyMenu(r, kind, kind === 'undo' ? D.undoList() : D.redoList());
 
   /* ---------- drawing toolbar helpers ---------- */

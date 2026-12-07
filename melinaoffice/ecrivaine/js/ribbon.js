@@ -24,7 +24,7 @@
         { label: 'Paragraph', icon: 'paragraph', launcher: 'paragraphDlg', items: [
           { row: [{ split: 'bullets', menu: open(['bulletsDlg']) }, 'numbering', 'decIndent', 'incIndent', '|', 'sortDlg', 'showMarks'] },
           { row: ['alignLeft', 'alignCenter', 'alignRight', 'justify', '|', { drop: 'Line Spacing', icon: 'lineSpacing', menu: (r) => A().menus.lineSpacing(r) }, { split: 'borderBtn', menu: (r, b) => A().menus.borders(r, b) }] }] },
-        { label: 'Styles', launcher: 'stylesPane', items: [{ make: () => A().parts.style({ width: 150, id: 'rb-style' }) }, 'stylesPane', 'revealFormatting'] },
+        { label: 'Styles', icon: 'stylesPane', launcher: 'stylesPane', items: [{ make: () => A().styleGallery(), size: 'large' }] },
         { label: 'Editing', items: ['find', 'replace', { drop: 'Select', icon: 'selectAll', menu: open(['selectAll', 'goTo']) }] },
       ] },
       { id: 'insert', label: '&Insert', groups: [

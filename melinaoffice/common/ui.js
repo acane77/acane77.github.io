@@ -1056,7 +1056,8 @@
   let dlgBackdrop = null;
 
   /* a tabbed dialog keeps one size whichever tab is shown, as Office's property sheets: its pages share the tallest
-     one's height, so OK and Cancel stay where they are */
+     one's height, so OK and Cancel stay where they are. A side list (Tools ▸ Options) is already capped, so the
+     shared height stays inside that cap and a taller page scrolls on the right. */
   function fitTabs(root) {
     for (const bodies of L.$$('.tabs-body', root)) {
       const panes = [...bodies.children], was = panes.map((p) => p.hidden);
@@ -1066,7 +1067,10 @@
       panes.forEach((q, i) => { q.hidden = was[i]; });
       const cs = getComputedStyle(bodies);
       const frame = cs.boxSizing === 'border-box' ? 0 : ['paddingTop', 'paddingBottom', 'borderTopWidth', 'borderBottomWidth'].reduce((n, k) => n + (parseFloat(cs[k]) || 0), 0);
-      bodies.style.minHeight = Math.ceil(tallest - frame) + 'px';
+      let h = Math.ceil(tallest - frame);
+      const cap = parseFloat(cs.maxHeight);
+      if (cap) h = Math.min(h, Math.floor(cap));
+      bodies.style.minHeight = h + 'px';
     }
   }
   ui.dialogOpen = () => dlgStack.length > 0;
@@ -1293,6 +1297,9 @@
     const body = h('div', { class: 'dlg-body' });
     if (opts.body) body.appendChild(opts.body);
     const foot = h('div', { class: 'dlg-foot' });
+    /* a sidebar window, and only when the body is the side list: the glass column is the window's
+       left edge (Finder), and the pages and buttons stay in the right column. */
+    const sideList = opts.sidebar && opts.body && opts.body.classList && opts.body.classList.contains('tabs-side') ? opts.body : null;
     let result;
     const done = new Promise((res) => { result = res; });
     const buttonList = opts.isToolBoxWindow ? [] : (opts.buttons || [{ label: 'OK', primary: true }]);
@@ -1305,7 +1312,10 @@
       foot.appendChild(el);
       return el;
     });
-    dlg.append(titleBar, body, foot);
+    if (sideList) {
+      dlg.classList.add('dlg-sidebar');
+      dlg.append(titleBar, h('div', { class: 'dlg-split' }, sideList.querySelector('.tabs-side-glass'), h('div', { class: 'dlg-pane' }, body, foot)));
+    } else dlg.append(titleBar, body, foot);
     overlay.appendChild(dlg);
     (document.fullscreenElement || document.body).appendChild(overlay);   // over a slide show, which is full screen
     fitTabs(dlg);
@@ -1787,9 +1797,11 @@
     btn.set = (v) => { val = v; show(); };
     return btn;
   };
-  /** Tabs: [{label, body}] */
-  ui.tabs = (tabs, active) => {
+  /** Tabs: [{label, body}]. o.side lists the pages down the left (Tools ▸ Options); the pages themselves are unchanged. */
+  ui.tabs = (tabs, active, o) => {
+    const side = !!(o && o.side);
     const head = h('div', { class: 'tabs-head', role: 'tablist' });
+    if (side) head.setAttribute('aria-orientation', 'vertical');
     const bodies = h('div', { class: 'tabs-body' });
     const btns = tabs.map((t, i) => {
       const b = h('button', { type: 'button', class: 'tab', role: 'tab', html: ampHTML(t.label) });
@@ -1801,7 +1813,21 @@
     });
     function sel(i) { btns.forEach((b, k) => { b.classList.toggle('on', k === i); b.setAttribute('aria-selected', String(k === i)); tabs[k].body.hidden = k !== i; }); if (tabs[i].onShow) tabs[i].onShow(); }
     sel(active || 0);
-    const el = h('div', { class: 'tabs' }, head, bodies);
+    if (side) head.addEventListener('keydown', (e) => {
+      if (e.altKey || e.ctrlKey || e.metaKey || !btns.length) return;
+      const cur = Math.max(0, btns.findIndex((b) => b.classList.contains('on')));
+      let next = cur;
+      if (e.key === 'ArrowDown') next = Math.min(btns.length - 1, cur + 1);
+      else if (e.key === 'ArrowUp') next = Math.max(0, cur - 1);
+      else if (e.key === 'Home') next = 0;
+      else if (e.key === 'End') next = btns.length - 1;
+      else return;
+      e.preventDefault();
+      if (next !== cur) sel(next);
+      btns[next].focus();
+    });
+    /* the glass is a shell around the list. Overflow on the blurred element paints a solid fill, as with a menu. */
+    const el = h('div', { class: 'tabs' + (side ? ' tabs-side' : '') }, side ? h('div', { class: 'tabs-side-glass' }, head) : head, bodies);
     el.select = sel;
     return el;
   };

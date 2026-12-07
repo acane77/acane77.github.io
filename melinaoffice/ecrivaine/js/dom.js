@@ -4505,6 +4505,7 @@
     find.MatchWildcards = false;
     find.MatchSoundsLike = false;
     find.MatchAllWordForms = false;
+    find.MatchFuzzy = false;
     find.Forward = true;
     find.Wrap = 1;
     find.Format = false;
@@ -4542,11 +4543,11 @@
       let matches = [];
       if (L.find && typeof L.find.all === 'function') {
         if (find.Text === '' && !find.Format) { find.Found = false; return false; }
-        const o = { text: find.Text, matchCase: !!find.MatchCase, wholeWord: !!find.MatchWholeWord, wildcards: !!find.MatchWildcards, soundsLike: !!find.MatchSoundsLike, allForms: !!find.MatchAllWordForms, dir: up ? 'up' : 'down' };
+        const o = { text: find.Text, matchCase: !!find.MatchCase, wholeWord: !!find.MatchWholeWord, wildcards: !!find.MatchWildcards, soundsLike: !!find.MatchSoundsLike, allForms: !!find.MatchAllWordForms, jp: !!find.MatchFuzzy, dir: up ? 'up' : 'down' };
         try { matches = (L.find.all(o, story).matches || []).map((m) => ({ a: m.a, b: m.b })); }
         catch (e) { if (e && e.message === 'empty') { find.Found = false; return false; } throw e; }
       } else {
-        if (find.MatchWildcards || find.MatchSoundsLike || find.MatchAllWordForms) gap('G-ENGINE', 'Find');
+        if (find.MatchWildcards || find.MatchSoundsLike || find.MatchAllWordForms || find.MatchFuzzy) gap('G-ENGINE', 'Find');
         const st = storyTextOf(story);
         const from = offInStory(st, origin);
         for (const pair of literalMatches(st.text, find.Text, !!find.MatchCase, !!find.MatchWholeWord)) {
