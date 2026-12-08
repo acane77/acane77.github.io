@@ -460,6 +460,19 @@
 [data-look="win7"] .dlg-body, [data-look="win7"] .dlg-foot { position: relative; z-index: 1; margin-left: 6px; margin-right: 6px; background: #f0f0f0; border-left: 1px solid #000000b3; border-right: 1px solid #000000b3; }
 [data-look="win7"] .dlg-body { margin-top: 0; border-top: 1px solid #000000b3; box-shadow: 0 -1px 0 #fff9; }
 [data-look="win7"] .dlg-foot { margin-bottom: 4px; border-bottom: 1px solid #000000b3; box-shadow: 0 1px 0 #fff9; }
+/* narrow Options: the page button sits beside the window name. The close button stays at the right. */
+:is([data-look="classic"], [data-look="xp"], [data-look="win7"]) .dlg.dlg-sidebar.dlg-side-narrow > .dlg-title > .dlg-ttl {
+  flex: none; width: auto; min-width: 0;
+}
+:is([data-look="classic"], [data-look="xp"], [data-look="win7"]) .dlg.dlg-sidebar.dlg-side-narrow > .dlg-title > .dlg-side-bar {
+  order: 1; flex: 0 1 auto; align-self: center; margin: 0; padding: 0 2px; min-width: 0;
+}
+:is([data-look="classic"], [data-look="xp"], [data-look="win7"]) .dlg.dlg-sidebar.dlg-side-narrow > .dlg-title > .dlg-x {
+  order: 2; flex: none;
+}
+:is([data-look="classic"], [data-look="xp"], [data-look="win7"]) .dlg.dlg-sidebar.dlg-side-narrow > .dlg-title > .dlg-x:first-of-type {
+  margin-left: auto;
+}
 /* inactive window, from .references/paint/xp.css: softer frame, less blur, glass tint almost gone, close button is only the glyph */
 [data-look="win7"] .dlg.inactive { backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); border-color: #0f0f0f69; box-shadow: 0 0 5px 0 #000000b3, inset 0 0 0 1px #fffa; }
 [data-look="win7"] .dlg.inactive::before { opacity: .1; }
@@ -1013,6 +1026,36 @@
   backdrop-filter: none; -webkit-backdrop-filter: none;
 }
 [data-look="ribbon2010"] .dlg.dlg-sidebar .dlg-pane :is(.dlg-body, .dlg-foot) { margin-left: 0; }
+/* narrow: the caption is one line taller. The close button stays in the top corner,
+   5px above the row so it sits on the glass edge. The window name and the page
+   button share the line under it. */
+[data-look="ribbon2010"] .dlg.dlg-sidebar.dlg-side-narrow > .dlg-title {
+  display: grid; grid-template-columns: auto auto 1fr auto; grid-template-rows: 26px 26px; align-items: center;
+  column-gap: 8px; height: auto; box-sizing: border-box; padding: 4px 6px 2px 10px;
+}
+[data-look="ribbon2010"] .dlg.dlg-sidebar.dlg-side-narrow > .dlg-title > .dlg-x {
+  grid-column: 4; grid-row: 1; justify-self: end; align-self: start; margin-top: -5px;
+}
+[data-look="ribbon2010"] .dlg.dlg-sidebar.dlg-side-narrow > .dlg-title > .dlg-ttl {
+  grid-column: 1; grid-row: 2; width: auto; min-width: 0;
+}
+[data-look="ribbon2010"] .dlg.dlg-sidebar.dlg-side-narrow > .dlg-title > .dlg-side-bar {
+  grid-column: 2; grid-row: 2; position: static; z-index: auto; margin: 0; padding: 0;
+  background: transparent; border: 0; box-shadow: none; align-self: center;
+}
+[data-look="ribbon2010"] .dlg.dlg-sidebar.dlg-side-narrow .dlg-pane :is(.dlg-body, .dlg-foot) { margin-left: 6px; }
+[data-look="ribbon2010"] .dlg.dlg-sidebar.dlg-side-narrow .dlg-side-pick,
+[data-look="ribbon2010"] .dlg.dlg-sidebar.dlg-side-narrow .dlg-side-pick:hover,
+[data-look="ribbon2010"] .dlg.dlg-sidebar.dlg-side-narrow .dlg-side-pick:active {
+  height: 22px; padding: 0 5px; border: 1px solid transparent; border-radius: 2px; background: transparent;
+  box-shadow: none; color: #000; font: inherit;
+}
+[data-look="ribbon2010"] .dlg.dlg-sidebar.dlg-side-narrow .dlg-side-pick:hover {
+  border-color: #888; background: var(--w7-glass);
+}
+[data-look="ribbon2010"] .dlg.dlg-sidebar.dlg-side-narrow .dlg-side-pick:active {
+  border-color: #888; background: var(--w7-glass-down); transition-duration: 250ms;
+}
 [data-look="ribbon2010"] .dlg-sidebar .tab::before,
 [data-look="ribbon2010"] .dlg-sidebar .tab::after { content: none; }
 [data-look="ribbon2010"] .dlg-sidebar .tab,
@@ -1022,7 +1065,7 @@
 [data-look="ribbon2010"] .dlg-sidebar .tab.on:hover,
 [data-look="ribbon2010"] .dlg-sidebar .tab.on:focus,
 [data-look="ribbon2010"] .dlg-sidebar .tab.on:focus-visible {
-  border: 1px solid transparent; border-radius: 3px; background: transparent; box-shadow: none; color: inherit;
+  border: 1px solid transparent; border-radius: 3px; background: transparent; box-shadow: none; color: inherit; text-shadow: 0 0 9px #fff, 0 0 5px #fff, 0 0 2px #fff;
 }
 [data-look="ribbon2010"] .dlg-sidebar .tab:hover:not(.on),
 [data-look="ribbon2010"] .dlg-sidebar .tab:hover:not(.on):not(:disabled) {
@@ -3302,6 +3345,12 @@
 /* the frame is drawn above the title and the body, which otherwise cover the left and right edges */
 [data-look="xp"] .dlg::after, [data-look="xp"] dialog::after { content: ""; position: absolute; inset: 0; z-index: 4; pointer-events: none; border-radius: inherit; box-shadow: var(--xp-frame); }
 [data-look="xp"] .dlg-title, [data-look="xp"] dialog .dt { box-sizing: content-box; height: 21px; margin: 0; padding: 3px 5px 3px 3px; background: var(--xp-title); border-top: 1px solid #0831d9; border-left: 1px solid #0831d9; border-right: 1px solid #001ea0; border-bottom: 0; border-top-left-radius: 8px; border-top-right-radius: 7px; color: #fff; font: bold 11px/13.75px "Microsoft Yahei UI", "Segoe UI", system-ui, var(--ui-cjk, sans-serif); text-shadow: 1px 1px #0f1089; }
+[data-look="xp"] .dlg.dlg-sidebar.dlg-side-narrow .dlg-side-pick { color: #fff; text-shadow: 1px 1px #0f1089; }
+[data-look="xp"] .dlg.dlg-sidebar.dlg-side-narrow .dlg-side-pick .dd-arrow { border-top-color: #fff; }
+[data-look="xp"] .dlg.dlg-sidebar.dlg-side-narrow .dlg-side-pick:hover,
+[data-look="xp"] .dlg.dlg-sidebar.dlg-side-narrow .dlg-side-pick:active { color: #000; text-shadow: none; }
+[data-look="xp"] .dlg.dlg-sidebar.dlg-side-narrow .dlg-side-pick:hover .dd-arrow,
+[data-look="xp"] .dlg.dlg-sidebar.dlg-side-narrow .dlg-side-pick:active .dd-arrow { border-top-color: #000; }
 [data-look="xp"] .dlg-body, [data-look="xp"] .dlg-foot, [data-look="xp"] dialog .db { background: #ece9d8; }
 [data-look="xp"] .dlg.inactive { box-shadow: var(--xp-frame-off); }
 [data-look="xp"] .dlg.inactive::after { box-shadow: var(--xp-frame-off); }
@@ -4106,6 +4155,39 @@ body:is(.vscode-dark, .vscode-high-contrast) [data-look="vscodegg"] .tabs.tabs-s
 }
 [data-look="vscodegg"] .dlg.dlg-sidebar .dlg-pane,
 [data-look="vscodegg"] .dlg.dlg-sidebar :is(.dlg-body, .dlg-foot) { background: var(--vsc-editor); }
+/* A narrow Options window hides the list. The close light stays on the page. The page
+   button is the task pane's liquid-glass capsule, and it covers only the left half of that row. */
+:is([data-look="goldengate"], [data-look="goldengatedark"], [data-look="vscodegg"]) .dlg.dlg-sidebar.dlg-side-narrow > .dlg-title {
+  position: relative; z-index: 3; top: auto; left: auto; width: auto; height: 47px; box-sizing: border-box;
+  margin: 0; padding: 0 12px 0 14px; display: flex; align-items: center; border-radius: 16px 16px 0 0;
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+}
+:is([data-look="goldengate"], [data-look="goldengatedark"], [data-look="vscodegg"]) .dlg.dlg-sidebar.dlg-side-narrow .dlg-side-bar {
+  position: absolute; z-index: 4; top: 6px; left: 40px; right: 50%; width: auto; max-width: none; height: 35px; padding: 0;
+  display: flex; align-items: stretch;
+}
+:is([data-look="goldengate"], [data-look="goldengatedark"], [data-look="vscodegg"]) .dlg.dlg-sidebar.dlg-side-narrow .dlg-side-pick,
+:is([data-look="goldengate"], [data-look="goldengatedark"], [data-look="vscodegg"]) .dlg.dlg-sidebar.dlg-side-narrow .dlg-side-pick:hover,
+:is([data-look="goldengate"], [data-look="goldengatedark"], [data-look="vscodegg"]) .dlg.dlg-sidebar.dlg-side-narrow .dlg-side-pick:active {
+  flex: 1; width: 100%; height: 35px; padding: 0 12px; border: 0; border-radius: 17px;
+  background: var(--gg-glass); box-shadow: var(--gg-glass-edge);
+  color: inherit; font: 700 13px/1 var(--ui-font); gap: 8px; justify-content: space-between;
+}
+:is([data-look="goldengate"], [data-look="goldengatedark"], [data-look="vscodegg"]) .dlg.dlg-sidebar.dlg-side-narrow .dlg-side-pick-lbl {
+  flex: 1; min-width: 0; text-align: left;
+}
+:is([data-look="goldengate"], [data-look="goldengatedark"], [data-look="vscodegg"]) .dlg.dlg-sidebar.dlg-side-narrow .dlg-side-pick .dd-arrow {
+  flex: none; margin-left: 8px;
+}
+:is([data-look="goldengate"], [data-look="goldengatedark"], [data-look="vscodegg"]) .dlg.dlg-sidebar.dlg-side-narrow .tabs.tabs-side .tabs-body {
+  padding-top: 8px; padding-left: 16px;
+}
+[data-look="goldengate"] .dlg.dlg-sidebar.dlg-side-narrow { background: #fff; backdrop-filter: none; -webkit-backdrop-filter: none; }
+[data-look="goldengate"] .dlg.dlg-sidebar.dlg-side-narrow > .dlg-title { background: #fff; box-shadow: inset 0 -0.67px 0 rgba(0,0,0,.05); }
+[data-look="goldengatedark"] .dlg.dlg-sidebar.dlg-side-narrow { background: #1E1E1E; backdrop-filter: none; -webkit-backdrop-filter: none; }
+[data-look="goldengatedark"] .dlg.dlg-sidebar.dlg-side-narrow > .dlg-title { background: #1E1E1E; box-shadow: inset 0 -0.67px 0 rgba(255,255,255,.10); }
+[data-look="vscodegg"] .dlg.dlg-sidebar.dlg-side-narrow { background: var(--vsc-editor); backdrop-filter: none; -webkit-backdrop-filter: none; }
+[data-look="vscodegg"] .dlg.dlg-sidebar.dlg-side-narrow > .dlg-title { background: var(--vsc-editor); box-shadow: inset 0 -0.67px 0 var(--gg-title-line); }
 [data-look="vscodegg"] .dlg > .dlg-foot:not(:empty),
 [data-look="vscodegg"] .dlg > .dlg-body:last-child,
 [data-look="vscodegg"] .dlg > .dlg-body:has(+ .dlg-foot:empty) { border-bottom-left-radius: 16px; border-bottom-right-radius: 16px; }

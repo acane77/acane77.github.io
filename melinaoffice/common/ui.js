@@ -1303,6 +1303,8 @@
     let result;
     const done = new Promise((res) => { result = res; });
     const buttonList = opts.isToolBoxWindow ? [] : (opts.buttons || [{ label: 'OK', primary: true }]);
+    /* removed when the window closes: the narrow-window listener on a sidebar dialog */
+    let dropSideNarrow = null;
     const btns = buttonList.map((b, i) => {
       const el = h('button', { class: 'btn' + (b.primary ? ' primary' : '') + (b.cls ? ' ' + b.cls : ''), type: 'button', html: ampHTML(b.label) });
       el.addEventListener('click', () => {
@@ -1314,11 +1316,52 @@
     });
     if (sideList) {
       dlg.classList.add('dlg-sidebar');
+      /* below 700px the list is a menu on this button. The pages are the same tabs.select. */
+      const pickLbl = h('span', { class: 'dlg-side-pick-lbl' });
+      const pick = h('button', { class: 'dlg-side-pick', type: 'button', 'aria-haspopup': 'menu' }, pickLbl, h('span', { class: 'dd-arrow' }));
+      /* the list is moved out of the tab root into the window's left edge, so keep the buttons themselves */
+      const pageBtns = [...sideList.querySelectorAll('.tabs-head .tab')];
+      const syncPick = () => {
+        const on = pageBtns.find((b) => b.classList.contains('on'));
+        pickLbl.textContent = on ? on.textContent : '';
+      };
+      const origSel = sideList.select;
+      sideList.select = (i) => { origSel(i); syncPick(); };
+      syncPick();
+      pick.addEventListener('click', () => {
+        const box = pick.getBoundingClientRect();
+        ui.openMenu(pageBtns.map((b, i) => ({ label: b._pageLabel || b.textContent, run: () => sideList.select(i), checked: () => b.classList.contains('on') })), { left: box.left, bottom: box.bottom });
+      });
+      const narrowNow = () => { try { return window.matchMedia('(max-width: 699px)').matches; } catch (e) { return window.innerWidth < 700; } };
+      dlg.classList.toggle('dlg-side-narrow', narrowNow());
+      /* the page button lives in the title, so a look can put it on the caption's second row */
+      titleBar.appendChild(h('div', { class: 'dlg-side-bar' }, pick));
       dlg.append(titleBar, h('div', { class: 'dlg-split' }, sideList.querySelector('.tabs-side-glass'), h('div', { class: 'dlg-pane' }, body, foot)));
     } else dlg.append(titleBar, body, foot);
     overlay.appendChild(dlg);
     (document.fullscreenElement || document.body).appendChild(overlay);   // over a slide show, which is full screen
     fitTabs(dlg);
+    if (sideList) {
+      const mq = window.matchMedia ? window.matchMedia('(max-width: 699px)') : null;
+      const onView = () => {
+        const narrow = mq ? mq.matches : window.innerWidth < 700;
+        const was = dlg.classList.contains('dlg-side-narrow');
+        dlg.classList.toggle('dlg-side-narrow', narrow);
+        const w = Math.min(opts.width || 380, Math.max(160, window.innerWidth - 16));
+        dlg.style.width = w + 'px';
+        const left = parseFloat(dlg.style.left) || 0;
+        if (left + w > window.innerWidth - 4) dlg.style.left = Math.max(4, window.innerWidth - w - 4) + 'px';
+        if (was !== narrow) fitTabs(dlg);
+      };
+      if (mq && mq.addEventListener) mq.addEventListener('change', onView);
+      else if (mq && mq.addListener) mq.addListener(onView);
+      window.addEventListener('resize', onView);
+      dropSideNarrow = () => {
+        if (mq && mq.removeEventListener) mq.removeEventListener('change', onView);
+        else if (mq && mq.removeListener) mq.removeListener(onView);
+        window.removeEventListener('resize', onView);
+      };
+    }
     /* center */
     const r = dlg.getBoundingClientRect();
     const step = Math.min(winStack.length, 8) * 28;
@@ -1384,6 +1427,7 @@
     };
     function close(i) {
       if (entry.closed) return;
+      if (dropSideNarrow) { dropSideNarrow(); dropSideNarrow = null; }
       if (rememberPlace) {
         rememberPlace();
         window.removeEventListener('beforeunload', rememberPlace);
@@ -1805,6 +1849,7 @@
     const bodies = h('div', { class: 'tabs-body' });
     const btns = tabs.map((t, i) => {
       const b = h('button', { type: 'button', class: 'tab', role: 'tab', html: ampHTML(t.label) });
+      b._pageLabel = t.label;
       b.addEventListener('click', () => sel(i));
       head.appendChild(b);
       t.body.classList.add('tab-pane');
