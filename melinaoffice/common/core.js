@@ -463,6 +463,7 @@
     'palatino': '"Palatino Linotype","Book Antiqua","TeX Gyre Pagella","P052","Times New Roman","Tinos",serif',
     'century schoolbook': '"New Century Schoolbook","TeX Gyre Schola","C059","Times New Roman","Tinos",serif',
     'century': '"Century Schoolbook","TeX Gyre Schola","C059","Times New Roman","Tinos",serif',
+    'computer modern': 'serif',
     'consolas': '"Inconsolata","DejaVu Sans Mono","Courier New","Cousine",monospace',
     'bookman old style': '"Bookman","TeX Gyre Bonum","URW Bookman","URW Bookman L","Times New Roman","Tinos",serif',
     'century gothic': '"TeX Gyre Adventor","URW Gothic","URW Gothic L","Futura",Arial,"Arimo",sans-serif',
@@ -798,11 +799,12 @@
     const base = (root.VO?.base || new URL('..', location.href).href) + 'fonts/';
     const css = await (await fetch(base + 'fonts.css')).text();
     const bold = /bold|font-weight[:=]\s*"?[6-9]00/i.test(markup), italic = /italic/i.test(markup);
+    const names = markup.toLowerCase();
     const files = new Map();   // one rule per file: a variable font's regular and bold share it
     for (const rule of css.match(/@font-face\s*\{[^}]*\}/g) || []) {
       const family = /font-family:\s*'([^']+)'/.exec(rule)[1], file = /url\('([^']+)'\)/.exec(rule)[1];
       const style = /font-style:\s*(\w+)/.exec(rule)[1], weight = +/font-weight:\s*(\d+)/.exec(rule)[1];
-      if (!markup.includes(family) || (!bold && weight > 400) || (!italic && style === 'italic')) continue;
+      if (!names.includes(family.toLowerCase()) || (!bold && weight > 400) || (!italic && style === 'italic')) continue;
       if (!files.has(file)) files.set(file, { family, style, weights: [] });
       files.get(file).weights.push(weight);
     }
@@ -815,11 +817,11 @@
     }
     return rules.join('\n');
   };
-  /* the Font boxes: the fonts Office users pick, by Office's names, in every UI language (documents add their own).
+  /* the Font boxes: common Office fonts and Computer Modern, in every UI language (documents add their own).
      Japanese, Korean and Chinese families are always listed, including the open-source Chinese ones under their
      installed names (sources and English aliases: docs/i18n.md, Fonts). */
   L.FONT_LIST = Array.from(new Set(['Aptos', 'Aptos Display', 'Aptos Narrow', 'Arial', 'Arial Black', 'Calibri', 'Calibri Light', 'Cambria', 'Century Gothic', 'Comic Sans MS', 'Consolas',
-    'Courier New', 'Garamond', 'Georgia', 'Impact', 'Palatino Linotype', 'Segoe UI', 'Symbol', 'Tahoma', 'Times New Roman', 'Trebuchet MS', 'Verdana', 'Wingdings',
+    'Computer Modern', 'Courier New', 'Garamond', 'Georgia', 'Impact', 'Palatino Linotype', 'Segoe UI', 'Symbol', 'Tahoma', 'Times New Roman', 'Trebuchet MS', 'Verdana', 'Wingdings',
     '游明朝', '游ゴシック', 'ＭＳ 明朝', 'ＭＳ ゴシック', 'ＭＳ Ｐ明朝', 'ＭＳ Ｐゴシック', 'メイリオ',
     '맑은 고딕', '바탕', '바탕체', '굴림', '굴림체', '돋움', '돋움체', '궁서',
     '宋体', '新宋体', '黑体', '楷体', '仿宋', '等线', '微软雅黑', '文泉驿微米黑', '思源黑体', '思源宋体',

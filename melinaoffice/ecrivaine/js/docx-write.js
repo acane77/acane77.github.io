@@ -961,6 +961,56 @@
     }
     return HEAD + L.preserve.propertyXML('numbering', nb, x, ctx);
   }
+  // Ordered children of the transitional CT_Compat type.
+  W.compatOrder = [
+    'useSingleBorderforContiguousCells', 'wpJustification', 'noTabHangInd', 'noLeading', 'spaceForUL',
+    'noColumnBalance', 'balanceSingleByteDoubleByteWidth', 'noExtraLineSpacing',
+    'doNotLeaveBackslashAlone', 'ulTrailSpace', 'doNotExpandShiftReturn', 'spacingInWholePoints',
+    'lineWrapLikeWord6', 'printBodyTextBeforeHeader', 'printColBlack', 'wpSpaceWidth',
+    'showBreaksInFrames', 'subFontBySize', 'suppressBottomSpacing', 'suppressTopSpacing',
+    'suppressSpacingAtTopOfPage', 'suppressTopSpacingWP', 'suppressSpBfAfterPgBrk',
+    'swapBordersFacingPages', 'convMailMergeEsc', 'truncateFontHeightsLikeWP6', 'mwSmallCaps',
+    'usePrinterMetrics', 'doNotSuppressParagraphBorders', 'wrapTrailSpaces', 'footnoteLayoutLikeWW8',
+    'shapeLayoutLikeWW8', 'alignTablesRowByRow', 'forgetLastTabAlignment', 'adjustLineHeightInTable',
+    'autoSpaceLikeWord95', 'noSpaceRaiseLower', 'doNotUseHTMLParagraphAutoSpacing', 'layoutRawTableWidth',
+    'layoutTableRowsApart', 'useWord97LineBreakRules', 'doNotBreakWrappedTables', 'doNotSnapToGridInCell',
+    'selectFldWithFirstOrLastChar', 'applyBreakingRules', 'doNotWrapTextWithPunct',
+    'doNotUseEastAsianBreakRules', 'useWord2002TableStyleRules', 'growAutofit', 'useFELayout',
+    'useNormalStyleForList', 'doNotUseIndentAsNumberingTabStop', 'useAltKinsokuLineBreakRules',
+    'allowSpaceOfSameStyleInTable', 'doNotSuppressIndentation', 'doNotAutofitConstrainedTables',
+    'autofitToFirstFixedWidthCell', 'underlineTabInNumList', 'displayHangulFixedWidth',
+    'splitPgBreakAndParaMark', 'doNotVertAlignCellWithSp', 'doNotBreakConstrainedForcedTable',
+    'doNotVertAlignInTxbx', 'useAnsiKerningPairs', 'cachedColBalance', 'compatSetting',
+  ];
+  W.compatKey = function (el) {
+    if (el.localName !== 'compatSetting') return el.localName;
+    const attr = name => el.getAttributeNS(el.namespaceURI, name);
+    return attr('uri') === D.wordCompatURI ? attr('name') : null;
+  };
+  W.compatEntry = function (key, value) {
+    if (D.layoutCompatSettings.has(key) || key === 'compatibilityMode') {
+      return `<w:compatSetting w:name="${key}" w:uri="${D.wordCompatURI}" w:val="${Number(value)}"/>`;
+    }
+    return `<w:${key}${ON(value)}/>`;
+  };
+  W.compatXML = function (s) {
+    const legacy = s.compatXML || '';
+    const flags = new Map();
+    for (const match of legacy.matchAll(/<w:(\w+)\b[^<>]*\/>/g)) {
+      if (match[1] !== 'compatSetting') flags.set(match[1], match[0]);
+    }
+    for (const [key, val] of Object.entries(s.layout || {})) {
+      if (W.compatOrder.includes(key) && flags.get(key) == null) flags.set(key, W.compatEntry(key, val));
+      else if (W.compatOrder.includes(key) && D.layoutValue({ compatXML: legacy }, key) !== val) flags.set(key, W.compatEntry(key, val));
+    }
+    const special = (legacy.match(/<w:compatSetting\b[^<>]*\/>/g) || []).filter(tag => {
+      const key = tag.match(/\bw:name="([^"]+)"/)?.[1];
+      return key !== 'compatibilityMode' && !(tag.includes(`w:uri="${D.wordCompatURI}"`) && D.layoutCompatSettings.has(key) && Object.hasOwn(s.layout || {}, key));
+    });
+    for (const key of D.layoutCompatSettings) if (Object.hasOwn(s.layout || {}, key)) special.push(W.compatEntry(key, s.layout[key]));
+    return '<w:compat>' + W.compatOrder.map(key => flags.get(key) || '').join('') + W.compatEntry('compatibilityMode', s.compat || 12) + special.join('') + '</w:compat>';
+  };
+
   function settingsXML(doc, opts) {
     const s = doc.settings;
     let x = HEAD + `<w:settings xmlns:w="${NS.w}" xmlns:r="${NS.r}" xmlns:m="${NS.m}" xmlns:v="${NS.v}" xmlns:o="${NS.o}">`;
@@ -984,12 +1034,7 @@
     if (s.updateFields || (opts && opts.updateFields)) x += '<w:updateFields w:val="true"/>';
     if (opts && opts.hasFn) x += notePrXML('footnotePr', s.fnPr || {}, true);
     if (opts && opts.hasEn) x += notePrXML('endnotePr', s.enPr || {}, true);
-    const legacy = (s.compatXML || '').replace(/<w:compatSetting [^>]*\/>/g, (m) => (/compatibilityMode/.test(m) ? '' : m));
-    /* legacy layout flags Word 2003 understands; newer flags outside the transitional schema are dropped */
-    const COMPAT_OK = /^(useSingleBorderforContiguousCells|wpJustification|noTabHangInd|noLeading|spaceForUL|noColumnBalance|balanceSingleByteDoubleByteWidth|noExtraLineSpacing|doNotLeaveBackslashAlone|ulTrailSpace|doNotExpandShiftReturn|spacingInWholePoints|lineWrapLikeWord6|printBodyTextBeforeHeader|printColBlack|wpSpaceWidth|showBreaksInFrames|subFontBySize|suppressBottomSpacing|suppressTopSpacing|suppressSpacingAtTopOfPage|suppressTopSpacingWP|suppressSpBfAfterPgBrk|swapBordersFacingPages|convMailMergeEsc|truncateFontHeightsLikeWP6|mwSmallCaps|usePrinterMetrics|doNotSuppressParagraphBorders|wrapTrailSpaces|footnoteLayoutLikeWW8|shapeLayoutLikeWW8|alignTablesRowByRow|forgetLastTabAlignment|adjustLineHeightInTable|autoSpaceLikeWord95|noSpaceRaiseLower|doNotUseHTMLParagraphAutoSpacing|layoutRawTableWidth|layoutTableRowsApart|useWord97LineBreakRules|doNotBreakWrappedTables|doNotSnapToGridInCell|selectFldWithFirstOrLastChar|applyBreakingRules|doNotWrapTextWithPunct|doNotUseEastAsianBreakRules|useWord2002TableStyleRules|growAutofit|useFELayout|useNormalStyleForList|doNotUseIndentAsNumberingTabStop|useAltKinsokuLineBreakRules|allowSpaceOfSameStyleInTable|doNotSuppressIndentation|doNotAutofitConstrainedTables|autofitToFirstFixedWidthCell|underlineTabInNumList|displayHangulFixedWidth|doNotVertAlignCellWithSp|doNotBreakConstrainedForcedTable|doNotVertAlignInTxbx|useAnsiKerningPairs|cachedColBalance)$/;
-    const legacyFlags = legacy.replace(/<w:compatSetting [^>]*\/>/g, '').replace(/<w:(\w+)[^>]*\/>/g, (m, n) => (COMPAT_OK.test(n) ? m : '')).replace(/<(?!w:)[\w.-]+:[^>]*\/>|<(?!\/?w:)[\w.-]+:[^>]*>[^<]*<\/[\w.-]+:[^>]*>/g, '');
-    const legacySettings = (legacy.match(/<w:compatSetting [^>]*\/>/g) || []).join('');
-    x += `<w:compat>${legacyFlags}<w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="${s.compat || 12}"/>${legacySettings}</w:compat>`;
+    x += W.compatXML(s);
     if (s.docVars && s.docVars.length) x += `<w:docVars>${s.docVars.map((v) => `<w:docVar w:name="${X(v.name)}" w:val="${X(v.val)}"/>`).join('')}</w:docVars>`;
     const tl = s.themeLang || { val: 'en-US' };
     x += `<w:themeFontLang${['val', 'eastAsia', 'bidi'].filter((k) => tl[k]).map((k) => ` w:${k}="${X(tl[k])}"`).join('')}/>`;
@@ -1377,6 +1422,7 @@
     for (const file of files) pack.put(file.name, file.data, types.get(file.name) || defaults.get(file.name.split('.').pop()));
     L.preserve.writeBindings(doc, pack.writer);
     if (L.macros) L.macros.finish(doc, pack);
+    L.bibliography?.write(doc, pack);
     const result = pack.finish();
     const blob = await L.zip.write(result.files, format.mime); blob.dropped = result.dropped;
     return blob;

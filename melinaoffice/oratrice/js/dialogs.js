@@ -980,10 +980,10 @@
     const applyPw = () => {
       const pw = pwOpen.value || '';
       if (pw === (L.pres.password || '')) return true;
-      if (!pw) { delete L.pres.password; L.hist.dirty = true; return true; }
+      if (!pw) { delete L.pres.password; L.hist.dirty = true; if (window.VO?.web) VO.changed(L.pres); return true; }
       /* confirm a new password, as PowerPoint does */
       const p2 = h('input', { type: 'password', id: 'pw-confirm', autocomplete: 'new-password', style: 'width:100%' });
-      ui.dialog({ title: 'Confirm Password', width: 320, body: h('div', { class: 'col' }, h('label', { for: 'pw-confirm', text: 'Reenter password to open:' }), p2, h('div', { class: 'tp-note', text: 'Caution: If you lose or forget the password, it cannot be recovered.' })), buttons: [{ label: 'OK', primary: true, onClick: () => { if (p2.value !== pw) { ui.msg('Confirmation password is not identical.', { icon: 'warn' }); return false; } L.pres.password = pw; L.hist.dirty = true; } }, { label: 'Cancel' }] });
+      ui.dialog({ title: 'Confirm Password', width: 320, body: h('div', { class: 'col' }, h('label', { for: 'pw-confirm', text: 'Reenter password to open:' }), p2, h('div', { class: 'tp-note', text: 'Caution: If you lose or forget the password, it cannot be recovered.' })), buttons: [{ label: 'OK', primary: true, onClick: () => { if (p2.value !== pw) { ui.msg('Confirmation password is not identical.', { icon: 'warn' }); return false; } L.pres.password = pw; L.hist.dirty = true; if (window.VO?.web) VO.changed(L.pres); } }, { label: 'Cancel' }] });
       setTimeout(() => p2.focus(), 0);
       return true;
     };
@@ -1028,14 +1028,14 @@
   };
 
   /* ---------- Save As ---------- */
-  D.saveAs = function (cb) {
+  D.saveAs = function (cb, download = false) {
     const base = (L.app.fileName || 'Presentation1').replace(/\.[^.]+$/, '');
     const name = h('input', { type: 'text', id: 'sa-name', value: base, style: 'width:300px' });
     const types = [['pptx', L.N('PowerPoint Presentation (*.pptx)')], ['pptm', L.N('Macro-Enabled Presentation (*.pptm)')], ['ppsx', L.N('PowerPoint Show (*.ppsx)')], ['ppsm', L.N('Macro-Enabled Show (*.ppsm)')], ['potx', L.N('Design Template (*.potx)')], ['potm', L.N('Macro-Enabled Template (*.potm)')], ['pdf', L.N('PDF, one slide per page (*.pdf)')], ['html', L.N('Single File Web Page (*.html)')], ['png', L.N('PNG Graphics Format, current slide (*.png)')], ['txt', L.N('Outline (*.txt)')]];
     const cur = types.some(([k]) => k === L.app.fileType) ? L.app.fileType : 'pptx';
     const type = ui.select(types, cur);
     const loc = ui.saveLocation();
-    const note = loc ? null : h('div', { class: 'tp-note', text: 'Your browser asks where to save the file, or saves it to the Downloads folder.' });
+    const note = loc ? null : h('div', { class: 'tp-note', text: VO.saveDestinationNote(download) });
     return ui.dialog({ title: 'Save As', body: h('div', { class: 'col' }, ui.field('File &name:', name, { cls: 'wide' }), loc && loc.el, ui.field('Save as &type:', type, { cls: 'wide' }), note), width: loc ? 520 : 470, buttons: [{ label: '&Save', primary: true, onClick: () => cb((name.value.trim() || base).replace(/\.(pptx|pptm|ppsx|ppsm|potx|potm)$/i, ''), type.value, loc && loc.uri()) }, { label: 'Cancel' }] });
   };
 

@@ -28,14 +28,14 @@
     ['docProps/app.xml', RT('extended-properties'), 'merged', true],
     ['docProps/custom.xml', RT('custom-properties'), 'merged', true],
   ]);
-  P.settings = Object.freeze({ zoom: 'zoom', defTab: 'defaultTabStop', evenOdd: 'evenAndOddHeaders', track: 'trackRevisions', mirror: 'mirrorMargins', gutterTop: 'gutterAtTop', autoHyphen: 'autoHyphenation', showBg: 'displayBackgroundShape', updateFields: 'updateFields', protect: 'documentProtection', fnPr: 'footnotePr', enPr: 'endnotePr', compat: 'compat', compatXML: 'compat', docVars: 'docVars' });
+  P.settings = Object.freeze({ zoom: 'zoom', defTab: 'defaultTabStop', evenOdd: 'evenAndOddHeaders', track: 'trackRevisions', mirror: 'mirrorMargins', gutterTop: 'gutterAtTop', autoHyphen: 'autoHyphenation', showBg: 'displayBackgroundShape', updateFields: 'updateFields', protect: 'documentProtection', fnPr: 'footnotePr', enPr: 'endnotePr', docVars: 'docVars' });
   P.begin = function (doc, format) {
     const pkg = doc.pkg;
     const consumed = new Set([RT('officeDocument'), ...P.parts.filter(p => p[2] !== 'opaque').map(p => p[1]), ...['header', 'footer', 'image', 'chart', 'hyperlink'].map(RT)]);
     const owned = new Set((doc.keep?.objects || []).flatMap(o => o.rels || []).filter(r => r.source === pkg?.id).map(r => r.owner + ':' + r.id));
     const output = K.output(pkg, { doc, format,
       contentType: (source, part) => { const mime = L.extToMime(part.split('.').pop()); return mime.startsWith('image/') ? mime : undefined; },
-      consumes: (base, rel, type) => consumed.has(type) || owned.has((output.originals.get(base) || '') + ':' + rel.id) || !!(L.macros && L.macros.ownsRel(doc, rel)),
+      consumes: (base, rel, type) => consumed.has(type) || owned.has((output.originals.get(base) || '') + ':' + rel.id) || !!(L.macros && L.macros.ownsRel(doc, rel)) || L.bibliography?.ownsRel(doc, rel),
       merge: (base, source, data, writer) => P.merge(doc, base, source, data, writer), audit: P.reportLosses });
     output.bind('word/document.xml', pkg?.main);
     for (const [base, type, mode, root] of P.parts) {
@@ -91,16 +91,57 @@
     },
     labels: { bodies: { text: 'Some text in this file is outside the main document and won\'t be saved', notify: true }, finalSections: 'Conflicting final section definitions could not all be retained', xml: 'Smart tags or inline XML wrappers were converted to ordinary content', direction: { text: 'Explicit text direction was removed from some text, so mixed right-to-left and left-to-right text may show in a different order', notify: true }, moves: 'Move revisions were converted to ordinary revisions or text', fields: 'Some original fields were converted or removed', controls: 'Some original content-control wrappers were converted or removed', bookmarks: 'Some original bookmarks were removed', permissions: 'Some original permission ranges were removed', comments: 'Some original comments were removed', footnotes: 'Some original footnotes were removed', endnotes: 'Some original endnotes were removed', revisions: 'Some original revision markup was converted or removed' },
   });
+  function mergeCompat(original, changes) {
+    const tree = K.parse(original), children = kids(tree), edits = [];
+    const source = L.xmlTree.source, root = source.get(tree);
+    const selfClosing = original[root.openEnd - 2] === '/';
+    const end = selfClosing ? root.openEnd - 2 : root.end - tree.nodeName.length - 3;
+    const W = L.docx, inserts = new Map();
+    const rank = key => W.compatOrder.indexOf(D.layoutCompatSettings.has(key) || key === 'compatibilityMode' ? 'compatSetting' : key);
+    for (const [key, value] of Object.entries(changes).sort(([a], [b]) => rank(a) - rank(b))) {
+      const current = children.filter(el => wordNS(el.namespaceURI) && W.compatKey(el) === key);
+      const entry = W.compatEntry(key, value).replace(/^<w:(\w+)/, `<w:$1 xmlns:w="${tree.namespaceURI}"`);
+      if (current.length) {
+        current.forEach((el, i) => {
+          const { start, end } = source.get(el);
+          edits.push({ start, end, value: i ? '' : entry });
+        });
+      } else {
+        const next = children.find(el => wordNS(el.namespaceURI) && W.compatOrder.indexOf(el.localName) > rank(key));
+        const at = next ? source.get(next).start : end;
+        inserts.set(at, (inserts.get(at) || '') + entry);
+      }
+    }
+    for (const [at, value] of inserts) {
+      edits.push({ start: at, end: selfClosing ? root.openEnd : at,
+        value: selfClosing ? '>' + value + '</' + tree.nodeName + '>' : value });
+    }
+    return K.patch(original, edits);
+  }
   P.merge = function (doc, base, source, generated, writer) {
     const original = writer.pkg.xml(source), fragment = K.fragment(original, { pkg: writer.pkg, part: source });
     const fresh = K.parse(generated), previous = doc.keep?.values || {};
     let xml = fragment.xml;
     if (base === 'word/settings.xml') {
       const replacements = {};
-      for (const [key, tag] of Object.entries(P.settings)) if (!same(doc.settings[key], previous.settings?.[key])) {
-        replacements['{' + N.w + '}' + tag] = kids(fresh).filter(e => e.localName === tag).map(K.raw);
+      const before = previous.settings || {}, settings = doc.settings;
+      for (const [key, tag] of Object.entries(P.settings)) {
+        if (!same(settings[key], before[key])) replacements['{' + N.w + '}' + tag] = kids(fresh).filter(e => e.localName === tag).map(K.raw);
       }
-      xml = K.merge(xml, replacements, 'w:CT_Settings');
+      const changes = {};
+      for (const key of D.layoutKeys) {
+        const value = D.layoutValue(settings, key);
+        if (value !== undefined && value !== D.layoutValue(before, key)) changes[key] = value;
+      }
+      if (settings.compat !== before.compat) changes.compatibilityMode = settings.compat || 12;
+      if (Object.keys(changes).length || settings.compatXML !== before.compatXML) {
+        const existing = kids(K.parse(xml)).find(e => wordNS(e.namespaceURI) && e.localName === 'compat');
+        if (existing && settings.compatXML === before.compatXML) {
+          const { start, end } = L.xmlTree.source.get(existing);
+          xml = K.patch(xml, [{ start, end, value: mergeCompat(K.raw(existing), changes) }]);
+        } else replacements['{' + N.w + '}compat'] = kids(fresh).filter(e => e.localName === 'compat').map(K.raw);
+      }
+      if (Object.keys(replacements).length) xml = K.merge(xml, replacements, 'w:CT_Settings');
     } else if (base === 'word/fontTable.xml') {
       const tree = K.parse(xml), existing = new Set(kids(tree).map(e => attr(e, 'name')));
       const added = kids(fresh).filter(e => !existing.has(attr(e, 'name'))).map(K.raw);
@@ -701,7 +742,7 @@
     if (!content) return null;
     xml = inner(xml, content, SLOT);
     const pr = child(el, 'sdtPr'), binding = child(pr, 'dataBinding');
-    const type = ['text', 'date', 'dropDownList', 'comboBox', 'checkbox', 'picture'].find(t => child(pr, t)) || 'richText';
+    const type = ['text', 'date', 'dropDownList', 'comboBox', 'checkbox', 'picture', 'bibliography', 'citation'].find(t => child(pr, t)) || 'richText';
     const control = { key: D.nid(), shell: K.fragment(K.parse(xml), { pkg: doc.pkg, part: ctx.part }), type,
       lock: attr(child(pr, 'lock'), 'val'), name: attr(child(pr, 'alias'), 'val') || attr(child(pr, 'tag'), 'val') || 'Content control' };
     if (child(pr, 'placeholder')) control.related = (doc.pkg?.rels(doc.pkg.main) || []).filter(r => canonical(r.type) === RT('glossaryDocument')).map(r => ({ source: doc.pkg.id, owner: doc.pkg.main, ...r }));

@@ -391,7 +391,7 @@
     const caps = ui.check('Hyphenate words in &CAPS', d.settings.hyphenCaps !== false, null);
     const zone = G.len(d.settings.hyphenZone || 18, { id: 'hy-z', min: 0 });
     const limit = G.num(d.settings.consecHyphen || null, { id: 'hy-l', min: 0, autoLabel: L.t('No limit') });
-    ui.dialog({ title: 'Hyphenation', width: 320, body: h('div', { class: 'col' }, auto, caps, G.f('Hyphenation &zone:', zone, 'wide'), G.f('&Limit consecutive hyphens to:', limit, 'wide')), buttons: [{ label: 'OK', primary: true, onClick: () => { E.edit('Hyphenation', () => { D.touchKey(d, 'settings'); d.settings.autoHyphen = auto.input.checked; d.settings.hyphenCaps = caps.input.checked; d.settings.hyphenZone = zone.get(); d.settings.consecHyphen = limit.get() || undefined; return E.sel; }); LY.root.classList.toggle('hyphens', auto.input.checked); } }, { label: '&Manual...', onClick: () => { ui.msg('Manual hyphenation: place the insertion point inside a long word and press Ctrl+- to insert an optional hyphen.', { icon: 'info' }); return false; } }, { label: 'Cancel' }] });
+    ui.dialog({ title: 'Hyphenation', width: 320, body: h('div', { class: 'col' }, auto, caps, G.f('Hyphenation &zone:', zone, 'wide'), G.f('&Limit consecutive hyphens to:', limit, 'wide')), buttons: [{ label: 'OK', primary: true, onClick: () => { E.edit('Hyphenation', () => { D.touchKey(d, 'settings'); d.settings.autoHyphen = auto.input.checked; d.settings.hyphenCaps = caps.input.checked; d.settings.hyphenZone = zone.get(); d.settings.consecHyphen = limit.get() || undefined; return E.sel; }); } }, { label: '&Manual...', onClick: () => { ui.msg('Manual hyphenation: place the insertion point inside a long word and press Ctrl+- to insert an optional hyphen.', { icon: 'info' }); return false; } }, { label: 'Cancel' }] });
   };
 
   /* ================= Envelopes and Labels ================= */
@@ -570,9 +570,52 @@
   G.customize = () => ui.customize({ toolbars: ['standard', 'formatting', 'drawing', 'tables', 'reviewing', 'picture', 'outlining', 'headerFooter', 'mailMerge', 'wordart'], opts: A().opts, save: () => A().saveOpts(), shortcuts: A().SHORTCUTS });
 
   /* ================= Options ================= */
+  const layoutOptions = [
+    ['spaceForUL', L.N('Add space for underlines')],
+    ['adjustLineHeightInTable', L.N('Adjust line height to grid height in the table')],
+    ['allowHyphenationAtTrackBottom', L.N('Allow hyphenation between pages or columns.')],
+    ['balanceSingleByteDoubleByteWidth', L.N('Balance SBCS characters and DBCS characters')],
+    ['doNotLeaveBackslashAlone', L.N('Convert backslash characters into yen signs')],
+    ['noExtraLineSpacing', L.N('Don\'t center "exact line height" lines')],
+    ['doNotExpandShiftReturn', L.N('Don\'t expand character spaces on a line that ends with SHIFT+RETURN')],
+    ['doNotUseHTMLParagraphAutoSpacing', L.N('Don\'t use HTML paragraph auto spacing')],
+    ['ulTrailSpace', L.N('Draw underline on trailing spaces')],
+    ['suppressBottomSpacing', L.N('Suppress extra line spacing at bottom of page')],
+    ['suppressTopSpacing', L.N('Suppress extra line spacing at top of page')],
+    ['applyBreakingRules', L.N('Use line-breaking rules')],
+    ['useWord2013TrackBottomHyphenation', L.N('Use Word 2013 rules for hyphenation between pages and columns.')],
+  ];
+
+  function layoutTab(app) {
+    const drafts = new Map();
+    const list = app.docs.map((win, i) => [i, i === app.cur ? app.fileName : win.fileName]);
+    let target = app.cur;
+    const settings = () => target === app.cur ? D.doc.settings : app.docs[target].doc.settings;
+    const current = key => drafts.get(target)?.[key] ?? D.layoutOn(settings(), key);
+    const checks = Object.fromEntries(layoutOptions.map(([key, label]) => [key, ui.check(label, false, checked => {
+      if (!drafts.has(target)) drafts.set(target, {});
+      const pending = drafts.get(target);
+      if (checked === D.layoutOn(settings(), key)) delete pending[key];
+      else pending[key] = checked;
+      refresh();
+    })]));
+    function refresh() {
+      const locked = app.layoutLocked(target);
+      for (const [key, check] of Object.entries(checks)) check.input.checked = current(key);
+      for (const check of Object.values(checks)) check.input.disabled = locked;
+      checks.useWord2013TrackBottomHyphenation.input.disabled = locked || current('allowHyphenationAtTrackBottom');
+    }
+    const pick = ui.select(list, target, value => { target = +value; refresh(); }, { id: 'op-layout-doc', translate: 'no' });
+    refresh();
+    return {
+      body: h('div', { class: 'col' }, G.f('Layout options for:', pick, 'wide'), ...Object.values(checks)),
+      apply: () => { for (const [win, values] of drafts) if (Object.keys(values).length) app.setLayoutOptions(win, values); },
+    };
+  }
   G.options = function (tab) {
     const o = A().opts;
     const d = doc();
+    const layout = layoutTab(A());
     const pwInp = h('input', { type: 'password', id: 'op-pw', value: d.openPassword || '', style: 'width:220px', autocomplete: 'new-password' });
     const chk = (label, get, set) => ui.check(label, get(), set);
     const opt = (k, l, def) => chk(l, () => (o[k] !== undefined ? !!o[k] : !!def), (v) => { o[k] = v; });
@@ -602,14 +645,15 @@
       { label: 'Spelling & Grammar', body: h('div', { class: 'col' }, ui.group('Spelling', opt('spell', 'Check spelling as you t&ype', true), chk('&Hide spelling and grammar errors in this document', () => !!(L.spell && L.spell.hidden), (v) => { if (L.spell) L.spell.hidden = v; }), opt('ignoreUpper', 'Ignore words in &UPPERCASE', true), opt('ignoreNum', 'Ignore words with num&bers', true), opt('ignoreUrl', 'Ignore Internet and &file addresses', true), ui.button('&Custom Dictionaries...', () => { const ta = h('textarea', { rows: 12, style: 'width:100%' }); ta.value = L.store.get('customDict', []).join('\n'); ui.dialog({ title: 'CUSTOM.DIC', width: 300, body: ta, buttons: [{ label: 'OK', primary: true, onClick: () => { L.store.set('customDict', ta.value.split(/\s+/).filter(Boolean).map((x) => x.toLowerCase())); if (L.spell) L.spell.reloadCustom(); } }, { label: 'Cancel' }] }); }, { class: 'btn small' })), ui.group('Grammar', opt('grammarAsType', 'Check grammar as you type', true), opt('grammar', 'Check grammar with spelling', true), ui.button('Readability Statistics...', () => { const r = L.spell.readability(); ui.msg(L.t('Words: {0}\nCharacters: {1}\nParagraphs: {2}\nSentences: {3}\n\nSentences per Paragraph: {4}\nWords per Sentence: {5}\nCharacters per Word: {6}\n\nPassive Sentences: {7}%\nFlesch Reading Ease: {8}\nFlesch-Kincaid Grade Level: {9}', r.words, r.chars, r.paras, r.sentences, r.sPerPara, r.wPerS, r.cPerW, r.passive, r.ease, r.grade), { icon: 'info', title: 'Readability Statistics' }); }, { class: 'btn small' })), ui.button('Recheck Document', () => { if (L.spell) { L.spell.ignoredOnce.clear(); L.spell.refreshSoon(0); } }, { class: 'btn small' })) },
       { label: 'Track Changes', body: h('div', { class: 'col' }, ui.group('Markup', G.f('&Insertions color:', insColor, 'wide')), ui.group('Balloons', G.f('Use &Balloons (Print and Web Layout):', balloons, 'wide'))) },
       { label: 'User Information', body: h('div', { class: 'col' }, G.f('&Name:', uname, 'wide'), G.f('&Initials:', uinit, 'wide'), h('label', { for: 'op-ua', text: 'Mailing address:' }), uaddr) },
+      { label: 'Layout', body: layout.body },
       { label: 'Compatibility', body: h('div', { class: 'col' }, G.f('&Lay out this document as if created in:', compat, 'wide'), h('div', { class: 'tp-note', text: 'Word 2003 layout positions tables by their cell margins and keeps legacy spacing rules; later versions align tables with the text.' })) },
       { label: 'Japanese Find', body: h('div', { class: 'col jp-find' }, chk('Sounds like (&Japanese)', () => L.jpFind.soundsOn(), (v) => { o.jpSounds = v; }), h('div', { class: 'tp-note', text: 'Used by Find and Replace, file search and Mark All while Sounds like (Japanese) is on.' }), ui.group('Treat as E&qual', h('div', { class: 'grid2', style: 'grid-auto-flow:column;grid-template-rows:repeat(9,auto)' }, jopt('case', 'Match &case|Japanese Find'), jopt('bv', 'Match &ba/va ha/fa'), jopt('dz', 'Match &di/ji, du/zu'), jopt('zj', 'Match &se/she, ze/je'), jopt('oldKana', 'Match &old kana forms'), jopt('hf', 'Match &hyu/iyu, byu/vyu'), jopt('tc', 'Match &tsi/thi/chi, dhi/zi'), jopt('hiragana', 'Match &hiragana/katakana'), jopt('ay', 'Match a/&iya after "i" or "e" sounds (piano/piyano)'), jopt('byte', 'Match &full/half width form'), jopt('dash', 'Match &minus/dash/cho-on'), jopt('vowel', 'Match short and long &vowels'), jopt('iteration', "Match 'repeat character' mar&ks"), jopt('kanji', 'Match &variant-form kanji (itaiji)'), jopt('kiku', 'Match ki/k&u (tekisuto/tekusuto)'), jopt('small', 'Match contractions (&yo-on, sokuon)'))), ui.group('&Ignore', jopt('punct', '&Punctuation characters'), jopt('space', 'S&pace characters'))) },
-    ], { view: 0, general: 1, edit: 2, print: 3, save: 4, security: 5, spelling: 6, track: 7, user: 8, compat: 9, japanese: 10 }[tab] || 0, { side: true });
+    ], { view: 0, general: 1, edit: 2, print: 3, save: 4, security: 5, spelling: 6, track: 7, user: 8, layout: 9, compat: 10, japanese: 11 }[tab] || 0, { side: true });
     tabs.classList.add('options-tabs');
     ui.dialog({ title: 'Options', width: 740, sidebar: true, body: tabs, buttons: [{ label: 'OK', primary: true, onClick: () => {
       const newPw = pwInp.value;
       if (newPw !== (d.openPassword || '')) {
-        if (!newPw) { d.openPassword = null; A().status(L.N('The password to open was removed; the next save is not encrypted.')); }
+        if (!newPw) { d.openPassword = null; if (window.VO?.web) { d.dirty = true; VO.changed(d); } A().status(L.N('The password to open was removed; the next save is not encrypted.')); }
         else {
           /* Word asks for the password a second time before using it */
           const again = h('input', { type: 'password', id: 'op-pw2', style: 'width:100%' });
@@ -618,12 +662,14 @@
             if (val == null) return;
             if (val !== newPw) { ui.msg('The password confirmation does not match.', { icon: 'warn' }); return; }
             d.openPassword = newPw;
-            A().dirty && A().dirty();
+            if (window.VO?.web) { d.dirty = true; VO.changed(d); }
+            else A().dirty && A().dirty();
             A().status('The document will be encrypted with this password when you save it.');
           });
           setTimeout(() => again.focus(), 0);
         }
       }
+      layout.apply();
       o.userName = uname.value.trim() || 'Ecrivaine User';
       o.userInitials = uinit.value.trim();
       o.autoSaveMin = autoRec.get();
@@ -631,7 +677,7 @@
       A().saveOpts();
       A().applyOpts();
       if (look) look.apply();
-      if (rerender) { LY.root.classList.toggle('marks', !!LY.opts.showMarks); LY.render(); E.restoreDom(true); }
+      if (rerender) { if (window.VO?.web) VO.changed(d); LY.root.classList.toggle('marks', !!LY.opts.showMarks); LY.render(); E.restoreDom(true); }
     } }, { label: 'Cancel' }] });
   };
 
@@ -730,11 +776,11 @@
   };
 
   /* ================= Save As ================= */
-  G.saveAs = function (cb) {
+  G.saveAs = function (cb, download = false) {
     const name = h('input', { type: 'text', id: 'sa-name', value: A().fileName, style: 'width:100%' });
     const type = ui.select([['docx', 'Word Document (*.docx)'], ['docm', 'Word Macro-Enabled Document (*.docm)'], ['dotx', 'Word Template (*.dotx)'], ['dotm', 'Word Macro-Enabled Template (*.dotm)'], ['html', 'Single File Web Page (*.htm)'], ['rtf', 'Rich Text Format (*.rtf)'], ['txt', 'Plain Text (*.txt)'], ['md', 'Markdown (*.md)'], ['mdzip', 'Markdown with pictures (*.zip)'], ['pdf', 'PDF (*.pdf)']], ['docm', 'dotx', 'dotm', 'md', 'mdzip'].includes(A().fileType) ? A().fileType : 'docx', null, { id: 'sa-type' });
     const loc = ui.saveLocation();
-    const note = loc ? null : h('div', { class: 'tp-note', text: 'Your browser asks where to save the file, or saves it to the Downloads folder.' });
+    const note = loc ? null : h('div', { class: 'tp-note', text: VO.saveDestinationNote(download) });
     return ui.dialog({ title: 'Save As', width: loc ? 520 : 430, focus: name, body: h('div', { class: 'col' }, G.f('File &name:', name, 'wide'), loc && loc.el, G.f('Save as &type:', type, 'wide'), note), buttons: [{ label: '&Save', primary: true, onClick: () => { const n = name.value.trim().replace(/\.(docx|docm|dotx|dotm|htm|html|rtf|txt|md|zip|pdf)$/i, '') || 'Document'; cb(n, type.value, loc && loc.uri()); } }, { label: 'Cancel' }] });
   };
   G.pasteSpecial = function () {

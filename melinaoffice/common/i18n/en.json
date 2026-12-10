@@ -5449,6 +5449,11 @@
    "matheuse/js/pivots.js:194"
   ]
  },
+ "A source with this tag name already exists.": {
+  "where": [
+   "ecrivaine/js/bibliography-ui.js:219"
+  ]
+ },
  "A spreadsheet that runs entirely in your browser. Workbooks are read and written as Office Open XML (.xlsx, .xlsm), CSV and text; nothing is uploaded.": {
   "where": [
    "matheuse/js/dialogs.js:959"
@@ -5610,6 +5615,12 @@
    "oratrice/js/model.js:521"
   ]
  },
+ "APA": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:7",
+   "ecrivaine/js/bibliography-ui.js:67"
+  ]
+ },
  "AaBbCcYyZz": {
   "where": [
    "matheuse/js/dialogs.js:187",
@@ -5619,6 +5630,11 @@
  "AaBbYyZz 中文": {
   "where": [
    "oratrice/js/dialogs.js:127"
+  ]
+ },
+ "Abbreviated case number": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:493"
   ]
  },
  "About": {
@@ -5707,6 +5723,11 @@
  "AcceptAll, RejectAll": {
   "where": [
    "ecrivaine/js/vb-dom-ref.js:459"
+  ]
+ },
+ "Access date": {
+  "where": [
+   "ecrivaine/js/bibliography-gbt7714.js:13"
   ]
  },
  "Accounting": {
@@ -5914,6 +5935,11 @@
    "ecrivaine/js/dialogs.js:785"
   ]
  },
+ "Add Citation": {
+  "where": [
+   "ecrivaine/js/bibliography-ui.js:518"
+  ]
+ },
  "Add Column": {
   "where": [
    "common/charts.js:427"
@@ -5929,6 +5955,16 @@
  "Add Envelope": {
   "where": [
    "ecrivaine/js/dialogs3.js:422"
+  ]
+ },
+ "Add Name": {
+  "where": [
+   "ecrivaine/js/bibliography-ui.js:119"
+  ]
+ },
+ "Add New Placeholder...": {
+  "where": [
+   "ecrivaine/js/bibliography-ui.js:525"
   ]
  },
  "Add Row": {
@@ -5992,6 +6028,11 @@
  "Add creates a column chart drawing.": {
   "where": [
    "matheuse/js/vb-dom-ref.js:215"
+  ]
+ },
+ "Add space for underlines": {
+  "where": [
+   "ecrivaine/js/dialogs3.js:574"
   ]
  },
  "Add stores the 1-based row or column.": {
@@ -6208,6 +6249,11 @@
    "oratrice/js/ribbon.js:104"
   ]
  },
+ "Adjust line height to grid height in the table": {
+  "where": [
+   "ecrivaine/js/dialogs3.js:575"
+  ]
+ },
  "Advance slide": {
   "where": [
    "oratrice/js/panes.js:857"
@@ -6274,6 +6320,11 @@
  "Album Layout": {
   "where": [
    "oratrice/js/dialogs.js:1123"
+  ]
+ },
+ "Album title": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:335"
   ]
  },
  "Ali&gnment": {
@@ -6483,6 +6534,11 @@
  "Allow cell &drag and drop": {
   "where": [
    "matheuse/js/dialogs.js:770"
+  ]
+ },
+ "Allow hyphenation between pages or columns.": {
+  "where": [
+   "ecrivaine/js/dialogs3.js:576"
   ]
  },
  "Allow only this type of editing in the document:": {
@@ -7027,6 +7083,16 @@
    "oratrice/js/render.js:665"
   ]
  },
+ "Archive": {
+  "where": [
+   "ecrivaine/js/bibliography-gbt7714.js:23"
+  ]
+ },
+ "Archive number": {
+  "where": [
+   "ecrivaine/js/bibliography-gbt7714.js:15"
+  ]
+ },
  "Are you ready to apply these settings? (You can turn them off later)": {
   "where": [
    "ecrivaine/js/panes.js:568"
@@ -7086,6 +7152,27 @@
    "common/dialogs.js:21",
    "ecrivaine/js/dialogs3.js:97",
    "oratrice/js/dialogs.js:478"
+  ]
+ },
+ "Art": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:302"
+  ]
+ },
+ "Article in a journal": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:88"
+  ]
+ },
+ "Article in periodical": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:118"
+  ]
+ },
+ "Artist": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:303",
+   "ecrivaine/js/bibliography-data.js:333"
   ]
  },
  "As &object in:": {
@@ -7196,6 +7283,14 @@
    "oratrice/js/diagram.js:27"
   ]
  },
+ "Author": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:25",
+   "ecrivaine/js/bibliography-data.js:56",
+   "ecrivaine/js/bibliography-data.js:89",
+   "ecrivaine/js/bibliography-data.js:119"
+  ]
+ },
  "Author, Date": {
   "where": [
    "ecrivaine/js/vb-dom-ref.js:462"
@@ -7209,6 +7304,11 @@
  "Author, Page #, Date": {
   "where": [
    "ecrivaine/js/autocorrect.js:301"
+  ]
+ },
+ "Author–Date": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:20"
   ]
  },
  "Auto": {
@@ -7642,6 +7742,11 @@
    "common/ui.js:59"
   ]
  },
+ "Balance SBCS characters and DBCS characters": {
+  "where": [
+   "ecrivaine/js/dialogs3.js:577"
+  ]
+ },
  "Balloons": {
   "where": [
    "ecrivaine/js/dialogs3.js:601"
@@ -7804,6 +7909,18 @@
  "Bevel": {
   "where": [
    "common/geometry.js:29"
+  ]
+ },
+ "Bibliography": {
+  "where": [
+   "ecrivaine/js/bibliography-ui.js:8",
+   "ecrivaine/js/commands.js:316",
+   "ecrivaine/js/ribbon.js:55"
+  ]
+ },
+ "Bibliography Fields for {0}": {
+  "where": [
+   "ecrivaine/js/bibliography-ui.js:155"
   ]
  },
  "Bitmap Image": {
@@ -8001,7 +8118,8 @@
  },
  "Book": {
   "where": [
-   "common/clipart.js:28"
+   "common/clipart.js:28",
+   "ecrivaine/js/bibliography-data.js:24"
   ]
  },
  "Book Antiqua": {
@@ -8010,9 +8128,24 @@
    "oratrice/js/model.js:189"
   ]
  },
+ "Book author": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:58"
+  ]
+ },
  "Book fold": {
   "where": [
    "ecrivaine/js/dialogs.js:754"
+  ]
+ },
+ "Book section": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:55"
+  ]
+ },
+ "Book title": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:59"
   ]
  },
  "Bookmark": {
@@ -8282,6 +8415,16 @@
    "oratrice/js/commands.js:180"
   ]
  },
+ "Broadcast title": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:423"
+  ]
+ },
+ "Broadcaster": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:433"
+  ]
+ },
  "Brown": {
   "where": [
    "common/ui.js:2036"
@@ -8385,6 +8528,11 @@
  "Builds an index": {
   "where": [
    "ecrivaine/js/dialogs2.js:137"
+  ]
+ },
+ "Built-In": {
+  "where": [
+   "ecrivaine/js/bibliography-ui.js:407"
   ]
  },
  "Built-in Heading &styles": {
@@ -8618,6 +8766,11 @@
  "CAPS": {
   "where": [
    "matheuse/js/app.js:657"
+  ]
+ },
+ "CSTR": {
+  "where": [
+   "ecrivaine/js/bibliography-gbt7714.js:12"
   ]
  },
  "CSV (Comma delimited) (*.csv)": {
@@ -8925,9 +9078,24 @@
    "ecrivaine/js/find.js:392"
   ]
  },
+ "Carrier code": {
+  "where": [
+   "ecrivaine/js/bibliography-gbt7714.js:14"
+  ]
+ },
+ "Case": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:482"
+  ]
+ },
  "Case &sensitive": {
   "where": [
    "ecrivaine/js/dialogs2.js:751"
+  ]
+ },
+ "Case number": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:485"
   ]
  },
  "Case, LanguageID, LanguageIDFarEast": {
@@ -9200,6 +9368,11 @@
  "Change Chart Type": {
   "where": [
    "matheuse/js/ribbon.js:86"
+  ]
+ },
+ "Change Citation Style": {
+  "where": [
+   "ecrivaine/js/bibliography-ui.js:45"
   ]
  },
  "Change Colors": {
@@ -9656,6 +9829,11 @@
    "oratrice/js/render.js:666"
   ]
  },
+ "Chicago": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:8"
+  ]
+ },
  "Child shapes are not a separate range.": {
   "where": [
    "oratrice/js/vb-dom-ref.js:107"
@@ -9742,6 +9920,48 @@
  "Circular: {0}": {
   "where": [
    "matheuse/js/app.js:679"
+  ]
+ },
+ "Citation Source Manager": {
+  "where": [
+   "ecrivaine/js/bibliography-ui.js:506"
+  ]
+ },
+ "Citation Source Manager...": {
+  "where": [
+   "ecrivaine/js/bibliography-ui.js:526"
+  ]
+ },
+ "Citation style": {
+  "where": [
+   "ecrivaine/js/bibliography-ui.js:52",
+   "ecrivaine/js/bibliography-ui.js:61"
+  ]
+ },
+ "Citation style:": {
+  "where": [
+   "ecrivaine/js/bibliography-ui.js:543"
+  ]
+ },
+ "Citations": {
+  "where": [
+   "ecrivaine/js/app.js:1070",
+   "ecrivaine/js/bibliography-ui.js:515",
+   "ecrivaine/js/bibliography-ui.js:517",
+   "ecrivaine/js/commands.js:315"
+  ]
+ },
+ "Citations & Bibliography": {
+  "where": [
+   "ecrivaine/js/ribbon.js:52"
+  ]
+ },
+ "City": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:27",
+   "ecrivaine/js/bibliography-data.js:60",
+   "ecrivaine/js/bibliography-data.js:93",
+   "ecrivaine/js/bibliography-data.js:123"
   ]
  },
  "Cl&ear": {
@@ -10559,10 +10779,10 @@
  },
  "Comments": {
   "where": [
-   "ecrivaine/js/panes.js:548",
-   "ecrivaine/js/ribbon.js:35",
-   "ecrivaine/js/ribbon.js:65",
-   "matheuse/js/dialogs.js:473"
+   "ecrivaine/js/bibliography-data.js:40",
+   "ecrivaine/js/bibliography-data.js:73",
+   "ecrivaine/js/bibliography-data.js:103",
+   "ecrivaine/js/bibliography-data.js:134"
   ]
  },
  "Comments on this slide couldn't be kept and will be removed.": {
@@ -10649,6 +10869,12 @@
    "common/ui.js:1586"
   ]
  },
+ "Compiler": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:428",
+   "ecrivaine/js/bibliography-data.js:528"
+  ]
+ },
  "Complete the merge": {
   "where": [
    "ecrivaine/js/mailmerge.js:269",
@@ -10665,9 +10891,19 @@
    "ecrivaine/js/dialogs3.js:485"
   ]
  },
+ "Composer": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:330"
+  ]
+ },
  "Computer": {
   "where": [
    "common/clipart.js:18"
+  ]
+ },
+ "Computer Modern": {
+  "where": [
+   "common/core.js:824"
   ]
  },
  "Con&ditional Formatting...": {
@@ -10743,6 +10979,37 @@
  "Conditions and validation": {
   "where": [
    "matheuse/js/vb-dom-ref.js:286"
+  ]
+ },
+ "Conductor": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:331"
+  ]
+ },
+ "Conference location": {
+  "where": [
+   "ecrivaine/js/bibliography-gbt7714.js:16"
+  ]
+ },
+ "Conference proceedings": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:149"
+  ]
+ },
+ "Conference proceedings volume": {
+  "where": [
+   "ecrivaine/js/bibliography-gbt7714.js:27"
+  ]
+ },
+ "Conference publication name": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:152",
+   "ecrivaine/js/bibliography-gbt7714.js:17"
+  ]
+ },
+ "Conference year": {
+  "where": [
+   "ecrivaine/js/bibliography-gbt7714.js:17"
   ]
  },
  "Confidential, &D, Page &P": {
@@ -10898,6 +11165,11 @@
    "common/vb-forms.js:401"
   ]
  },
+ "Convert Citation to Static Text": {
+  "where": [
+   "ecrivaine/js/bibliography-ui.js:366"
+  ]
+ },
  "Convert Notes": {
   "where": [
    "ecrivaine/js/dialogs2.js:206",
@@ -10940,6 +11212,11 @@
  "Convert all &footnotes to endnotes": {
   "where": [
    "ecrivaine/js/dialogs2.js:205"
+  ]
+ },
+ "Convert backslash characters into yen signs": {
+  "where": [
+   "ecrivaine/js/dialogs3.js:578"
   ]
  },
  "Convert to Number": {
@@ -11133,6 +11410,7 @@
  },
  "Copy": {
   "where": [
+   "ecrivaine/js/bibliography-ui.js:469",
    "ecrivaine/js/dom-console.js:706",
    "matheuse/js/dom-console.js:712",
    "oratrice/js/dom-console.js:702"
@@ -11141,6 +11419,11 @@
  "Copy &to:": {
   "where": [
    "matheuse/js/dialogs2.js:298"
+  ]
+ },
+ "Copy Citation Source": {
+  "where": [
+   "ecrivaine/js/bibliography-ui.js:473"
   ]
  },
  "Copy Formatting": {
@@ -11200,6 +11483,11 @@
    "oratrice/js/dialogs.js:315"
   ]
  },
+ "Corporate Author": {
+  "where": [
+   "ecrivaine/js/bibliography-ui.js:180"
+  ]
+ },
  "Correct TWo INitial &CApitals": {
   "where": [
    "ecrivaine/js/dialogs3.js:562"
@@ -11219,6 +11507,11 @@
  "Correct accidental use of cAPS &LOCK key": {
   "where": [
    "matheuse/js/dialogs.js:816"
+  ]
+ },
+ "Counsel": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:492"
   ]
  },
  "Count": {
@@ -11291,6 +11584,14 @@
    "matheuse/js/app.js:718"
   ]
  },
+ "Country/Region": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:29",
+   "ecrivaine/js/bibliography-data.js:62",
+   "ecrivaine/js/bibliography-data.js:273",
+   "ecrivaine/js/bibliography-data.js:309"
+  ]
+ },
  "Counts nonblank cells in the field (column) of records in the database that match the conditions you specify.": {
   "where": [
    "matheuse/js/fninfo.js:359"
@@ -11332,6 +11633,11 @@
    "common/core.js:822",
    "ecrivaine/js/autocorrect.js:230",
    "ecrivaine/js/dialogs.js:516"
+  ]
+ },
+ "Court": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:486"
   ]
  },
  "Courtesy copies (cc):": {
@@ -11400,6 +11706,11 @@
   "where": [
    "matheuse/js/dialogs3.js:202",
    "matheuse/js/dialogs3.js:211"
+  ]
+ },
+ "Create Source": {
+  "where": [
+   "ecrivaine/js/bibliography-ui.js:209"
   ]
  },
  "Create a new document...": {
@@ -11887,6 +12198,12 @@
    "common/macros.js:32"
   ]
  },
+ "Current List": {
+  "where": [
+   "ecrivaine/js/bibliography-ui.js:436",
+   "ecrivaine/js/bibliography-ui.js:509"
+  ]
+ },
  "Current Selection": {
   "where": [
    "matheuse/js/ribbon.js:89"
@@ -11932,9 +12249,9 @@
  "Custom": {
   "where": [
    "common/dialogs.js:457",
-   "common/ui.js:2072",
-   "matheuse/js/dialogs2.js:94",
-   "oratrice/js/model.js:525"
+   "common/ui.js:2152",
+   "ecrivaine/js/bibliography-ui.js:130",
+   "matheuse/js/dialogs2.js:94"
   ]
  },
  "Custom &mark:": {
@@ -12111,6 +12428,11 @@
  "DL (110 x 220 mm)": {
   "where": [
    "ecrivaine/js/dialogs3.js:407"
+  ]
+ },
+ "DOI": {
+  "where": [
+   "ecrivaine/js/bibliography-gbt7714.js:12"
   ]
  },
  "DOM API References": {
@@ -12339,6 +12661,11 @@
    "matheuse/js/fninfo.js:536"
   ]
  },
+ "Dataset": {
+  "where": [
+   "ecrivaine/js/bibliography-gbt7714.js:25"
+  ]
+ },
  "Datasheet": {
   "where": [
    "common/charts.js:437"
@@ -12417,6 +12744,20 @@
  "DateAndTime, Footer, SlideNumber": {
   "where": [
    "oratrice/js/vb-dom-ref.js:263"
+  ]
+ },
+ "Day": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:96",
+   "ecrivaine/js/bibliography-data.js:126",
+   "ecrivaine/js/bibliography-data.js:212",
+   "ecrivaine/js/bibliography-data.js:244"
+  ]
+ },
+ "Day accessed": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:215",
+   "ecrivaine/js/bibliography-data.js:247"
   ]
  },
  "Daybreak": {
@@ -12507,6 +12848,11 @@
    "common/vb-complete.js:12"
   ]
  },
+ "Default": {
+  "where": [
+   "ecrivaine/js/bibliography-ui.js:145"
+  ]
+ },
  "Default Design": {
   "where": [
    "oratrice/js/model.js:82"
@@ -12577,10 +12923,10 @@
  },
  "Delete": {
   "where": [
+   "ecrivaine/js/bibliography-ui.js:112",
+   "ecrivaine/js/bibliography-ui.js:498",
    "ecrivaine/js/editor.js:597",
-   "ecrivaine/js/editor.js:624",
-   "ecrivaine/js/editor.js:629",
-   "ecrivaine/js/editor.js:630"
+   "ecrivaine/js/editor.js:624"
   ]
  },
  "Delete &Columns": {
@@ -12628,6 +12974,11 @@
    "ecrivaine/js/dialogs2.js:598",
    "ecrivaine/js/tables.js:347",
    "matheuse/js/ops.js:970"
+  ]
+ },
+ "Delete Citation": {
+  "where": [
+   "ecrivaine/js/bibliography-ui.js:519"
   ]
  },
  "Delete Co&mment": {
@@ -12711,6 +13062,11 @@
    "oratrice/js/app.js:754",
    "oratrice/js/dom.js:1278",
    "oratrice/js/dom.js:1909"
+  ]
+ },
+ "Delete Source": {
+  "where": [
+   "ecrivaine/js/bibliography-ui.js:424"
   ]
  },
  "Delete Style": {
@@ -12807,6 +13163,11 @@
  "Denim": {
   "where": [
    "oratrice/js/dialogs.js:315"
+  ]
+ },
+ "Department": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:180"
   ]
  },
  "Descend": {
@@ -13016,6 +13377,11 @@
    "matheuse/js/dialogs3.js:402"
   ]
  },
+ "Dimensions": {
+  "where": [
+   "ecrivaine/js/bibliography-gbt7714.js:15"
+  ]
+ },
  "Dingbats": {
   "where": [
    "common/dialogs.js:22"
@@ -13034,6 +13400,12 @@
  "Direction:": {
   "where": [
    "oratrice/js/panes.js:791"
+  ]
+ },
+ "Director": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:365",
+   "ecrivaine/js/bibliography-data.js:396"
   ]
  },
  "Disable": {
@@ -13194,6 +13566,11 @@
    "matheuse/js/dialogs2.js:548"
   ]
  },
+ "Distributor": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:402"
+  ]
+ },
  "Divide by Zero Error": {
   "where": [
    "matheuse/js/dialogs3.js:328"
@@ -13317,6 +13694,11 @@
    "ecrivaine/js/ribbon.js:41"
   ]
  },
+ "Document From Web site": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:235"
+  ]
+ },
  "Document Information": {
   "where": [
    "ecrivaine/js/dialogs2.js:129"
@@ -13402,9 +13784,24 @@
    "ecrivaine/js/dialogs3.js:557"
   ]
  },
+ "Don't center \"exact line height\" lines": {
+  "where": [
+   "ecrivaine/js/dialogs3.js:579"
+  ]
+ },
+ "Don't expand character spaces on a line that ends with SHIFT+RETURN": {
+  "where": [
+   "ecrivaine/js/dialogs3.js:580"
+  ]
+ },
  "Don't show on title &slide": {
   "where": [
    "oratrice/js/dialogs.js:662"
+  ]
+ },
+ "Don't use HTML paragraph auto spacing": {
+  "where": [
+   "ecrivaine/js/dialogs3.js:581"
   ]
  },
  "Donut": {
@@ -13530,6 +13927,11 @@
    "ecrivaine/js/editor.js:933"
   ]
  },
+ "Double-click to insert:": {
+  "where": [
+   "ecrivaine/js/bibliography-ui.js:544"
+  ]
+ },
  "Double-click to show white space": {
   "where": [
    "ecrivaine/js/editor.js:933"
@@ -13652,6 +14054,11 @@
  "Draw shapes": {
   "where": [
    "oratrice/js/panes.js:557"
+  ]
+ },
+ "Draw underline on trailing spaces": {
+  "where": [
+   "ecrivaine/js/dialogs3.js:582"
   ]
  },
  "Drawing": {
@@ -14012,6 +14419,16 @@
    "oratrice/js/app.js:1692"
   ]
  },
+ "Edit Citation": {
+  "where": [
+   "ecrivaine/js/bibliography-ui.js:348"
+  ]
+ },
+ "Edit Citation...": {
+  "where": [
+   "ecrivaine/js/bibliography-ui.js:363"
+  ]
+ },
  "Edit Co&mment": {
   "where": [
    "matheuse/js/commands.js:117"
@@ -14072,6 +14489,11 @@
    "oratrice/js/ribbon.js:77"
   ]
  },
+ "Edit Names": {
+  "where": [
+   "ecrivaine/js/bibliography-ui.js:118"
+  ]
+ },
  "Edit Poi&nts": {
   "where": [
    "oratrice/js/commands.js:198"
@@ -14080,6 +14502,18 @@
  "Edit Scenario": {
   "where": [
    "matheuse/js/dialogs2.js:680"
+  ]
+ },
+ "Edit Source": {
+  "where": [
+   "ecrivaine/js/bibliography-ui.js:209"
+  ]
+ },
+ "Edit Source...": {
+  "where": [
+   "ecrivaine/js/bibliography-ui.js:364",
+   "ecrivaine/js/bibliography-ui.js:365",
+   "ecrivaine/js/bibliography-ui.js:524"
   ]
  },
  "Edit Te&xt": {
@@ -14152,6 +14586,12 @@
    "ecrivaine/js/panes.js:102"
   ]
  },
+ "Edit...": {
+  "where": [
+   "ecrivaine/js/bibliography-ui.js:182",
+   "ecrivaine/js/bibliography-ui.js:480"
+  ]
+ },
  "Editing": {
   "where": [
    "ecrivaine/js/ribbon.js:28",
@@ -14162,6 +14602,22 @@
  "Editing options": {
   "where": [
    "ecrivaine/js/dialogs3.js:596"
+  ]
+ },
+ "Edition": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:39",
+   "ecrivaine/js/bibliography-data.js:72",
+   "ecrivaine/js/bibliography-data.js:132",
+   "ecrivaine/js/bibliography-data.js:283"
+  ]
+ },
+ "Editor": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:35",
+   "ecrivaine/js/bibliography-data.js:68",
+   "ecrivaine/js/bibliography-data.js:100",
+   "ecrivaine/js/bibliography-data.js:130"
   ]
  },
  "Edits go through the document operations, so undo, redraw and save stay on those paths.": {
@@ -14207,6 +14663,11 @@
    "common/geometry.js:112",
    "common/geometry.js:113",
    "oratrice/js/commands.js:175"
+  ]
+ },
+ "Electronic source": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:267"
   ]
  },
  "Elegant Fax": {
@@ -14475,6 +14936,11 @@
    "matheuse/js/dialogs.js:338"
   ]
  },
+ "Enter a tag name for the source.": {
+  "where": [
+   "ecrivaine/js/bibliography-ui.js:219"
+  ]
+ },
  "Enter adds an item, Tab and Shift+Tab move it in and out a level, Alt+Shift+↑/↓ move it.": {
   "where": [
    "oratrice/js/diagram.js:548"
@@ -14483,6 +14949,11 @@
  "Enter an array formula": {
   "where": [
    "matheuse/js/panes.js:131"
+  ]
+ },
+ "Enter an unused tag name.": {
+  "where": [
+   "ecrivaine/js/bibliography-ui.js:308"
   ]
  },
  "Enter bookmark name:": {
@@ -14918,6 +15389,41 @@
  "Example": {
   "where": [
    "common/vb-dom-ref.js:114"
+  ]
+ },
+ "Example: 14": {
+  "where": [
+   "ecrivaine/js/bibliography-ui.js:158"
+  ]
+ },
+ "Example: 2024": {
+  "where": [
+   "ecrivaine/js/bibliography-ui.js:158"
+  ]
+ },
+ "Example: 25–48": {
+  "where": [
+   "ecrivaine/js/bibliography-ui.js:159"
+  ]
+ },
+ "Example: ISBN or ISSN": {
+  "where": [
+   "ecrivaine/js/bibliography-ui.js:160"
+  ]
+ },
+ "Example: October": {
+  "where": [
+   "ecrivaine/js/bibliography-ui.js:158"
+  ]
+ },
+ "Example: Surname, Given name": {
+  "where": [
+   "ecrivaine/js/bibliography-ui.js:156"
+  ]
+ },
+ "Example: https://example.org/": {
+  "where": [
+   "ecrivaine/js/bibliography-ui.js:159"
   ]
  },
  "Excel 97-2003 workbook": {
@@ -15528,6 +16034,11 @@
    "oratrice/js/model.js:307"
   ]
  },
+ "Film": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:392"
+  ]
+ },
  "Filter": {
   "where": [
    "matheuse/js/filter.js:157",
@@ -15765,6 +16276,11 @@
  "First line": {
   "where": [
    "ecrivaine/js/dialogs.js:281"
+  ]
+ },
+ "First name": {
+  "where": [
+   "ecrivaine/js/bibliography-ui.js:97"
   ]
  },
  "First sheet": {
@@ -16864,6 +17380,27 @@
    "oratrice/js/commands.js:68"
   ]
  },
+ "GB/T 7714—2025": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:19",
+   "ecrivaine/js/bibliography-data.js:20"
+  ]
+ },
+ "GB7714": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:9"
+  ]
+ },
+ "GOST - Name Sort": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:10"
+  ]
+ },
+ "GOST - Title Sort": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:11"
+  ]
+ },
  "GPL-3.0 / Apache-2.0": {
   "where": [
    "index.html:190"
@@ -17396,6 +17933,11 @@
    "oratrice/js/app.js:1087"
   ]
  },
+ "Harvard - Anglia": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:12"
+  ]
+ },
  "He&ader:": {
   "where": [
    "matheuse/js/dialogs3.js:401"
@@ -17892,6 +18434,11 @@
    "ecrivaine/js/dialogs2.js:191"
   ]
  },
+ "IEEE": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:13"
+  ]
+ },
  "IME Mode": {
   "where": [
    "matheuse/js/dialogs2.js:135"
@@ -17902,6 +18449,16 @@
    "ecrivaine/js/vb-host.js:201",
    "matheuse/js/vb-host.js:267",
    "oratrice/js/vb-host.js:202"
+  ]
+ },
+ "ISO 690 - First Element and Date": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:14"
+  ]
+ },
+ "ISO 690 - Numerical Reference": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:15"
   ]
  },
  "Id, Type, HasTextFrame, HasTable, ZOrderPosition": {
@@ -18298,6 +18855,12 @@
    "matheuse/js/xchart.js:453",
    "matheuse/js/xchart.js:474",
    "oratrice/js/app.js:1684"
+  ]
+ },
+ "Insert Citation": {
+  "where": [
+   "ecrivaine/js/bibliography-ui.js:294",
+   "ecrivaine/js/commands.js:314"
   ]
  },
  "Insert Clip Art": {
@@ -18851,6 +19414,13 @@
    "ecrivaine/js/ribbon.js:63"
   ]
  },
+ "Institution": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:179",
+   "ecrivaine/js/bibliography-data.js:305",
+   "ecrivaine/js/bibliography-gbt7714.js:10"
+  ]
+ },
  "Ins|key": {
   "where": [
    "common/ui.js:59"
@@ -18906,6 +19476,21 @@
   "where": [
    "ecrivaine/js/dialogs3.js:102",
    "oratrice/js/dialogs.js:521"
+  ]
+ },
+ "Interview": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:420"
+  ]
+ },
+ "Interviewee": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:421"
+  ]
+ },
+ "Interviewer": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:424"
   ]
  },
  "Invalid BIFF cell address": {
@@ -19085,6 +19670,11 @@
    "ecrivaine/js/find.js:74"
   ]
  },
+ "Inventor": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:456"
+  ]
+ },
  "Inverted Pyramid": {
   "where": [
    "common/smartart.js:436"
@@ -19093,6 +19683,14 @@
  "Isosceles Triangle": {
   "where": [
    "common/geometry.js:18"
+  ]
+ },
+ "Issue": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:98",
+   "ecrivaine/js/bibliography-data.js:128",
+   "ecrivaine/js/bibliography-data.js:525",
+   "ecrivaine/js/bibliography-gbt7714.js:61"
   ]
  },
  "Italian (Italy)": {
@@ -19224,6 +19822,11 @@
    "ecrivaine/js/dialogs.js:932"
   ]
  },
+ "Journal name": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:91"
+  ]
+ },
  "Justification": {
   "where": [
    "ecrivaine/js/dialogs2.js:874",
@@ -19243,6 +19846,20 @@
    "ecrivaine/js/dialogs.js:988",
    "matheuse/js/app.js:953",
    "matheuse/js/dialogs.js:153"
+  ]
+ },
+ "Keep Source Formatting": {
+  "where": [
+   "ecrivaine/js/commands.js:263",
+   "matheuse/js/commands.js:53",
+   "oratrice/js/commands.js:41"
+  ]
+ },
+ "Keep Text Only": {
+  "where": [
+   "ecrivaine/js/commands.js:265",
+   "matheuse/js/commands.js:55",
+   "oratrice/js/commands.js:43"
   ]
  },
  "Keep lines together": {
@@ -19382,9 +19999,9 @@
  "Language": {
   "where": [
    "common/vb-dom-ref.js:84",
-   "ecrivaine/js/app.js:606",
-   "ecrivaine/js/dialogs.js:1046",
-   "ecrivaine/js/dialogs.js:1047"
+   "ecrivaine/js/app.js:590",
+   "ecrivaine/js/bibliography-ui.js:212",
+   "ecrivaine/js/dialogs.js:1046"
   ]
  },
  "Language:": {
@@ -19456,6 +20073,11 @@
    "ecrivaine/js/dialogs2.js:614"
   ]
  },
+ "Last name": {
+  "where": [
+   "ecrivaine/js/bibliography-ui.js:97"
+  ]
+ },
  "Last printed": {
   "where": [
    "ecrivaine/js/autocorrect.js:301"
@@ -19518,6 +20140,17 @@
    "ecrivaine/js/ribbon.js:44",
    "ecrivaine/js/ribbon.js:87",
    "matheuse/js/dialogs2.js:832"
+  ]
+ },
+ "Layout Options": {
+  "where": [
+   "ecrivaine/js/app.js:864",
+   "ecrivaine/js/app.js:869"
+  ]
+ },
+ "Layout options for:": {
+  "where": [
+   "ecrivaine/js/dialogs3.js:611"
   ]
  },
  "Layout:": {
@@ -20305,6 +20938,11 @@
    "ecrivaine/js/dialogs2.js:201"
   ]
  },
+ "Location published": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:487"
+  ]
+ },
  "Location, Delete": {
   "where": [
    "matheuse/js/vb-dom-ref.js:247"
@@ -20466,6 +21104,11 @@
  "M/d/yyyy h:mm:ss am/pm": {
   "where": [
    "ecrivaine/js/fields.js:98"
+  ]
+ },
+ "MLA": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:16"
   ]
  },
  "MMM. d, yy": {
@@ -20712,6 +21355,16 @@
    "ecrivaine/js/dialogs3.js:394"
   ]
  },
+ "Map": {
+  "where": [
+   "ecrivaine/js/bibliography-gbt7714.js:24"
+  ]
+ },
+ "Map scale": {
+  "where": [
+   "ecrivaine/js/bibliography-gbt7714.js:15"
+  ]
+ },
  "Mar": {
   "where": [
    "ecrivaine/js/dialogs2.js:619"
@@ -20827,6 +21480,12 @@
    "ecrivaine/js/dialogs3.js:601"
   ]
  },
+ "Master List": {
+  "where": [
+   "ecrivaine/js/bibliography-ui.js:436",
+   "ecrivaine/js/bibliography-ui.js:508"
+  ]
+ },
  "Master Views": {
   "where": [
    "oratrice/js/ribbon.js:67"
@@ -20901,6 +21560,13 @@
  "Match 'repeat character' mar&ks": {
   "where": [
    "ecrivaine/js/dialogs3.js:606"
+  ]
+ },
+ "Match Formatting": {
+  "where": [
+   "ecrivaine/js/commands.js:264",
+   "matheuse/js/commands.js:54",
+   "oratrice/js/commands.js:42"
   ]
  },
  "Match a/&iya after \"i\" or \"e\" sounds (piano/piyano)": {
@@ -21013,6 +21679,7 @@
  },
  "Matheuse did not find anything to print.": {
   "where": [
+   "matheuse/js/app.js:284",
    "matheuse/js/print.js:569",
    "matheuse/js/print.js:613"
   ]
@@ -21089,12 +21756,17 @@
    "oratrice/js/ribbon.js:44"
   ]
  },
+ "Media type": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:514"
+  ]
+ },
  "Medium": {
   "where": [
-   "matheuse/js/dialogs.js:213",
-   "oratrice/js/dialogs.js:56",
-   "oratrice/js/panes.js:850",
-   "oratrice/js/slideshow.js:99"
+   "ecrivaine/js/bibliography-data.js:279",
+   "ecrivaine/js/bibliography-data.js:340",
+   "ecrivaine/js/bibliography-data.js:399",
+   "matheuse/js/dialogs.js:213"
   ]
  },
  "Medium dash dot": {
@@ -21113,6 +21785,13 @@
   "where": [
    "matheuse/js/app.js:593",
    "matheuse/js/dialogs.js:213"
+  ]
+ },
+ "Medium|bibliography": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:281",
+   "ecrivaine/js/bibliography-data.js:342",
+   "ecrivaine/js/bibliography-data.js:401"
   ]
  },
  "Meeting Agenda": {
@@ -21281,6 +21960,11 @@
    "oratrice/js/dialogs.js:518"
   ]
  },
+ "Middle name": {
+  "where": [
+   "ecrivaine/js/bibliography-ui.js:97"
+  ]
+ },
  "Midnight": {
   "where": [
    "oratrice/js/diagram.js:28"
@@ -21311,6 +21995,11 @@
  "Mirror margins": {
   "where": [
    "ecrivaine/js/dialogs.js:754"
+  ]
+ },
+ "Miscellaneous": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:510"
   ]
  },
  "Miscellaneous Symbols": {
@@ -21400,6 +22089,20 @@
  "Money": {
   "where": [
    "common/clipart.js:26"
+  ]
+ },
+ "Month": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:95",
+   "ecrivaine/js/bibliography-data.js:125",
+   "ecrivaine/js/bibliography-data.js:211",
+   "ecrivaine/js/bibliography-data.js:243"
+  ]
+ },
+ "Month accessed": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:214",
+   "ecrivaine/js/bibliography-data.js:246"
   ]
  },
  "Moon": {
@@ -21521,10 +22224,10 @@
  },
  "Move Down": {
   "where": [
-   "ecrivaine/js/commands.js:537",
+   "ecrivaine/js/bibliography-ui.js:108",
+   "ecrivaine/js/commands.js:558",
    "ecrivaine/js/outline.js:107",
-   "oratrice/js/commands.js:127",
-   "oratrice/js/diagram.js:420"
+   "oratrice/js/commands.js:130"
   ]
  },
  "Move Object": {
@@ -21573,10 +22276,10 @@
  },
  "Move Up": {
   "where": [
-   "ecrivaine/js/commands.js:536",
+   "ecrivaine/js/bibliography-ui.js:104",
+   "ecrivaine/js/commands.js:557",
    "ecrivaine/js/outline.js:107",
-   "oratrice/js/commands.js:126",
-   "oratrice/js/diagram.js:420"
+   "oratrice/js/commands.js:129"
   ]
  },
  "Move down": {
@@ -21719,6 +22422,18 @@
  "Name and headers and footers. Shapes, layouts, design and background fail.": {
   "where": [
    "oratrice/js/vb-dom-ref.js:76"
+  ]
+ },
+ "Name of Web page": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:205",
+   "ecrivaine/js/bibliography-data.js:237"
+  ]
+ },
+ "Name of Web site": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:206",
+   "ecrivaine/js/bibliography-data.js:238"
   ]
  },
  "Name of the person who last saved the document": {
@@ -22050,6 +22765,11 @@
   "where": [
    "ecrivaine/js/panes.js:107",
    "matheuse/js/panes.js:129"
+  ]
+ },
+ "New...": {
+  "where": [
+   "ecrivaine/js/bibliography-ui.js:491"
   ]
  },
  "Newsflash": {
@@ -22755,6 +23475,12 @@
    "ecrivaine/js/dialogs2.js:792"
   ]
  },
+ "Number of volumes": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:33",
+   "ecrivaine/js/bibliography-data.js:66"
+  ]
+ },
  "Number position": {
   "where": [
    "ecrivaine/js/dialogs.js:655"
@@ -22802,6 +23528,11 @@
  "Number|Format Cells tab": {
   "where": [
    "matheuse/js/dialogs.js:282"
+  ]
+ },
+ "Numeric": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:19"
   ]
  },
  "O&bjects": {
@@ -23347,10 +24078,10 @@
  },
  "Options": {
   "where": [
+   "ecrivaine/js/bibliography-ui.js:523",
    "ecrivaine/js/dialogs.js:850",
    "ecrivaine/js/dialogs2.js:223",
-   "ecrivaine/js/dialogs2.js:374",
-   "ecrivaine/js/dialogs2.js:666"
+   "ecrivaine/js/dialogs2.js:372"
   ]
  },
  "Options <<": {
@@ -23422,10 +24153,20 @@
    "oratrice/js/app.js:1168"
   ]
  },
+ "Organization": {
+  "where": [
+   "ecrivaine/js/bibliography-ui.js:180"
+  ]
+ },
  "Organization Chart": {
   "where": [
    "common/smartart.js:253",
    "ecrivaine/js/dialogs2.js:482"
+  ]
+ },
+ "Organization name": {
+  "where": [
+   "ecrivaine/js/bibliography-ui.js:181"
   ]
  },
  "Organizer": {
@@ -23506,6 +24247,11 @@
  "Other Layouts:": {
   "where": [
    "oratrice/js/panes.js:628"
+  ]
+ },
+ "Other persistent identifier": {
+  "where": [
+   "ecrivaine/js/bibliography-gbt7714.js:12"
   ]
  },
  "Out": {
@@ -23992,9 +24738,9 @@
  "Pages": {
   "where": [
    "common/dialogs.js:363",
-   "ecrivaine/js/dialogs.js:780",
-   "ecrivaine/js/dialogs3.js:321",
-   "ecrivaine/js/ribbon.js:31"
+   "ecrivaine/js/bibliography-data.js:34",
+   "ecrivaine/js/bibliography-data.js:67",
+   "ecrivaine/js/bibliography-data.js:99"
   ]
  },
  "Pages:": {
@@ -24278,6 +25024,11 @@
    "matheuse/js/dialogs3.js:194"
   ]
  },
+ "Paste Options:": {
+  "where": [
+   "common/ui.js:233"
+  ]
+ },
  "Paste Slides": {
   "where": [
    "oratrice/js/app.js:1852"
@@ -24333,6 +25084,22 @@
  "Pastel": {
   "where": [
    "oratrice/js/diagram.js:32"
+  ]
+ },
+ "Patent": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:455"
+  ]
+ },
+ "Patent applicant or owner": {
+  "where": [
+   "ecrivaine/js/bibliography-gbt7714.js:68"
+  ]
+ },
+ "Patent number": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:462",
+   "ecrivaine/js/bibliography-gbt7714.js:62"
   ]
  },
  "Path & File": {
@@ -24440,6 +25207,23 @@
  "Percentage formats multiply the cell value by 100 and display the result with a percent symbol.": {
   "where": [
    "matheuse/js/dialogs.js:116"
+  ]
+ },
+ "Performance": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:361"
+  ]
+ },
+ "Performer": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:332",
+   "ecrivaine/js/bibliography-data.js:364",
+   "ecrivaine/js/bibliography-data.js:395"
+  ]
+ },
+ "Periodical Title": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:121"
   ]
  },
  "Permission (Unrestricted Access)": {
@@ -24665,6 +25449,11 @@
  "Place in This &Document": {
   "where": [
    "common/dialogs.js:131"
+  ]
+ },
+ "Placeholder Name": {
+  "where": [
+   "ecrivaine/js/bibliography-ui.js:304"
   ]
  },
  "Placeholders": {
@@ -24908,7 +25697,13 @@
  },
  "Preparing pages...": {
   "where": [
+   "matheuse/js/app.js:282",
    "matheuse/js/print.js:565"
+  ]
+ },
+ "Preprint": {
+  "where": [
+   "ecrivaine/js/bibliography-gbt7714.js:26"
   ]
  },
  "Presentation": {
@@ -25244,10 +26039,26 @@
    "common/smartart.js:465"
   ]
  },
+ "Producer name": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:208",
+   "ecrivaine/js/bibliography-data.js:240",
+   "ecrivaine/js/bibliography-data.js:274",
+   "ecrivaine/js/bibliography-data.js:339"
+  ]
+ },
  "Product": {
   "where": [
    "matheuse/js/dialogs2.js:158",
    "matheuse/js/dialogs2.js:779"
+  ]
+ },
+ "Production company": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:209",
+   "ecrivaine/js/bibliography-data.js:241",
+   "ecrivaine/js/bibliography-data.js:275",
+   "ecrivaine/js/bibliography-data.js:340"
   ]
  },
  "Professional Memo": {
@@ -25526,6 +26337,31 @@
    "ecrivaine/js/vb-host.js:92",
    "matheuse/js/vb-host.js:108",
    "oratrice/js/vb-host.js:91"
+  ]
+ },
+ "Publication or update date": {
+  "where": [
+   "ecrivaine/js/bibliography-gbt7714.js:13"
+  ]
+ },
+ "Publication platform": {
+  "where": [
+   "ecrivaine/js/bibliography-gbt7714.js:17"
+  ]
+ },
+ "Publication title": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:270",
+   "ecrivaine/js/bibliography-data.js:306",
+   "ecrivaine/js/bibliography-data.js:513"
+  ]
+ },
+ "Publisher": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:30",
+   "ecrivaine/js/bibliography-data.js:63",
+   "ecrivaine/js/bibliography-data.js:92",
+   "ecrivaine/js/bibliography-data.js:122"
   ]
  },
  "Punctuation": {
@@ -25926,6 +26762,11 @@
    "common/dialogs.js:407"
   ]
  },
+ "Recording number": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:343"
+  ]
+ },
  "Recovered the unsaved changes. Save the document to keep them.": {
   "where": [
    "ecrivaine/js/app.js:1714"
@@ -26246,6 +27087,11 @@
    "ecrivaine/js/dialogs3.js:599"
   ]
  },
+ "Remove the citations for this source before deleting it.": {
+  "where": [
+   "ecrivaine/js/bibliography-ui.js:421"
+  ]
+ },
  "Removes all nonprintable characters from text.": {
   "where": [
    "matheuse/js/fninfo.js:374"
@@ -26412,6 +27258,26 @@
    "ecrivaine/js/review.js:268"
   ]
  },
+ "Report": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:176"
+  ]
+ },
+ "Report number": {
+  "where": [
+   "ecrivaine/js/bibliography-gbt7714.js:16"
+  ]
+ },
+ "Report type": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:183"
+  ]
+ },
+ "Reporter": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:491"
+  ]
+ },
  "Reports": {
   "where": [
    "ecrivaine/js/templates.js:38"
@@ -26506,6 +27372,11 @@
  "Resize Table": {
   "where": [
    "ecrivaine/js/tables.js:1469"
+  ]
+ },
+ "Resource type code": {
+  "where": [
+   "ecrivaine/js/bibliography-gbt7714.js:14"
   ]
  },
  "Respectfully yours,": {
@@ -28768,6 +29639,11 @@
    "matheuse/js/app.js:657"
   ]
  },
+ "SIST02": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:17"
+  ]
+ },
  "Sales Invoice": {
   "where": [
    "matheuse/js/panes.js:244"
@@ -28889,6 +29765,11 @@
    "ecrivaine/js/panes.js:107"
   ]
  },
+ "Save Citation Source": {
+  "where": [
+   "ecrivaine/js/bibliography-ui.js:241"
+  ]
+ },
  "Save Macro": {
   "where": [
    "ecrivaine/js/macros.js:233",
@@ -28904,6 +29785,11 @@
  "Save Project &As...": {
   "where": [
    "common/vb-ide.js:897"
+  ]
+ },
+ "Save and &Download...": {
+  "where": [
+   "common/suite.js:473"
   ]
  },
  "Save anyway": {
@@ -29009,8 +29895,9 @@
  "Saved {0}": {
   "where": [
    "common/suite.js:334",
-   "ecrivaine/js/app.js:1085",
-   "oratrice/js/app.js:505"
+   "ecrivaine/js/app.js:1116",
+   "ecrivaine/js/app.js:1771",
+   "matheuse/js/app.js:1575"
   ]
  },
  "Saving timed out.": {
@@ -29149,6 +30036,7 @@
  },
  "Search": {
   "where": [
+   "ecrivaine/js/bibliography-ui.js:507",
    "ecrivaine/js/panes.js:111",
    "matheuse/js/panes.js:106",
    "oratrice/js/panes.js:571"
@@ -29199,6 +30087,11 @@
    "ecrivaine/js/panes.js:70",
    "matheuse/js/panes.js:65",
    "oratrice/js/panes.js:532"
+  ]
+ },
+ "Search sources": {
+  "where": [
+   "ecrivaine/js/bibliography-ui.js:434"
   ]
  },
  "Search text:": {
@@ -29719,6 +30612,11 @@
    "ecrivaine/js/vb-dom-ref.js:150"
   ]
  },
+ "Serial publication": {
+  "where": [
+   "ecrivaine/js/bibliography-gbt7714.js:28"
+  ]
+ },
  "Series": {
   "where": [
    "matheuse/js/dialogs.js:607",
@@ -29807,6 +30705,11 @@
    "matheuse/js/dialogs2.js:135",
    "matheuse/js/dialogs2.js:397",
    "oratrice/js/dialogs.js:1168"
+  ]
+ },
+ "Seventh Edition": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:16"
   ]
  },
  "Sh&adow": {
@@ -30066,6 +30969,14 @@
    "ecrivaine/js/dialogs3.js:17"
   ]
  },
+ "Short title": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:37",
+   "ecrivaine/js/bibliography-data.js:70",
+   "ecrivaine/js/bibliography-data.js:101",
+   "ecrivaine/js/bibliography-data.js:131"
+  ]
+ },
  "Shortcut Menu": {
   "where": [
    "matheuse/js/commands.js:273"
@@ -30208,6 +31119,11 @@
  "Show Text Formatting": {
   "where": [
    "ecrivaine/js/commands.js:541"
+  ]
+ },
+ "Show all bibliography fields": {
+  "where": [
+   "ecrivaine/js/bibliography-ui.js:151"
   ]
  },
  "Show all formatting marks": {
@@ -30449,6 +31365,17 @@
  "Sink Down": {
   "where": [
    "oratrice/js/slideshow.js:27"
+  ]
+ },
+ "Sixteenth Edition": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:8"
+  ]
+ },
+ "Sixth Edition": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:7",
+   "ecrivaine/js/bibliography-data.js:18"
   ]
  },
  "Size": {
@@ -31251,6 +32178,7 @@
  },
  "Sort by": {
   "where": [
+   "ecrivaine/js/bibliography-ui.js:507",
    "matheuse/js/dialogs2.js:65"
   ]
  },
@@ -31277,6 +32205,11 @@
  "Sorts a range or array.": {
   "where": [
    "matheuse/js/fninfo.js:343"
+  ]
+ },
+ "Sound recording": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:329"
   ]
  },
  "Sound:": {
@@ -31688,10 +32621,10 @@
  },
  "Standard": {
   "where": [
-   "common/ui.js:2072",
+   "common/ui.js:2152",
    "ecrivaine/js/app.js:310",
-   "ecrivaine/js/commands.js:266",
-   "matheuse/js/app.js:571"
+   "ecrivaine/js/bibliography-gbt7714.js:22",
+   "ecrivaine/js/commands.js:284"
   ]
  },
  "Standard Width": {
@@ -31703,6 +32636,14 @@
  "Standard fon&t:": {
   "where": [
    "matheuse/js/dialogs.js:778"
+  ]
+ },
+ "Standard number": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:38",
+   "ecrivaine/js/bibliography-data.js:71",
+   "ecrivaine/js/bibliography-data.js:102",
+   "ecrivaine/js/bibliography-data.js:133"
   ]
  },
  "Star": {
@@ -31863,9 +32804,22 @@
    "oratrice/js/dialogs.js:974"
   ]
  },
+ "State/Province": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:28",
+   "ecrivaine/js/bibliography-data.js:61",
+   "ecrivaine/js/bibliography-data.js:272",
+   "ecrivaine/js/bibliography-data.js:308"
+  ]
+ },
  "Statement": {
   "where": [
    "ecrivaine/js/dialogs.js:742"
+  ]
+ },
+ "Station": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:434"
   ]
  },
  "Stationery": {
@@ -32211,6 +33165,11 @@
    "ecrivaine/js/panes.js:107"
   ]
  },
+ "Subtitle": {
+  "where": [
+   "ecrivaine/js/bibliography-gbt7714.js:9"
+  ]
+ },
  "Subtle": {
   "where": [
    "oratrice/js/panes.js:722"
@@ -32321,6 +33280,21 @@
  "Superscript, Subscript": {
   "where": [
    "ecrivaine/js/vb-dom-ref.js:288"
+  ]
+ },
+ "Suppress": {
+  "where": [
+   "ecrivaine/js/bibliography-ui.js:342"
+  ]
+ },
+ "Suppress extra line spacing at bottom of page": {
+  "where": [
+   "ecrivaine/js/dialogs3.js:583"
+  ]
+ },
+ "Suppress extra line spacing at top of page": {
+  "where": [
+   "ecrivaine/js/dialogs3.js:584"
   ]
  },
  "Swedish": {
@@ -32690,6 +33664,14 @@
  "Tab|key": {
   "where": [
    "common/ui.js:59"
+  ]
+ },
+ "Tag name": {
+  "where": [
+   "ecrivaine/js/bibliography-ui.js:150",
+   "ecrivaine/js/bibliography-ui.js:213",
+   "ecrivaine/js/bibliography-ui.js:302",
+   "ecrivaine/js/bibliography-ui.js:304"
   ]
  },
  "Take care,": {
@@ -33784,6 +34766,11 @@
    "common/suite.js:854"
   ]
  },
+ "The file is saved in this browser. Open it again from Recent Files.": {
+  "where": [
+   "common/suite.js:489"
+  ]
+ },
  "The file is too large to import": {
   "where": [
    "common/legacy/base.js:69"
@@ -34743,6 +35730,11 @@
    "common/legacy/xls-read.js:271"
   ]
  },
+ "Theater": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:366"
+  ]
+ },
  "Theme": {
   "where": [
    "ecrivaine/js/dialogs.js:941",
@@ -34798,6 +35790,11 @@
  "There are no slides to show.": {
   "where": [
    "oratrice/js/slideshow.js:357"
+  ]
+ },
+ "There are no sources in the current document.": {
+  "where": [
+   "ecrivaine/js/bibliography-format.js:321"
   ]
  },
  "There are no tracked changes at the selection.": {
@@ -34950,6 +35947,11 @@
  "These use anchors, not story indexes. ActiveDocument.Range(0, 5) stays G-STORY. wdColorAutomatic is above. Named palette colours use Word BGR longs.": {
   "where": [
    "ecrivaine/js/vb-dom-ref.js:481"
+  ]
+ },
+ "Thesis": {
+  "where": [
+   "ecrivaine/js/bibliography-gbt7714.js:21"
   ]
  },
  "Thic&k Outside Borders": {
@@ -35280,6 +36282,11 @@
  "This file needs a password": {
   "where": [
    "common/legacy/encryption.js:83"
+  ]
+ },
+ "This file type keeps the displayed citation text. Source records and editable citations require a Word document.": {
+  "where": [
+   "ecrivaine/js/app.js:1069"
   ]
  },
  "This file uses an unsupported password protection method": {
@@ -35663,9 +36670,10 @@
  },
  "Title": {
   "where": [
-   "matheuse/js/dom.js:1481",
-   "oratrice/js/model.js:511",
-   "oratrice/js/panes.js:660"
+   "ecrivaine/js/bibliography-data.js:26",
+   "ecrivaine/js/bibliography-data.js:57",
+   "ecrivaine/js/bibliography-data.js:90",
+   "ecrivaine/js/bibliography-data.js:120"
   ]
  },
  "Title Master": {
@@ -36153,6 +37161,14 @@
    "oratrice/js/panes.js:836"
   ]
  },
+ "Translator": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:36",
+   "ecrivaine/js/bibliography-data.js:69",
+   "ecrivaine/js/bibliography-data.js:277",
+   "ecrivaine/js/bibliography-data.js:430"
+  ]
+ },
  "Transparency": {
   "where": [
    "oratrice/js/dialogs.js:411",
@@ -36255,6 +37271,11 @@
    "common/legacy/xls-read.js:169"
   ]
  },
+ "Turabian": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:18"
+  ]
+ },
  "Turquoise": {
   "where": [
    "common/ui.js:2036",
@@ -36272,9 +37293,9 @@
  "Type": {
   "where": [
    "common/vb-ide.js:1236",
+   "ecrivaine/js/bibliography-data.js:461",
    "ecrivaine/js/dialogs2.js:306",
-   "matheuse/js/dialogs.js:610",
-   "matheuse/js/dialogs.js:954"
+   "matheuse/js/dialogs.js:610"
   ]
  },
  "Type a brief description of what you want to do and then click Go": {
@@ -36305,6 +37326,11 @@
  "Type is auto shape, chart, group, line, picture, placeholder, text effect, text box or table.": {
   "where": [
    "oratrice/js/vb-dom-ref.js:150"
+  ]
+ },
+ "Type of Source": {
+  "where": [
+   "ecrivaine/js/bibliography-ui.js:212"
   ]
  },
  "Type of summary": {
@@ -36381,6 +37407,13 @@
  "U-Turn Arrow": {
   "where": [
    "common/geometry.js:54"
+  ]
+ },
+ "URL": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:207",
+   "ecrivaine/js/bibliography-data.js:239",
+   "ecrivaine/js/bibliography-gbt7714.js:11"
   ]
  },
  "URL...": {
@@ -36756,6 +37789,11 @@
    "ecrivaine/js/fields.js:713"
   ]
  },
+ "Update Citations and Bibliography": {
+  "where": [
+   "ecrivaine/js/bibliography-ui.js:357"
+  ]
+ },
  "Update Equation": {
   "where": [
    "ecrivaine/js/dialogs2.js:943",
@@ -36858,6 +37896,11 @@
    "matheuse/js/dialogs.js:869"
   ]
  },
+ "Use Word 2013 rules for hyphenation between pages and columns.": {
+  "where": [
+   "ecrivaine/js/dialogs3.js:586"
+  ]
+ },
  "Use an existing &list": {
   "where": [
    "ecrivaine/js/mailmerge.js:285"
@@ -36866,6 +37909,11 @@
  "Use labels in": {
   "where": [
    "matheuse/js/dialogs2.js:789"
+  ]
+ },
+ "Use line-breaking rules": {
+  "where": [
+   "ecrivaine/js/dialogs3.js:585"
   ]
  },
  "Use names and addresses from a file or a database.": {
@@ -37091,6 +38139,13 @@
    "ecrivaine/js/dialogs2.js:482"
   ]
  },
+ "Version": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:218",
+   "ecrivaine/js/bibliography-data.js:250",
+   "ecrivaine/js/bibliography-gbt7714.js:11"
+  ]
+ },
  "Version {0}": {
   "where": [
    "index.html:544"
@@ -37288,6 +38343,14 @@
    "oratrice/js/diagram.js:31"
   ]
  },
+ "Volume": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:32",
+   "ecrivaine/js/bibliography-data.js:65",
+   "ecrivaine/js/bibliography-data.js:97",
+   "ecrivaine/js/bibliography-data.js:127"
+  ]
+ },
  "W&idth...": {
   "where": [
    "matheuse/js/commands.js:140"
@@ -37390,6 +38453,11 @@
  "Web page": {
   "where": [
    "ecrivaine/js/panes.js:85"
+  ]
+ },
+ "Web site": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:203"
   ]
  },
  "Wedge": {
@@ -37876,6 +38944,11 @@
    "common/ui.js:2647"
   ]
  },
+ "Works Cited": {
+  "where": [
+   "ecrivaine/js/bibliography-ui.js:8"
+  ]
+ },
  "Worksheet": {
   "where": [
    "matheuse/js/dialogs.js:386",
@@ -37961,6 +39034,12 @@
    "ecrivaine/js/mailmerge.js:289"
   ]
  },
+ "Writer": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:363",
+   "ecrivaine/js/bibliography-data.js:394"
+  ]
+ },
  "Writes the current file when it already has a destination. A file that has never been saved opens Save As.": {
   "where": [
    "ecrivaine/js/vb-dom-ref.js:100"
@@ -37985,6 +39064,20 @@
   "where": [
    "common/charts.js:18",
    "matheuse/js/xchart.js:278"
+  ]
+ },
+ "Year": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:31",
+   "ecrivaine/js/bibliography-data.js:64",
+   "ecrivaine/js/bibliography-data.js:94",
+   "ecrivaine/js/bibliography-data.js:124"
+  ]
+ },
+ "Year accessed": {
+  "where": [
+   "ecrivaine/js/bibliography-data.js:213",
+   "ecrivaine/js/bibliography-data.js:245"
   ]
  },
  "Yellow": {
@@ -38053,9 +39146,7 @@
  },
  "Your browser asks where to save the file, or saves it to the Downloads folder.": {
   "where": [
-   "ecrivaine/js/dialogs3.js:734",
-   "matheuse/js/dialogs.js:664",
-   "oratrice/js/dialogs.js:1038"
+   "common/suite.js:490"
   ]
  },
  "Your browser does not let pages read the clipboard from a menu.\nPress Ctrl+V to paste.": {

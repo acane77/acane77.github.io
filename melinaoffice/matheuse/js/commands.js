@@ -30,6 +30,7 @@
   cmd('close', { label: '&Close', run: async () => { const r = await A().closeWorkbook(); if (r === 'tab' && window.VO) VO.exit(); } });
   cmd('save', { label: '&Save', icon: 'save', key: 'Ctrl+S', run: run(() => A().save()) });
   cmd('saveAs', { label: 'Save &As...', key: 'F12', run: run(() => D().saveAs()) });
+  window.VO?.addDownloadCommand(run(() => D().saveAs(true)));
   cmd('saveWeb', { label: 'Save as Web Pa&ge...', icon: 'webPage', run: run(() => A().saveAs('html')) });
   cmd('exportPDF', { label: 'Export to &PDF...', icon: 'print', run: run(() => L.print.exportPDF()) });
   cmd('exportCSV', { label: 'Save as &CSV', run: run(() => A().saveAs('csv')) });
@@ -50,6 +51,9 @@
   cmd('cut', { label: 'Cu&t', icon: 'cut', key: 'Ctrl+X', run: run(() => CL().copy(null, true)) });
   cmd('copy', { label: '&Copy', icon: 'copy', key: 'Ctrl+C', run: run(() => CL().copy(null, false)) });
   cmd('paste', { label: '&Paste', icon: 'paste', key: 'Ctrl+V', run: run(() => CL().pasteCommand()) });
+  cmd('pasteKeepSource', { label: 'Keep Source Formatting', run: run(() => CL().pasteCommand()) });
+  cmd('pasteMatchFormatting', { label: 'Match Formatting', run: run(() => CL().pasteCommand({ matchFormatting: true })) });
+  cmd('pasteTextOnly', { label: 'Keep Text Only', run: run(() => CL().pasteCommand({ textOnly: true })) });
   cmd('officeClipboard', { label: 'Office Clip&board...', icon: 'clipboard', run: () => L.panes.task.show('clipboard') });
   cmd('pasteSpecial', { label: 'Paste &Special...', enabled: () => CL().canPaste(), run: run(() => D().pasteSpecial()) });
   cmd('pasteValues', { label: 'Paste &Values', enabled: () => CL().canPaste(), run: run(() => CL().pasteInternal({ what: 'values' })) });

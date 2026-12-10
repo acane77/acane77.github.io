@@ -524,7 +524,7 @@
     }
     return out;
   };
-  /** replace a field's result with new blocks or text */
+  /** Replace a field's result with blocks, inline runs or text. */
   O.setFieldResult = function (story, fid, result) {
     const d = doc();
     const f = O.findField(story, fid);
@@ -552,6 +552,10 @@
         const ins = D.splitAt(at.p, at.o);
         void ins;
         if (result) { D.touch(at.p); const i = at.p.runs.indexOf(g.sep.it) + 1; at.p.runs.splice(i, 0, D.text(result, rp)); D.normalize(at.p); }
+      } else if (result.runs) {
+        D.touch(at.p);
+        at.p.runs.splice(at.p.runs.indexOf(g.sep.it) + 1, 0, ...result.runs);
+        D.normalize(at.p);
       } else if (Array.isArray(result)) {
         O.insertBlocks(at, result, { keepFormat: true });
       }

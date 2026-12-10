@@ -1141,6 +1141,7 @@
 
 /* Ribbon Golden Gate. A copy of the Ribbon 2010 window, buttons, scroll bars, menus and type, under its own data-look. The Ribbon 2010 rules above are left as they are. The macOS faces are restated after this copy. */
 [data-look="goldengate"] {
+  --gg-title-line: rgba(0,0,0,.05);
   color-scheme: light;
   --theme-color: #0088ff;
   --check: #0088ff;
@@ -1804,7 +1805,7 @@
 [data-look="goldengate"] .dlg.toolbox > .dlg-title::after { content: none; }
 [data-look="goldengate"] .dlg-body,
 [data-look="goldengate"] .dlg-foot { margin: 0; background: #fff; border: 0; box-shadow: none; }
-/* the whole window is the frost. The title bar is not drawn: its caption is hidden and the close light sits on the sidebar. */
+/* The whole window is the frost behind the sidebar. */
 [data-look="goldengate"] .dlg.dlg-sidebar {
   background: rgba(217, 217, 217, 0.73);
   -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%);
@@ -1813,23 +1814,8 @@
      as the window moves and only covers the sidebar at the top left. */
   corner-shape: round;
 }
-[data-look="goldengate"] .dlg.dlg-sidebar > .dlg-title {
-  position: absolute; z-index: 3; top: 0; left: 0; width: 196px; height: 36px; box-sizing: border-box;
-  margin: 0; padding: 12px 0 0 14px; background: transparent; border-radius: 0; box-shadow: none;
-  backdrop-filter: none; -webkit-backdrop-filter: none;
-}
-[data-look="goldengate"] .dlg.dlg-sidebar .dlg-ttl,
-[data-look="goldengate"] .dlg.dlg-sidebar .dlg-x.dlg-help { display: none; }
-[data-look="goldengate"] .dlg.dlg-sidebar .tabs-side-glass {
-  border: 0; border-radius: 0; padding: 40px 8px 8px;
-  background: transparent; box-shadow: none;
-  backdrop-filter: none; -webkit-backdrop-filter: none;
-}
 [data-look="goldengate"] .dlg.dlg-sidebar .dlg-pane,
 [data-look="goldengate"] .dlg.dlg-sidebar :is(.dlg-body, .dlg-foot) { background: #fff; }
-:is([data-look="goldengate"], [data-look="goldengatedark"], [data-look="vscodegg"]) .dlg.dlg-sidebar .tabs.tabs-side .tabs-body {
-  padding-top: 30px; padding-left: 30px;
-}
 [data-look="goldengate"] .dlg > .dlg-foot:not(:empty),
 [data-look="goldengate"] .dlg > .dlg-body:last-child,
 [data-look="goldengate"] .dlg > .dlg-body:has(+ .dlg-foot:empty) { border-bottom-left-radius: 16px; border-bottom-right-radius: 16px; }
@@ -2225,6 +2211,7 @@
 
 /* Ribbon Golden Gate (Dark). A separate copy of Ribbon Golden Gate: same shapes, Puppertino dark colours only. The light theme above is not referenced by these selectors. */
 [data-look="goldengatedark"] {
+  --gg-title-line: rgba(255,255,255,.10);
   color-scheme: dark;
   --theme-color: #1E1E1E;
   --check: #4da3ff;
@@ -2828,18 +2815,6 @@
   background: rgba(44, 44, 46, 0.80);
   -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%);
   corner-shape: round;
-}
-[data-look="goldengatedark"] .dlg.dlg-sidebar > .dlg-title {
-  position: absolute; z-index: 3; top: 0; left: 0; width: 196px; height: 36px; box-sizing: border-box;
-  margin: 0; padding: 12px 0 0 14px; background: transparent; border-radius: 0; box-shadow: none;
-  backdrop-filter: none; -webkit-backdrop-filter: none;
-}
-[data-look="goldengatedark"] .dlg.dlg-sidebar .dlg-ttl,
-[data-look="goldengatedark"] .dlg.dlg-sidebar .dlg-x.dlg-help { display: none; }
-[data-look="goldengatedark"] .dlg.dlg-sidebar .tabs-side-glass {
-  border: 0; border-radius: 0; padding: 40px 8px 8px;
-  background: transparent; box-shadow: none;
-  backdrop-filter: none; -webkit-backdrop-filter: none;
 }
 [data-look="goldengatedark"] .dlg.dlg-sidebar .dlg-pane,
 [data-look="goldengatedark"] .dlg.dlg-sidebar :is(.dlg-body, .dlg-foot) { background: #1E1E1E; }
@@ -4171,20 +4146,29 @@ body:is(.vscode-dark, .vscode-high-contrast) [data-look="vscodegg"] .tabs.tabs-s
   -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%);
   corner-shape: round;
 }
-[data-look="vscodegg"] .dlg.dlg-sidebar > .dlg-title {
-  position: absolute; z-index: 3; top: 0; left: 0; width: 196px; height: 36px; box-sizing: border-box;
-  margin: 0; padding: 12px 0 0 14px; background: transparent; border-radius: 0; box-shadow: none;
-  backdrop-filter: none; -webkit-backdrop-filter: none;
+[data-look="vscodegg"] .dlg.dlg-sidebar .dlg-pane,
+[data-look="vscodegg"] .dlg.dlg-sidebar :is(.dlg-body, .dlg-foot) { background: var(--vsc-editor); }
+/* The Options sidebar and page each have their own drag surface. */
+:is([data-look="goldengate"], [data-look="goldengatedark"], [data-look="vscodegg"]) .dlg.dlg-sidebar > .dlg-title {
+  position: absolute; z-index: 3; top: 0; left: 0; width: 196px; height: 50px; box-sizing: border-box;
+  margin: 0; padding: 0 0 0 14px; background: transparent; border-radius: 0; box-shadow: none;
+  backdrop-filter: none; -webkit-backdrop-filter: none; touch-action: none;
 }
-[data-look="vscodegg"] .dlg.dlg-sidebar .dlg-ttl,
-[data-look="vscodegg"] .dlg.dlg-sidebar .dlg-x.dlg-help { display: none; }
-[data-look="vscodegg"] .dlg.dlg-sidebar .tabs-side-glass {
-  border: 0; border-radius: 0; padding: 40px 8px 8px;
+:is([data-look="goldengate"], [data-look="goldengatedark"], [data-look="vscodegg"]) .dlg.dlg-sidebar :is(.dlg-ttl, .dlg-x.dlg-help) { display: none; }
+:is([data-look="goldengate"], [data-look="goldengatedark"], [data-look="vscodegg"]) .dlg.dlg-sidebar .tabs-side-glass {
+  border: 0; border-radius: 0; padding: 50px 8px 8px;
   background: transparent; box-shadow: none;
   backdrop-filter: none; -webkit-backdrop-filter: none;
 }
-[data-look="vscodegg"] .dlg.dlg-sidebar .dlg-pane,
-[data-look="vscodegg"] .dlg.dlg-sidebar :is(.dlg-body, .dlg-foot) { background: var(--vsc-editor); }
+:is([data-look="goldengate"], [data-look="goldengatedark"], [data-look="vscodegg"]) .dlg.dlg-sidebar:not(.dlg-side-narrow) .dlg-page-title {
+  display: block; flex: 0 0 53px; margin: 0; padding: 0 20px;
+  box-shadow: inset 0 -1px var(--gg-title-line);
+  font: 600 16px / 51px var(--ui-font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  cursor: default; user-select: none; touch-action: none;
+}
+:is([data-look="goldengate"], [data-look="goldengatedark"], [data-look="vscodegg"]) .dlg.dlg-sidebar .tabs.tabs-side .tabs-body {
+  padding-top: 12px; padding-left: 30px;
+}
 /* A narrow Options window hides the list. The close light stays on the page. The page
    button is the task pane's liquid-glass capsule, and it covers only the left half of that row. */
 :is([data-look="goldengate"], [data-look="goldengatedark"], [data-look="vscodegg"]) .dlg.dlg-sidebar.dlg-side-narrow > .dlg-title {
@@ -4213,9 +4197,9 @@ body:is(.vscode-dark, .vscode-high-contrast) [data-look="vscodegg"] .tabs.tabs-s
   padding-top: 8px; padding-left: 16px;
 }
 [data-look="goldengate"] .dlg.dlg-sidebar.dlg-side-narrow { background: #fff; backdrop-filter: none; -webkit-backdrop-filter: none; }
-[data-look="goldengate"] .dlg.dlg-sidebar.dlg-side-narrow > .dlg-title { background: #fff; box-shadow: inset 0 -0.67px 0 rgba(0,0,0,.05); }
+[data-look="goldengate"] .dlg.dlg-sidebar.dlg-side-narrow > .dlg-title { background: #fff; box-shadow: inset 0 -0.67px 0 var(--gg-title-line); }
 [data-look="goldengatedark"] .dlg.dlg-sidebar.dlg-side-narrow { background: #1E1E1E; backdrop-filter: none; -webkit-backdrop-filter: none; }
-[data-look="goldengatedark"] .dlg.dlg-sidebar.dlg-side-narrow > .dlg-title { background: #1E1E1E; box-shadow: inset 0 -0.67px 0 rgba(255,255,255,.10); }
+[data-look="goldengatedark"] .dlg.dlg-sidebar.dlg-side-narrow > .dlg-title { background: #1E1E1E; box-shadow: inset 0 -0.67px 0 var(--gg-title-line); }
 [data-look="vscodegg"] .dlg.dlg-sidebar.dlg-side-narrow { background: var(--vsc-editor); backdrop-filter: none; -webkit-backdrop-filter: none; }
 [data-look="vscodegg"] .dlg.dlg-sidebar.dlg-side-narrow > .dlg-title { background: var(--vsc-editor); box-shadow: inset 0 -0.67px 0 var(--gg-title-line); }
 [data-look="vscodegg"] .dlg > .dlg-foot:not(:empty),

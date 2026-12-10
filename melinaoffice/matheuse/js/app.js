@@ -255,13 +255,17 @@
     const b = book();
     if (!b) return false;
     if (b.untitled || b.type === 'xls') return L.dlg.saveAs();
-    return A.saveAs(b.type, b.name);
+    return A.saveAs(b.type, b.name, undefined, { browser: true });
   };
   /** type: xlsx | xlsm | xltx | csv | txt | html | xmlss | pdf */
-  A.saveAs = async function (type, name, folder) {
+  A.saveAs = async function (type, name, folder, options = {}) {
     const b = book();
     if (L.editor.active && !L.editor.commit()) return false;
     const w = b.wb;
+    const browser = VO.web && options.browser;
+    if (browser && !VO.beginBrowserSave(b)) return false;
+    const version = VO.editVersion(b);
+    const password = browser && 'password' in options ? options.password : b.password;
     name = name || b.name.replace(/\.[^.]+$/, '') + '.' + ({ xmlss: 'xml', html: 'htm', txt: 'txt' }[type] || type);
     try {
       let blob;
@@ -273,26 +277,36 @@
         blob = L.csv.write(w, sh(), type === 'csv' ? ',' : '\t');
       } else if (type === 'html') blob = L.csv.writeHTML(w);
       else if (type === 'xmlss') blob = L.xmlss.write(w);
-      else if (type === 'pdf') { await L.print.exportPDF(); return true; }
+      else if (type === 'pdf') {
+        if (!browser) { await L.print.exportPDF(); return true; }
+        ui.busy(true, 'Preparing pages...');
+        blob = await L.print.pdfBytes();
+        if (!blob) { ui.msg('Matheuse did not find anything to print.', { icon: 'info' }); return false; }
+      }
       else {
-        blob = await L.xlsxWrite.write(w, { type, password: b.password });
+        blob = await L.xlsxWrite.write(w, { type, password });
       }
       ui.busy(false);
       const losses = L.opc.formats[type] ? await ui.compatibility(w, blob.dropped) : [];
       if (losses === null) return false;
-      const res = await L.saveFile(name, blob, folder ? { folder } : undefined);
+      const text = type === 'csv' || type === 'txt';
+      const adopt = type !== 'pdf' && ((!text && type !== 'html') ||
+        (browser && b.type === type && (!text || w.sheets.length === 1)));
+      const res = await VO.writeSaveOutput(name, blob, { browser, download: options.download, folder, doc: b, adopt, downloadOnly: type === 'pdf', version });
       if (res === 'saved') {
         L.opc.acknowledge(w, losses);
-        if (type !== 'csv' && type !== 'txt' && type !== 'html') { b.name = name; b.type = type; b.untitled = false; b.dirty = false; w.fileName = name; }
-        else if (b.untitled) b.dirty = false;
-        if (window.VO && type !== 'html') VO.saved(name, blob, b);
+        if (adopt) {
+          b.name = name; b.type = type; b.untitled = false; w.fileName = name;
+          if (!browser || VO.editVersion(b) === version) { b.password = password; b.dirty = false; }
+        } else if (!browser && b.untitled) b.dirty = false;
+        if (!browser && type !== 'html') VO.saved(name, blob, b);
         updateTitle();
         A.status('');
-        return true;
+        return !browser || adopt;
       }
       return false;
     } catch (e) { ui.busy(false); A.error(e); return false; }
-    finally { ui.busy(false); }
+    finally { if (browser) VO.endBrowserSave(b); ui.busy(false); }
   };
 
   /* ------------------------------------------------------------ undo */
@@ -505,7 +519,7 @@
   function buildMenus() {
     const recent = () => (window.VO ? VO.recentMenuItems(4) : []);
     const menus = [
-      { label: '&File', items: () => ['newBook', 'open', 'close', '-', 'save', 'saveAs', 'saveWeb', '-', 'pageSetup', { label: 'Prin&t Area', sub: ['setPrintArea', 'clearPrintArea'] }, 'printPreview', 'print', 'exportPDF', 'exportCSV', '-', 'properties', ...((recentList) => (recentList.length ? ['-', ...recentList] : []))(recent()), '-', 'exitApp'] },
+      { label: '&File', items: () => ['newBook', 'open', 'close', '-', 'save', 'saveAs', ...(window.VO?.downloadCommands || []), 'saveWeb', '-', 'pageSetup', { label: 'Prin&t Area', sub: ['setPrintArea', 'clearPrintArea'] }, 'printPreview', 'print', 'exportPDF', 'exportCSV', '-', 'properties', ...((recentList) => (recentList.length ? ['-', ...recentList] : []))(recent()), '-', 'exitApp'] },
       {
         label: '&Edit', items: () => ['undo', 'redo', '-', 'cut', 'copy', 'officeClipboard', 'paste', 'pasteSpecial', 'pasteHyperlink', '-',
           { label: 'F&ill', sub: ['fillDown', 'fillRight', 'fillUp', 'fillLeft', 'fillAcross', 'fillSeries', 'fillJustify'] },
@@ -861,12 +875,12 @@
     if (d) { L.drawing.contextMenu(e, d); return; }
     const z0 = z || {};
     let items;
-    if (z0.kind === 'colhdr' || (G().isWholeCols(s.ranges[0]) && z0.kind !== 'rowhdr' && z0.kind !== 'cell')) items = ['cut', 'copy', 'paste', 'pasteSpecial', '-', { label: '&Insert', run: () => A.insertLines('c') }, { label: '&Delete', run: () => A.deleteLines('c') }, { label: 'Clear Co&ntents', cmd: 'clearContents' }, '-', 'formatCells', 'colWidth', 'colHide', 'colUnhide'];
-    else if (z0.kind === 'rowhdr' || G().isWholeRows(s.ranges[0])) items = ['cut', 'copy', 'paste', 'pasteSpecial', '-', { label: '&Insert', run: () => A.insertLines('r') }, { label: '&Delete', run: () => A.deleteLines('r') }, { label: 'Clear Co&ntents', cmd: 'clearContents' }, '-', 'formatCells', 'rowHeight', 'rowHide', 'rowUnhide'];
+    if (z0.kind === 'colhdr' || (G().isWholeCols(s.ranges[0]) && z0.kind !== 'rowhdr' && z0.kind !== 'cell')) items = ['cut', 'copy', 'paste', ui.pasteSpecialSubmenu(), '-', { label: '&Insert', run: () => A.insertLines('c') }, { label: '&Delete', run: () => A.deleteLines('c') }, { label: 'Clear Co&ntents', cmd: 'clearContents' }, '-', 'formatCells', 'colWidth', 'colHide', 'colUnhide'];
+    else if (z0.kind === 'rowhdr' || G().isWholeRows(s.ranges[0])) items = ['cut', 'copy', 'paste', ui.pasteSpecialSubmenu(), '-', { label: '&Insert', run: () => A.insertLines('r') }, { label: '&Delete', run: () => A.deleteLines('r') }, { label: 'Clear Co&ntents', cmd: 'clearContents' }, '-', 'formatCells', 'rowHeight', 'rowHide', 'rowUnhide'];
     else {
       const cm = sh().comments.get(M.key(s.r, s.c));
       const link = sh().links.find((l) => M.rangeContains(l.ref, s.r, s.c));
-      items = ['cut', 'copy', 'paste', 'pasteSpecial', '-', { label: '&Insert...', cmd: 'insertCells' }, { label: '&Delete...', cmd: 'deleteCells' }, { label: 'Clear Co&ntents', cmd: 'clearContents' }, '-',
+      items = ['cut', 'copy', 'paste', ui.pasteSpecialSubmenu(), '-', { label: '&Insert...', cmd: 'insertCells' }, { label: '&Delete...', cmd: 'deleteCells' }, { label: 'Clear Co&ntents', cmd: 'clearContents' }, '-',
         ...(cm ? ['insertComment', 'deleteComment', 'showHideComment'] : ['insertComment']), '-', 'formatCells', 'pickList', 'addWatch', ...(A.tableAt() ? ['-', { label: '&List', sub: ['totalRow', 'convertToRange'] }] : ['createList']), '-',
         ...(link ? [{ label: '&Edit Hyperlink...', cmd: 'hyperlink' }, { label: '&Open Hyperlink', run: () => A.followLink(link) }, 'removeHyperlink'] : ['hyperlink'])];
     }
@@ -1557,6 +1571,8 @@
         return { name, draftName: name.replace(/\.(csv|txt|tsv|prn|xml|html?)$/i, '.' + type), lossState: L.opc.lossState(b.wb) };
       },
       isDirty: (b) => !!(b && b.dirty),
+      autoCommit: (b) => !!L.opc.formats[b.type],
+      didAutoSave(b, name) { b.dirty = false; updateTitle(); if (b === book()) A.status(L.t('Saved {0}', name)); },
       current: () => book(),
       showRecovery() { A.opts.taskOpen = true; L.$('#taskpane').hidden = false; L.panes.task.show('recovery'); },
       thumb: gridThumb,

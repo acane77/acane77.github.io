@@ -102,7 +102,7 @@
   /* ================= measurement helpers ================= */
   LY.scale = () => LY.zoom || 1;
   /** rendered lines of a paragraph fragment: [{o, top, bottom}] relative to frameTop (client px), in layout px */
-  LY.lines = function (frag, frameTop, scale) {
+  LY.lines = function (frag, frameTop, scale, measureExact) {
     const pc = frag.firstChild;
     const lines = [];
     let prev = null; /* previous rect */
@@ -177,11 +177,19 @@
           const pc0 = i ? text.charCodeAt(i - 1) : 32;
           // A forced line can start farther right (centered/right-aligned text).
           if (pc0 === 10) forceNew = true;
-          if (i === 0 || pc0 === 10 || pc0 === 32 || pc0 === 45 || pc0 === 47 || pc0 === 0x2014 || pc0 === 0x2013 || c === 32 && false || (i - lastI) >= 24 || i === text.length - 1 || c > 0x2E80) visit(i);
+          if (i === 0 || pc0 === 0xad || pc0 === 10 || pc0 === 32 || pc0 === 45 || pc0 === 47 || pc0 === 0x2014 || pc0 === 0x2013 || c === 32 && false || (i - lastI) >= 24 || i === text.length - 1 || c > 0x2E80) visit(i);
         }
       } else {
         const r = node.getBoundingClientRect();
         if (r.width || r.height) add(o0, r, null, /\b(img|shp|obj-missing|mml)\b/.test(node.className));
+      }
+    }
+    if (measureExact && lines.length) {
+      const height = parseFloat(pc.style.lineHeight);
+      const top = (pc.getBoundingClientRect().top - frameTop) / scale;
+      for (const [i, line] of lines.entries()) {
+        line.top = top + i * height;
+        line.bottom = Math.max(line.top + height, line.obj || 0);
       }
     }
     return lines;
@@ -366,7 +374,7 @@
       const prevP = pi >= 0 && blocks[pi].t === 'p' ? blocks[pi] : null;
       const nextP = ni < blocks.length && blocks[ni].t === 'p' ? blocks[ni] : null;
       /* (spacing collapses across a continuous section break too: the new section's first column follows the text above) */
-      const fctx = Object.assign({}, ctx, { prev: prevP, next: nextP, atTop: frame.empty && frame.natural && o === 0, frameEmpty: frame.empty && !ctx.inCell && !frame.follows, openCmts: LY.openFor(p), fieldStack: LY.openMap ? LY.openMap.get('f' + p.id) : null, firstInCell: st.bi === 0, lastInCell: st.bi === blocks.length - 1, prevTbl: pi >= 0 && blocks[pi].t === 'tbl', contentWidth: frame.width });
+      const fctx = Object.assign({}, ctx, { startPage: frame.empty && frame.startsPage && !ctx.inCell, prev: prevP, next: nextP, atTop: frame.empty && frame.natural && o === 0, frameEmpty: frame.empty && !ctx.inCell && !frame.follows, openCmts: LY.openFor(p), fieldStack: LY.openMap ? LY.openMap.get('f' + p.id) : null, firstInCell: st.bi === 0, lastInCell: st.bi === blocks.length - 1, prevTbl: pi >= 0 && blocks[pi].t === 'tbl', contentWidth: frame.width });
       let frag = R.para(p, o, segEnd, fctx);
       frame.el.appendChild(frag);
       postPara(frag, p, fctx, frame);
@@ -396,17 +404,18 @@
         continue;
       }
       /* does not fit: split by lines */
-      const lines = LY.lines(frag, frame.top, scale);
+      const lsx = R.lineSpec(pPr);
+      const suppressBottom = frame.kind === 'col' && frame.lastCol && !ctx.inCell && lsx.exact && D.layoutOn(d.settings, 'suppressBottomSpacing');
+      const lines = LY.lines(frag, frame.top, scale, !!suppressBottom);
       /* Word's "multiple" line spacing: the last line on a page only needs its single-spaced height to
          fit; the extra leading may run into the bottom margin (same capacity as Word and LibreOffice).
          On a document line grid Word centres the text in its line, and only the space below the text may
          run into the margin, whatever the spacing (tools/linegrid.py) */
-      const lsx = R.lineSpec(pPr);
       const atFoot = !ctx.inCell && frame.kind === 'col' && !lsx.atLeast && !lsx.exact;
       const onGrid = atFoot && ctx.grid && !pPr.noSnap;
       const multX = atFoot && !onGrid && lsx.mult > 1 ? lsx.mult : 1;
       /* (never into a picture: only the space below the line's lowest picture may run into the margin) */
-      const slackOf = (ln) => (!ln ? 0 : onGrid ? (ln.text != null ? Math.max(0, ln.bottom - ln.text) : 0) : multX > 1 ? Math.min((ln.bottom - ln.top) * (1 - 1 / multX), ln.obj != null ? Math.max(0, ln.bottom - ln.obj) : Infinity) : 0);
+      const slackOf = (ln) => (!ln ? 0 : suppressBottom ? Math.max(0, ln.bottom - Math.max(ln.text ?? ln.bottom, ln.obj || 0)) : onGrid ? (ln.text != null ? Math.max(0, ln.bottom - ln.text) : 0) : multX > 1 ? Math.min((ln.bottom - ln.top) * (1 - 1 / multX), ln.obj != null ? Math.max(0, ln.bottom - ln.obj) : Infinity) : 0);
       /* (an empty paragraph has no measured lines: its text bottom is the box minus the space after) */
       let textBottom;
       if (lines.length) textBottom = lines[lines.length - 1].bottom - slackOf(lines[lines.length - 1]);
@@ -423,6 +432,28 @@
         if (pPr.keepNext && frame.kind === 'col') frame.chain.push({ bi: st.bi, el: frag, sub: o }); else frame.chain = [];
         st = { bi: st.bi + 1, sub: null };
         continue;
+      }
+      // Where Chromium wrapped inside a word, check whether turning automatic
+      // hyphenation off changes that break. This distinguishes dictionary
+      // hyphenation from overflow wrapping and explicit optional hyphens.
+      const autoHyphen = frame.kind === 'col' && frag.firstChild.dataset.autoHyphen;
+      const wordAt = new Map();
+      const optionalHyphens = p.runs.some(it => it.t === 'text' && it.text.includes('\u00ad'));
+      const text = (autoHyphen || optionalHyphens) && lines.length > 1 ? D.ptext(p) : '';
+      if (autoHyphen && text) {
+        let i = 1;
+        for (const word of text.matchAll(/[\p{L}\p{M}]+(?:['’\u00ad][\p{L}\p{M}]+)*/gu)) {
+          const end = word.index + word[0].length;
+          while (i < lines.length && lines[i].o < end) {
+            const cut = lines[i++].o;
+            if (cut > word.index && text[cut - 1] !== '\u00ad') wordAt.set(cut, word.index);
+          }
+        }
+        if (wordAt.size) {
+          frag.firstChild.style.hyphens = 'manual';
+          const manual = new Set(LY.lines(frag, frame.top, scale).map(line => line.o));
+          for (const offset of manual) wordAt.delete(offset);
+        }
       }
       dropFrag(frag);
       if (frame.notes) frame.notes.rollback();
@@ -459,11 +490,27 @@
         } else return keepChainBreak(frame, st, ctx);
       }
       /* place lines [0,k) */
+      const allowHyphen = D.layoutOn(d.settings, 'allowHyphenationAtTrackBottom');
+      const moveLine = D.layoutOn(d.settings, 'useWord2013TrackBottomHyphenation');
       let placed = false;
       while (k > 0) {
-        const cut = lines[k] ? lines[k].o : segEnd;
+        let cut = lines[k] ? lines[k].o : segEnd;
+        const word = wordAt.get(cut);
+        let drawHyphen = word != null || (cut < segEnd && text[cut - 1] === '\u00ad');
+        if (word != null && !allowHyphen) {
+          if (moveLine) cut = lines[k - 1].o;
+          else cut = word;
+          drawHyphen = false;
+          const startsLine = cut <= lines[k - 1].o;
+          if (cut <= o || (widow && k === 2 && startsLine && !frame.empty)) {
+            if (!frame.empty) return keepChainBreak(frame, st, ctx);
+            // A very short empty frame still has to make forward progress.
+            cut = lines[k]?.o ?? segEnd;
+            drawHyphen = true;
+          }
+        }
         if (cut <= o) { k--; continue; }
-        frag = R.para(p, o, cut, fctx);
+        frag = R.para(p, o, cut, drawHyphen ? Object.assign({}, fctx, { endHyphen: true }) : fctx);
         frame.el.appendChild(frag);
         postPara(frag, p, fctx, frame);
         const nh = frame.notes ? frame.notes.measure(frag) : 0;
@@ -737,6 +784,7 @@
       R.layoutTabs(frag, p, ctx, colRect.left + (frame.leftPad || 0) * LY.scale(), LY.scale(), frame.width || frame.el.offsetWidth);
     }
     if (L.drawing && (frag.querySelector('.anc') || frag.querySelector('[data-pending]'))) L.drawing.anchorFloats(frag, p, ctx, frame);
+    R.finishCompatLines(frag, LY.scale());
   }
 
   /* ================= tables ================= */
@@ -1367,7 +1415,7 @@
   function frameFor(page, region, ci, ctx, natural) {
     const f = region.frames[ci];
     const sc = LY.scale();
-    const fr = { el: f.el, limit: page.bodyH - region.y, top: f.el.getBoundingClientRect().top, empty: !f.el.firstChild, natural, kind: 'col', page, width: f.w, notes: page.notes, follows: ci === 0 && region.y > 0, lastCol: ci === region.frames.length - 1 };
+    const fr = { el: f.el, limit: page.bodyH - region.y, top: f.el.getBoundingClientRect().top, empty: !f.el.firstChild, natural, kind: 'col', page, width: f.w, notes: page.notes, follows: ci === 0 && region.y > 0, startsPage: ci === 0 && region.y === 0, lastCol: ci === region.frames.length - 1 };
     if (!fr.empty) fr.top = f.el.getBoundingClientRect().top;
     void sc;
     void ctx;

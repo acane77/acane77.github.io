@@ -206,7 +206,22 @@
   L.bus.on('clip', (c) => { A.clipItems.unshift(c); A.clipItems.length = Math.min(A.clipItems.length, 24); if (L.panes && L.panes.task.current === 'clipboard') L.panes.task.show('clipboard'); });
   async function pasteCmd() {
     if (!E.sel) return;
-    if (E.clip) { E.pasteBlocks(E.clip.blocks); return; }
+    if (E.clip) { E.pasteBlocks(E.clip.blocks, { citations: E.clip.citations }); return; }
+    try {
+      if (navigator.clipboard && navigator.clipboard.readText) {
+        const t = await navigator.clipboard.readText();
+        if (t) { E.pasteText(t); return; }
+      }
+    } catch (e) { /* reading the clipboard is often blocked */ }
+    ui.msg('Your browser does not let pages read the clipboard from a menu.\nPress Ctrl+V to paste.', { icon: 'info' });
+  }
+  async function pasteTextOnlyCmd(matchFormatting) {
+    if (!E.sel) return;
+    if (E.clip) {
+      if (matchFormatting) E.pasteBlocks(E.clip.blocks, { keepFormat: false, citations: E.clip.citations });
+      else E.pasteText(E.clip.text || '');
+      return;
+    }
     try {
       if (navigator.clipboard && navigator.clipboard.readText) {
         const t = await navigator.clipboard.readText();
@@ -225,6 +240,7 @@
   C('close', { label: '&Close', icon: 'close', run: async () => { const r = await A.closeDocument(); if (r === 'tab' && window.VO) VO.exit(); } });
   C('save', { label: '&Save', icon: 'save', key: 'Ctrl+S', enabled: () => !!D.doc, run: () => A.save() });
   C('saveAs', { label: 'Save &As...', key: 'F12', run: () => A.saveAs() });
+  window.VO?.addDownloadCommand(() => A.saveAs(true));
   C('saveWeb', { label: 'Save as Web Pa&ge...', icon: 'webPage', run: () => A.exportAs('html') });
   C('fileSearch', { label: 'File Searc&h...', icon: 'find', run: pane('search') });
   C('webPreview', { label: 'We&b Page Preview', icon: 'webPage', run: () => A.setView('web') });
@@ -245,6 +261,9 @@
   C('copy', { label: '&Copy', icon: 'copy', key: 'Ctrl+C', enabled: () => hasSel() || objSel(), run: () => { E.focus(); const d = E.copyData(); if (d) { E.clip = d; L.bus.emit('clip', d); } clip(); } });
   C('officeClipboard', { label: 'Office Clip&board...', icon: 'clipboard', run: pane('clipboard') });
   C('paste', { label: '&Paste', icon: 'paste', key: 'Ctrl+V', enabled: () => canEdit(), run: () => pasteCmd() });
+  C('pasteKeepSource', { label: 'Keep Source Formatting', enabled: () => canEdit(), run: () => pasteCmd() });
+  C('pasteMatchFormatting', { label: 'Match Formatting', enabled: () => canEdit(), run: () => pasteTextOnlyCmd(true) });
+  C('pasteTextOnly', { label: 'Keep Text Only', enabled: () => canEdit(), run: () => pasteTextOnlyCmd(false) });
   C('pasteSpecial', { label: 'Paste &Special...', enabled: () => canEdit(), run: dlg('pasteSpecial') });
   C('pasteHyperlink', { label: 'Paste as &Hyperlink', enabled: () => canEdit() && !!E.clip, run: () => { const t = E.clip.text.trim(); if (!t) return; const url = /^(https?:|mailto:|www\.)/i.test(t) ? (/^www\./i.test(t) ? 'http://' + t : t) : null; E.edit('Paste as Hyperlink', () => { const pos = E.deleteSelection(); return O.insertText(pos, t, Object.assign(O.inheritRPr(pos), { style: 'Hyperlink', link: url ? { url } : { anchor: '' } })); }); } });
   C('clearFormats', { label: '&Formats', enabled: canEdit, run: () => { const [a, b] = E.range(); E.edit('Clear Formats', () => { if (!D.eqPos(a, b)) O.formatRange(a, b, (r) => { const k = {}; if (r.link) k.link = r.link; if (r.ins) k.ins = r.ins; if (r.del) k.del = r.del; return k; }); O.setParaProps(E.selectedParas(), (pPr) => { const k = {}; if (pPr.num) k.num = pPr.num; if (pPr.sect) k.sect = pPr.sect; return k; }); return E.sel; }); } });
@@ -293,6 +312,9 @@
   C('insertEndnoteNow', { label: 'Insert Endnote', enabled: canEdit, run: () => L.notes && L.notes.insert('en') });
   C('insertCaption', { label: '&Caption...', enabled: canEdit, run: dlg('caption') });
   C('crossReference', { label: 'Cross-&reference...', enabled: canEdit, run: dlg('crossRef') });
+  C('insertCitation', { label: 'Insert Citation', icon: 'caption', enabled: canEdit, run: () => L.bibliography.createAndInsert() });
+  C('citationsPane', { label: 'Citations', icon: 'docMap', run: () => L.panes.task.show('citations') });
+  C('citationBibliography', { label: 'Bibliography', icon: 'toc', enabled: canEdit, run: () => L.bibliography.insertBibliography(L.N('Bibliography')) });
   C('indexTables', { label: 'In&dex and Tables...', enabled: canEdit, run: dlg('indexTables') });
   C('insertClipArt', { label: '&Clip Art...', icon: 'clipart', tip: 'Insert Clip Art', enabled: canEdit, run: pane('clipart') });
   C('insertPicture', { label: '&From File...', icon: 'picture', tip: 'Insert Picture', enabled: canEdit, run: () => A.insertPictureDialog() });

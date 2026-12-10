@@ -726,14 +726,18 @@
           case 'footnotePr': s.fnPr = Object.assign({}, s.fnPr, notePr(c)); break;
           case 'endnotePr': s.enPr = Object.assign({}, s.enPr, notePr(c)); break;
           case 'compat': {
+            s.layout = {};
+            for (const flag of kids(c)) {
+              if (flag.namespaceURI !== c.namespaceURI) continue;
+              if (D.layoutKeys.has(flag.localName) && !D.layoutCompatSettings.has(flag.localName)) s.layout[flag.localName] = bool(flag);
+              else if (at(flag, 'uri') === D.wordCompatURI && D.layoutCompatSettings.has(at(flag, 'name'))) s.layout[at(flag, 'name')] = bool(flag);
+            }
             for (const cs of kids(c, 'compatSetting')) {
-              if (at(cs, 'name') === 'compatibilityMode') s.compat = +at(cs, 'val') || 12;
+              if (cs.getAttributeNS(c.namespaceURI, 'uri') === D.wordCompatURI && at(cs, 'name') === 'compatibilityMode') s.compat = +at(cs, 'val') || 12;
               if (at(cs, 'name') === 'overrideTableStyleFontSizeAndJustification' && X.bool(at(cs, 'val'))) s.tblFsJcOverride = true;
             }
             /* keep legacy layout options (they change how Word and LibreOffice lay the document out) */
-            const ser = new XMLSerializer();
-            s.compatXML = kids(c).filter((k) => !(k.localName === 'compatSetting' && at(k, 'name') === 'compatibilityMode')).map((k) => ser.serializeToString(k).replace(/ xmlns(:\w+)?="[^"]*"/g, '')).join('');
-            if (kid(c, 'doNotUseHTMLParagraphAutoSpacing')) s.noHtmlAuto = true;
+            s.compatXML = kids(c).filter((k) => !(k.localName === 'compatSetting' && at(k, 'name') === 'compatibilityMode')).map((k) => L.opc.serialize(k).replace(/ xmlns(:\w+)?="[^"]*"/g, '')).join('');
             break;
           }
           case 'zoom': s.zoom = num(c, 'percent', 100); break;
@@ -2241,6 +2245,7 @@
     L.preserve.finishObjects(doc);
     doc.keep.inUse = L.preserve.inUse(doc);
     if (L.macros) L.macros.adopt(doc);
+    L.bibliography?.adopt(doc);
     return { doc, warnings };
   };
 })();

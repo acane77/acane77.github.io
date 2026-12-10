@@ -488,9 +488,17 @@ VO.i18n.whenReady(function () {
       });
       const app = VO.APPS[e.app] || { name: e.app };
       const dot = h('i'); dot.style.background = COLOR[e.app] || '#888';
+      let link;
+      if (VO.web && e.downloadOnly && !e.draft) {
+        const url = URL.createObjectURL(e.file);
+        urls.push(url);
+        link = h('a', { class: 'name', href: url, download: e.name, translate: 'no' }, e.name);
+      } else {
+        link = h('a', { class: 'name', href: VO.url(e.app, e.draft ? { recent: e.key, draft: true } : { recent: e.key }), 'data-go': '', translate: 'no' }, e.name);
+      }
       const card = h('div', { class: 'doc' },
         thumb,
-        h('a', { class: 'name', href: VO.url(e.app, e.draft ? { recent: e.key, draft: true } : { recent: e.key }), 'data-go': '', translate: 'no' }, e.name),
+        link,
         h('div', { class: 'meta', translate: 'no' }, dot, app.name + ' · ' + when(e.time)),
         e.draft ? h('span', { class: 'unsaved' }, e.file ? 'Unsaved changes' : 'Never saved') : null,
         e.draft && e.file ? h('a', { class: 'alt', href: VO.url(e.app, { recent: e.key }), 'data-go': '', title: 'Open the version saved before the changes' }, 'Saved version') : null,

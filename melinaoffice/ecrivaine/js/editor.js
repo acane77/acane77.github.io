@@ -1151,7 +1151,7 @@
     try {
       e.clipboardData.setData('text/plain', data.text);
       e.clipboardData.setData('text/html', data.html);
-      e.clipboardData.setData('application/x-ecrivaine', JSON.stringify({ blocks: data.blocks, media: data.media, preserved: data.preserved }));
+      e.clipboardData.setData('application/x-ecrivaine', JSON.stringify({ blocks: data.blocks, media: data.media, preserved: data.preserved, citations: data.citations }));
     } catch (err) { /* ignore */ }
     E.clip = data;
     if (cut) E.edit(L.N('Cut'), () => E.deleteSelection({ wholeTable: true }));
@@ -1164,7 +1164,7 @@
     const text = O.textRange(a, b);
     const html = L.htmlio ? L.htmlio.blocksToHTML(blocks, { clipboard: true }) : L.esc(text);
     const media = {};
-    return { blocks, text, html, media, preserved: L.preserve.clipboard(blocks) };
+    return { blocks, text, html, media, preserved: L.preserve.clipboard(blocks), citations: L.bibliography?.clipboard(D.doc, blocks) };
   };
   function imageFiles(dt) {
     const files = Array.from((dt && dt.files) || []).filter((f) => /^image\//.test(f.type) || /\.(emf|wmf)$/i.test(f.name || ''));
@@ -1239,7 +1239,7 @@
     const cd = e.clipboardData;
     let q = null;
     try { q = cd.getData('application/x-ecrivaine'); } catch (err) { /* ignore */ }
-    if (q) { try { const o = JSON.parse(q); const blocks = o.preserved ? await L.preserve.hydrateClipboard(L.opc.remapSources(o.blocks, L.opc.import(o.preserved))) : o.blocks; E.pasteBlocks(blocks); return; } catch (err) { /* fall through */ } }
+    if (q) { try { const o = JSON.parse(q); const blocks = o.preserved ? await L.preserve.hydrateClipboard(L.opc.remapSources(o.blocks, L.opc.import(o.preserved))) : o.blocks; E.pasteBlocks(blocks, { citations: o.citations }); return; } catch (err) { /* fall through */ } }
     const files = imageFiles(cd);
     const html = cd.getData('text/html') || '';
     const text = cd.getData('text/plain') || '';
@@ -1251,7 +1251,12 @@
     if (!blocks || !blocks.length) return;
     E.edit(L.N('Paste'), () => {
       const pos = E.deleteSelection();
-      return O.insertBlocks(pos, blocks, opts);
+      if (!opts?.citations?.length || !L.bibliography) return O.insertBlocks(pos, blocks, opts);
+      const copy = L.clone(blocks);
+      L.bibliography.paste(D.doc, copy, opts.citations);
+      const end = O.insertBlocks(pos, copy, opts);
+      L.bibliography.refresh?.(D.doc);
+      return end;
     });
     E.lastPaste = Date.now();
   };

@@ -25,6 +25,7 @@
   C('close', { label: '&Close', run: () => A().closePresentation() });
   C('save', { label: '&Save', icon: 'save', key: 'Ctrl+S', tip: 'Save', run: () => A().save() });
   C('saveAs', { label: 'Save &As...', key: 'F12', run: () => A().saveAs() });
+  window.VO?.addDownloadCommand(() => A().saveAs(true));
   C('saveWeb', { label: 'Save as Web Pa&ge...', icon: 'webPage', run: () => A().exportAs('html') });
   C('pageSetup', { label: 'Page Set&up...', icon: 'pageSetup', run: () => L.dlg.pageSetup() });
   C('printPreview', { label: 'Print Pre&view', icon: 'preview', tip: 'Print Preview', run: () => A().setView('preview') });
@@ -38,6 +39,9 @@
   C('cut', { label: 'Cu&t', icon: 'cut', key: 'Ctrl+X', enabled: () => editing() || hasSel() || slideCtx(), run: () => A().cmdClipboard('cut') });
   C('copy', { label: '&Copy', icon: 'copy', key: 'Ctrl+C', enabled: () => editing() || hasSel() || slideCtx(), run: () => A().cmdClipboard('copy') });
   C('paste', { label: '&Paste', icon: 'paste', key: 'Ctrl+V', enabled: () => !!A().clip, run: () => A().paste() });
+  C('pasteKeepSource', { label: 'Keep Source Formatting', run: () => A().paste() });
+  C('pasteMatchFormatting', { label: 'Match Formatting', run: () => A().paste() });
+  C('pasteTextOnly', { label: 'Keep Text Only', run: () => A().pasteTextOnly() });
   C('pasteSpecial', { label: 'Paste &Special...', enabled: () => !!A().clip, run: () => A().pasteSpecial() });
   C('officeClipboard', { label: 'Office Clip&board...', icon: 'clipboard', run: () => L.panes.task.show('clipboard') });
   C('clear', { label: 'Cle&ar', key: 'Del', enabled: () => hasSel() || slideCtx(), run: () => (slideCtx() ? A().deleteSlides() : A().deleteSel()) });

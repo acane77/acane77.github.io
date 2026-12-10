@@ -525,6 +525,9 @@
       if (inTable) s += '\\intbl';
       return s;
     };
+    // RTF has no bibliography source store. Export the visible result and
+    // skip every marker, including an end on another bibliography paragraph.
+    const citationFields = new Set(Array.from(L.bibliography?.fields(doc) || [], field => field.fid));
     const paraBody = (p) => {
       let s = '';
       const pp = D.pProps(doc, p);
@@ -538,7 +541,7 @@
       let fld = null;
       for (const it of p.runs) {
         const r = it.rPr || {};
-        if (r.del) continue;
+        if (r.del || citationFields.has(it.fid)) continue;
         if (it.t === 'fb') { fld = { instr: it.instr || '', res: '' }; s += `{\\field{\\*\\fldinst {${esc(it.instr || '')}}}{\\fldrslt {`; continue; }
         if (it.t === 'fs') continue;
         if (it.t === 'fe') { if (fld) { s += '}}}'; fld = null; } continue; }

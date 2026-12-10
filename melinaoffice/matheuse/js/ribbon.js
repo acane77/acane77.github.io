@@ -15,10 +15,10 @@
       arrangeWindows: 'arrangeAll', macros: 'macros', vbIde: 'vbIde', runForm: 'runForm', formulaBar: 'fx', statusBar: 'layout', gridlinesView: 'grid', headingsView: 'headingRows', setPrintArea: 'pageSetup', insertPageBreak: 'pageBreak',
       resetPageBreaks: 'pageBreak', sheetBackground: 'background', createList: 'table', totalRow: 'autoSum', convertToRange: 'tableToText', newSheetChart: 'chart', exportCSV: 'excel', conditionalFormat: 'condFormat', styleDlg: 'stylesPane', headerFooter: 'headerFooter', formatObject: 'formatPicture' },
     qat: ['save', 'undo', 'redo'],
-    file: () => ['newBook', 'open', 'close', '-', 'save', 'saveAs', 'saveWeb', '-', 'properties', 'links', '-', 'pageSetup', 'printPreview', 'print', '-', 'exportPDF', 'exportCSV', '-', 'options', 'addIns', 'help', 'domConsole', ui.themeMenu(), ui.languageMenu(), 'about', '-', 'exitApp'],
+    file: () => ['newBook', 'open', 'close', '-', 'save', 'saveAs', ...(window.VO?.downloadCommands || []), 'saveWeb', '-', 'properties', 'links', '-', 'pageSetup', 'printPreview', 'print', '-', 'exportPDF', 'exportCSV', '-', 'options', 'addIns', 'help', 'domConsole', ui.themeMenu(), ui.languageMenu(), 'about', '-', 'exitApp'],
     tabs: [
       { id: 'home', label: '&Home', groups: [
-        { label: 'Clipboard', launcher: 'officeClipboard', items: [{ split: 'paste', size: 'large', menu: open(['paste', 'pasteValues', 'pasteSpecial', 'pasteHyperlink']) }, 'cut', 'copy', 'formatPainter'] },
+        { label: 'Clipboard', launcher: 'officeClipboard', items: [{ split: 'paste', size: 'large', menu: open(ui.pasteOptions) }, 'cut', 'copy', 'formatPainter'] },
         { label: 'Font', icon: 'font', launcher: 'formatCells', items: [
           { row: [{ make: () => A().parts.font({ width: 130, id: 'rb-font' }) }, { make: () => A().parts.size({ width: 44, id: 'rb-size' }) }, 'growFont', 'shrinkFont'] },
           { row: ['bold', 'italic', 'underline', 'strike', '|', { split: 'bordersApply', menu: (r, b) => A().menus.borders(r, b) }, { split: 'fillColorApply', menu: (r, b) => A().menus.fill(r, b) }, { split: 'fontColorApply', menu: (r, b) => A().menus.fontColor(r, b) }] }] },

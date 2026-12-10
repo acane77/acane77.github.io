@@ -467,6 +467,28 @@
     else ui.toast('The file could not be saved to the Downloads folder.', 8000);
   });
 
+  VO.web = VO.host.kind === 'web';
+  VO.downloadCommands = VO.web ? ['saveDownload'] : [];
+  VO.addDownloadCommand = (saveAs) => {
+    if (VO.web) L.ui.cmd('saveDownload', { label: 'Save and &Download...', key: 'Ctrl+Shift+S', run: saveAs });
+  };
+  VO.writeSaveOutput = async (name, blob, options) => {
+    const { browser, download, folder, doc } = options;
+    if (browser) {
+      try { await VO.saveInBrowser(name, blob, doc, options); }
+      catch (error) {
+        if (download) await L.saveFile(name, blob);
+        throw error;
+      }
+    }
+    if (download || !browser) return L.saveFile(name, blob, folder ? { folder } : undefined);
+    window.dispatchEvent(new CustomEvent('vo-saved', { detail: { name } }));
+    return 'saved';
+  };
+  VO.saveDestinationNote = (download) => VO.web && !download
+    ? VO.t('The file is saved in this browser. Open it again from Recent Files.')
+    : VO.t('Your browser asks where to save the file, or saves it to the Downloads folder.');
+
   /* ------------------------------------------------------------ service worker */
   /* The published site, https://acane.net/melinaoffice/, is cached for offline use, one version per page (sw.js); the
      worker is registered there and on 127.0.0.1 (any port: a published copy tried locally; the dev server's own
@@ -585,7 +607,7 @@
   const MAX_BYTES = 50 * 1024 * 1024;   // bigger files are not kept (open them from disk again)
   const prune = async () => {
     /* entries with unsaved changes are never dropped */
-    const all = (await VO.recent.list()).filter((e) => !e.draft);
+    const all = (await VO.recent.list()).filter((e) => !e.draft && !e.browserSaved);
     if (all.length > MAX_RECENT) await tx('recent', 'readwrite', (s) => { for (const e of all.slice(MAX_RECENT)) s.delete(e.key); });
   };
   /* Safari clears a site's data after about 7 days without a visit, unsaved versions included; once a
@@ -626,33 +648,38 @@
       return key;
     },
     /** store the unsaved version of a document */
-    async setDraft(key, app, name, draftName, blob, lossState) {
-      const e = (await VO.recent.get(key)) || { key, app, name, size: 0, file: null, thumb: null };
-      if (!e.file) e.name = name;
-      e.draft = { file: blob, name: draftName || name, time: Date.now(), lossState };
-      e.time = e.draft.time;
-      await tx('recent', 'readwrite', (s) => s.put(e));
-      changed();
+    async setDraft(key, app, name, draftName, blob, lossState, valid) {
+      await updateRecent(key, (old) => {
+        if (valid && !valid()) return;
+        const e = old || { key, app, name, size: 0, file: null, thumb: null };
+        if (!e.file) e.name = name;
+        e.draft = { file: blob, name: draftName || name, time: Date.now(), lossState };
+        e.time = e.draft.time;
+        return e;
+      });
       keepData();
     },
     /** throw the unsaved version away; a document that was never saved leaves the list */
-    async discardDraft(key) {
-      const e = await VO.recent.get(key);
-      if (!e) return;
-      if (!e.file) await tx('recent', 'readwrite', (s) => s.delete(key));
-      else { e.draft = null; await tx('recent', 'readwrite', (s) => s.put(e)); }
-      changed();
-    },
-    async setThumb(key, thumb) {
-      const e = await VO.recent.get(key);
-      if (!e) return;
-      e.thumb = thumb;
-      await tx('recent', 'readwrite', (s) => s.put(e));
-      changed();
-    },
+    discardDraft: (key) => updateRecent(key, (e) => e && (e.file ? { ...e, draft: null } : null)),
+    setThumb: (key, thumb) => updateRecent(key, (e) => e && { ...e, thumb }),
     async remove(key) { await tx('recent', 'readwrite', (s) => s.delete(key)); changed(); },
     async clear() { await tx('recent', 'readwrite', (s) => s.clear()); changed(); },
   };
+
+  /** Read and write the record in one transaction so thumbnail and draft writes preserve its file. */
+  async function updateRecent(key, update) {
+    let result;
+    await tx('recent', 'readwrite', (store) => {
+      const get = store.get(key);
+      get.onsuccess = () => {
+        result = update(get.result);
+        if (result === null) store.delete(key);
+        else if (result) store.put(result);
+      };
+    });
+    if (result !== undefined) changed();
+    return result;
+  }
 
   /* ------------------------------------------------------------ handing files to apps */
   /** where an app page opens: a new window in the desktop app or when installed (the start page stays, as in
@@ -1003,7 +1030,9 @@
       await VO.host.createDocument(async () => blob, name, ext.toLowerCase());
       return;
     }
+    if (VO.web && e.downloadOnly && !draft) return L.saveFile(e.name, blob);
     const f = asFile(blob, draft ? e.draft.name : e.name);
+    if (VO.web && e.browserSaved) f.voBrowserSaved = e;
     if (draft) f.voDraft = key;
     await current.hooks.open(f, { draft, name: e.name, saved: !!e.file, lossState: draft ? e.draft.lossState : undefined });
   };
@@ -1076,13 +1105,74 @@
   const openKeys = new Set();      // keys of the documents open in this page (left out of Document Recovery)
   const timers = new WeakMap(), slow = new WeakMap();
   const DRAFT_DELAY = 15000;
+  const browserFiles = new WeakMap(), editVersions = new WeakMap(), manualSaves = new WeakSet();
+  VO.beginBrowserSave = (doc) => {
+    if (manualSaves.has(doc)) return false;
+    manualSaves.add(doc);
+    return true;
+  };
+  VO.endBrowserSave = (doc) => {
+    manualSaves.delete(doc);
+    if (current?.hooks.isDirty?.(doc) && !timers.has(doc)) queueDraft(doc);
+  };
+  const newKey = () => current.app + ':~' + Date.now().toString(36) + Math.random().toString(36).slice(2);
+  VO.editVersion = (doc) => editVersions.get(doc) || 0;
+
+  /** An explicit web save commits the generated bytes before reporting success. */
+  VO.saveInBrowser = async (name, blob, doc, { adopt, downloadOnly, version }) => {
+    const previous = docKeys.get(doc);
+    const bound = browserFiles.get(doc);
+    const record = (key, old) => ({
+      key, app: current.app, name, size: blob.size, time: Date.now(), file: blob,
+      thumb: old?.thumb || null, draft: null, browserSaved: true, downloadOnly,
+      version: (old?.version || 0) + 1,
+    });
+    let rec;
+    if (adopt && bound?.name === name) {
+      rec = await updateRecent(bound.key, (old) => {
+        if (old?.version === bound.version) return record(bound.key, old);
+      });
+    }
+    if (!rec) {
+      const key = newKey();
+      rec = await updateRecent(key, () => record(key));
+    }
+    const key = rec.key;
+    if (adopt) {
+      browserFiles.set(doc, { key, name, version: rec.version });
+      bind(doc, key);
+      // An edit made while the file was being written still needs its autosave.
+      if (VO.editVersion(doc) === version) {
+        unsavedDocs.delete(doc);
+        clearTimeout(timers.get(doc));
+        timers.delete(doc);
+      }
+      if (previous && previous !== key) {
+        openKeys.delete(previous);
+        // A second tab may have changed the previous saved record.
+        updateRecent(previous, (old) => {
+          if (!old || (old.browserSaved && old.version !== bound?.version)) return;
+          return old.file ? { ...old, draft: null } : null;
+        }).catch((e) => console.warn('recent files:', e));
+      }
+    }
+    keepData();
+    thumbLater(key);
+    return 'saved';
+  };
   const bind = (doc, key) => { if (doc) docKeys.set(doc, key); openKeys.add(key); };
   /** the app opened a file (from any source) as doc */
   VO.opened = (file, doc) => {
     if (!current) return;
+    if (VO.web && file.voBrowserSaved) {
+      const { key, name, version } = file.voBrowserSaved;
+      browserFiles.set(doc, { key, name, version });
+      bind(doc, key);
+      return;
+    }
     if (file.voDraft) { bind(doc, file.voDraft); return; }   // an unsaved version: keep its entry as it is
     const extra = inVs ? { uri: (file && file.voUri) || '' } : undefined;
-    VO.recent.put(current.app, file.name, file, true, extra).then((key) => { if (key) bind(doc, key); thumbLater(key); }, (e) => console.warn('recent files:', e));
+    VO.recent.put(current.app, file.name, file, true, extra).then((key) => { if (key && !browserFiles.has(doc)) bind(doc, key); thumbLater(key); }, (e) => console.warn('recent files:', e));
   };
   const unsavedDocs = new Set();
   /** true when an open document still has unsaved changes (Help ▸ Language will not reload over them) */
@@ -1110,7 +1200,7 @@
     if (inVs && hostLive && !inHostSave) vsPost({ type: 'dirty', dirty: false });
     if (!current) return;
     const old = doc && docKeys.get(doc);
-    if (doc) clearTimeout(timers.get(doc));
+    if (doc) { clearTimeout(timers.get(doc)); timers.delete(doc); }
     VO.recent.put(current.app, name, blob, false, inVs && documentUri ? { uri: documentUri } : undefined).then(async (key) => {
       if (!key) return;
       if (old && old !== key) { await VO.recent.discardDraft(old); openKeys.delete(old); }
@@ -1127,28 +1217,77 @@
       else vsPost({ type: 'dirty', dirty: true });
     }
     if (!current || !doc || !current.hooks.snapshot) return;
-    clearTimeout(timers.get(doc));
-    timers.set(doc, setTimeout(() => saveDraft(doc), Math.max(DRAFT_DELAY, slow.get(doc) || 0)));
+    if (VO.web) {
+      editVersions.set(doc, VO.editVersion(doc) + 1);
+      if (timers.has(doc)) return;   // make progress even while the user keeps editing
+    } else clearTimeout(timers.get(doc));
+    queueDraft(doc);
   };
+  function queueDraft(doc) {
+    timers.set(doc, setTimeout(() => {
+      timers.delete(doc);
+      saveDraft(doc);
+    }, Math.max(DRAFT_DELAY, slow.get(doc) || 0)));
+  }
   async function saveDraft(doc) {
     const H = current.hooks;
     if ((H.isDirty && !H.isDirty(doc)) || (H.autosave && H.autosave() === false)) return;
+    if (manualSaves.has(doc)) { queueDraft(doc); return; }
+    const version = VO.editVersion(doc);
+    const valid = () => (!H.isDirty || H.isDirty(doc)) && VO.editVersion(doc) === version && !manualSaves.has(doc);
     const t0 = performance.now();
     let blob = null;
     try { blob = await H.snapshot(doc); } catch (e) { console.warn('autosave:', e); return; }
     slow.set(doc, (performance.now() - t0) * 30);   // a document that takes 1 s to write is saved every 30 s at most
-    if (!blob || blob.size > MAX_BYTES || (H.isDirty && !H.isDirty(doc))) return;
+    if (!blob || !valid()) return;
     const info = H.docInfo(doc);
-    let key = docKeys.get(doc);
-    if (!key) { key = current.app + ':~' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); bind(doc, key); }
-    try { await VO.recent.setDraft(key, current.app, info.name, info.draftName, blob, info.lossState); } catch (e) { console.warn('autosave:', e); return; }
-    if (!H.current || H.current() === doc) thumbLater(key);
+    const bound = browserFiles.get(doc);
+    try {
+      if (VO.web && bound && H.autoCommit?.(doc) && bound.name === (info.draftName || info.name)) {
+        const state = info.lossState;
+        const notice = state && L.opc.noticeLosses({ acknowledgedLosses: state.acknowledged }, blob.dropped || state.entries).length;
+        if (!notice) {
+          const saved = await updateRecent(bound.key, (e) => {
+            if (!valid() || e?.version !== bound.version || browserFiles.get(doc) !== bound) return;
+            return { ...e, file: blob, size: blob.size, time: Date.now(), version: e.version + 1, draft: null };
+          });
+          if (saved) {
+            bound.version = saved.version;
+            if (valid() && browserFiles.get(doc) === bound) {
+              H.didAutoSave(doc, bound.name);
+              unsavedDocs.delete(doc);
+            }
+            if (!H.current || H.current() === doc) thumbLater(bound.key);
+            return;
+          }
+          if (!valid() || browserFiles.get(doc) !== bound) return;
+        }
+      }
+      if (!VO.web && blob.size > MAX_BYTES) return;
+      let key = docKeys.get(doc);
+      if (!key) { key = newKey(); bind(doc, key); }
+      // If another tab changed the saved file, keep this tab's recovery bytes separately.
+      if (bound?.key === key && (await VO.recent.get(key))?.version !== bound.version) {
+        if (!valid()) return;
+        openKeys.delete(key);
+        key = newKey();
+        bind(doc, key);
+      }
+      if (!valid()) return;
+      await VO.recent.setDraft(key, current.app, info.name, info.draftName, blob, info.lossState, VO.web ? valid : null);
+      if (!H.current || H.current() === doc) thumbLater(key);
+    } catch (e) { console.warn('autosave:', e); }
   }
   /** the user chose not to keep doc's changes (No in "Do you want to save the changes…?") */
   VO.discard = (doc) => {
     if (!doc) return;
     unsavedDocs.delete(doc);
     clearTimeout(timers.get(doc));
+    if (VO.web) {
+      timers.delete(doc);
+      browserFiles.delete(doc);
+      editVersions.set(doc, VO.editVersion(doc) + 1);
+    }
     const key = docKeys.get(doc);
     if (!key) return;
     docKeys.delete(doc);

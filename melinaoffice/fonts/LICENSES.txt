@@ -1,10 +1,15 @@
-Fonts in this folder: WOFF2 conversions, otherwise unmodified, of the files in
+Carlito, Caladea and Gelasio: WOFF2 conversions, otherwise unmodified, of the files in
 https://github.com/google/fonts/tree/51303ca9e8ac9dcea7b12d307ba568fd0e6fcfca/ofl
 (carlito, caladea, gelasio). Rebuilt by tools/fonts.py.
 
 Gelasio: Copyright 2022 The Gelasio Project Authors (https://github.com/SorkinType/Gelasio)
 Carlito: Copyright 2013 The Carlito Project Authors (https://github.com/googlefonts/carlito), with Reserved Font Name "Carlito"
 Caladea: Copyright 2012 The Caladea Project Authors (https://github.com/huertatipografica/Caladea)
+
+Computer Modern: unmodified KaTeX_Main WOFF2 files from https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/fonts/
+Copyright (c) 2009-2010, Design Science, Inc. (www.mathjax.org)
+Copyright (c) 2014-2018, Khan Academy (www.khanacademy.org),
+with Reserved Font Name KaTeX_Main.
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

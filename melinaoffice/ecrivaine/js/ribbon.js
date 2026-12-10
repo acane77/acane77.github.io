@@ -14,10 +14,10 @@
       setLanguage: 'language', deleteAllComments: 'delete', showComments: 'comment', compareDocs: 'compare', newWindow: 'newWindow', arrangeAll: 'arrangeAll', splitWindow: 'split',
       macros: 'macros', vbIde: 'vbIde', runForm: 'runForm', headingRows: 'headingRows', splitTable: 'splitTable', tableToText: 'tableToText', formulaDlg: 'fx', wordartEdit: 'editText', hfClose: 'close' },
     qat: ['save', { split: 'undo', menu: (r) => A().historyMenu(r, 'undo') }, { split: 'redo', menu: (r) => A().historyMenu(r, 'redo') }],
-    file: () => ['new', 'open', 'close', 'templates', 'fileSearch', '-', 'save', 'saveAs', 'saveWeb', 'webPreview', '-', 'properties', 'permission', 'links', '-', 'pageSetup', 'printPreview', 'print', 'exportPDF', 'sendMail', '-', 'optionsDlg', 'help', 'domConsole', ui.themeMenu(), ui.languageMenu(), 'about', '-', 'exitApp'],
+    file: () => ['new', 'open', 'close', 'templates', 'fileSearch', '-', 'save', 'saveAs', ...(window.VO?.downloadCommands || []), 'saveWeb', 'webPreview', '-', 'properties', 'permission', 'links', '-', 'pageSetup', 'printPreview', 'print', 'exportPDF', 'sendMail', '-', 'optionsDlg', 'help', 'domConsole', ui.themeMenu(), ui.languageMenu(), 'about', '-', 'exitApp'],
     tabs: [
       { id: 'home', label: '&Home', groups: [
-        { label: 'Clipboard', launcher: 'officeClipboard', items: [{ split: 'paste', size: 'large', menu: open(['paste', 'pasteSpecial', 'pasteHyperlink']) }, 'cut', 'copy', 'painter'] },
+        { label: 'Clipboard', launcher: 'officeClipboard', items: [{ split: 'paste', size: 'large', menu: open(ui.pasteOptions) }, 'cut', 'copy', 'painter'] },
         { label: 'Font', icon: 'font', launcher: 'fontDlg', items: [
           { row: [{ make: () => A().parts.font({ width: 130, id: 'rb-font' }) }, { make: () => A().parts.size({ width: 44, id: 'rb-size' }) }, 'growFont', 'shrinkFont', 'changeCase', 'clearFormats'] },
           { row: ['bold', 'italic', 'underline', 'strike', 'subscript', 'superscript', '|', { split: 'highlightBtn', menu: (r, b) => A().menus.highlight(r, b) }, { split: 'fontColorBtn', menu: (r, b) => A().menus.fontColor(r, b) }] }] },
@@ -49,6 +49,11 @@
       { id: 'references', label: 'Refe&rences', groups: [
         { label: 'Table of Contents', items: [{ cmd: 'indexTables', size: 'large', label: 'Table of Contents' }, 'updateTOC'] },
         { label: 'Footnotes', launcher: 'insertFootnote', items: [{ cmd: 'insertFootnoteNow', size: 'large', label: 'Insert Footnote' }, 'insertEndnoteNow', 'footnotes'] },
+        { label: 'Citations & Bibliography', items: [
+          { cmd: 'insertCitation', size: 'large' }, { cmd: 'citationsPane', size: 'large' },
+          { make: () => L.bibliography.stylePicker('ribbon') },
+          { drop: 'Bibliography', icon: 'toc', menu: rect => L.bibliography.gallery(rect) },
+        ] },
         { label: 'Captions', items: [{ cmd: 'insertCaption', size: 'large', label: 'Insert Caption' }, 'crossReference'] },
       ] },
       { id: 'mailings', label: 'Mailin&gs', groups: [

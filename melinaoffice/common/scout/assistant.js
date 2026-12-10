@@ -156,7 +156,7 @@
   };
   const ACT_OF = {};
   for (const [act, ids] of Object.entries(ON_COMMAND)) for (const id of ids.split(' ')) ACT_OF[id] = act;
-  const SAVES = /^(save|saveAs|saveWeb|exportPDF|exportCSV)$/;   // a file written after these is a save (after Print, a PDF is not)
+  const SAVES = /^(save|saveAs|saveDownload|saveWeb|exportPDF|exportCSV)$/;   // a file written after these is a save (after Print, a PDF is not)
   const WORK_MS = 400;   // the busy box shorter than this is no work to act out
   const ENTRANCES = /^(Show|Greeting|Hide|GoodBye)$/;
   let work = null, workDone = null, lastCmd = '';   // work: a promise that settles when the busy box goes

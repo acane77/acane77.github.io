@@ -35,7 +35,7 @@
     simsun: 0.5, nsimsun: 0.5, simhei: 0.5, kaiti: 0.5, fangsong: 0.5, dengxian: 0.5, 'microsoft yahei': 0.5, 'ms gothic': 0.5, 'ms mincho': 0.5 };
   R.spaceEm = (font) => SPACE_EM[L.fontKey(font)] || 0.25;
   /* Word's balanceSingleByteDoubleByteWidth draws an ASCII space as half a fullwidth em */
-  R.balanceSBCS = (d) => !!(d && d.settings && /<w:balanceSingleByteDoubleByteWidth[\s/>]/.test(d.settings.compatXML || ''));
+  R.balanceSBCS = (d) => D.layoutOn(d?.settings, 'balanceSingleByteDoubleByteWidth');
   /** LibreOffice BalanceCjkSpaces (tdf#88908): a normal space becomes half an ideographic em when the
       portion is CJK, or it touches another space, or it is the first or last character of the portion.
       A single space between Latin letters keeps the font's own width. Ideographic space is left alone. */
@@ -58,10 +58,41 @@
     flush();
     return parts;
   };
-  /** Extra letter-spacing (px) so one ASCII space advances half an em. Zero when the font's space is already that wide. */
-  R.halfEmSpace = (font, sz) => {
-    const add = 0.5 - R.spaceEm(font);
-    return add > 0.02 ? L.round(add * R.px(sz || 12), 2) : 0;
+  // These Japanese faces have fixed half/full-width advances in Word.
+  // Their proportional stand-ins can have a much narrower ASCII space.
+  const fixedJapanese = new Set(['ms gothic', 'ms mincho']);
+  R.spaceParts = function (text, font, cjk, balanced) {
+    if (fixedJapanese.has(L.fontKey(font))) {
+      return text.split(/( +|　+)/).filter(Boolean).map(part => ({
+        text: part, width: part[0] === ' ' ? 0.5 : part[0] === '　' ? 1 : undefined,
+      }));
+    }
+    if (!balanced) return [{ text }];
+    return R.balancedSpaceParts(text, cjk).map(part => ({ text: part.text, width: part.half ? 0.5 : undefined }));
+  };
+  const spaceAdvances = new Map();
+  let spaceProbe;
+  /** Signed letter-spacing correction for the glyph actually used by the CSS stack. */
+  R.spaceAdjustment = function (r, width) {
+    const ch = width === 1 ? '　' : ' ';
+    const font = r.font || 'Times New Roman';
+    const size = (r.sz || 12) * (r.vert === 'superscript' || r.vert === 'subscript' ? 0.65 : 1);
+    let advance = width === 1 ? 1 : R.spaceEm(font);
+    if (typeof document !== 'undefined') {
+      spaceProbe ||= document.createElement('canvas').getContext('2d');
+      if (spaceProbe) {
+        const css = `${r.i ? 'italic ' : ''}${r.b ? 'bold ' : ''}100px ${L.fontStack(font, r.fontEA)}`;
+        const key = ch + css;
+        let measured = spaceAdvances.get(key);
+        if (measured == null) {
+          spaceProbe.font = css;
+          measured = spaceProbe.measureText(ch).width / 100;
+          if (measured > 0 && document.fonts?.status !== 'loading') spaceAdvances.set(key, measured);
+        }
+        if (measured > 0) advance = measured;
+      }
+    }
+    return L.round((width - advance) * R.px(size), 2);
   };
   /** one fullwidth East Asian advance (ideographs and fullwidth punctuation, not halfwidth kana) */
   R.fullWidthChar = (ch) => {
@@ -388,6 +419,19 @@
     pc.className = 'pc';
     outer.appendChild(pc);
     const ls = R.lineSpec(pPr);
+    const layout = key => D.layoutOn(d.settings, key);
+    const autoHyphen = d.settings.autoHyphen && !pPr.noHyphen;
+    if (autoHyphen) {
+      pc.style.hyphens = 'auto';
+      pc.lang = d.settings.themeLang?.val || d.defaults?.rPr?.lang || 'en-US';
+    }
+    if (autoHyphen) pc.dataset.autoHyphen = '1';
+    else if (pPr.noHyphen) pc.style.hyphens = 'manual';
+    const justifyBreak = R.isJustified(pPr.jc) && pPr.jc !== 'distribute' && !layout('doNotExpandShiftReturn');
+    if (justifyBreak) pc.dataset.justifyBreak = '1';
+    if (ls.exact && layout('noExtraLineSpacing')) pc.dataset.exactLayout = ls.exact;
+    if (ctx.startPage && (ls.exact || ls.atLeast) && layout('suppressTopSpacing')) pc.dataset.topSpacing = ls.exact || ls.atLeast;
+    if (layout('ulTrailSpace')) pc.dataset.underlineTail = '1';
     const markR = D.rProps(d, p, null, tctx);
     pc.dataset.markSz = R.px(markR.sz || 12);   /* the ¶ drawn with formatting marks is the mark's size (R.layoutMarks) */
     /* paragraph box */
@@ -395,14 +439,16 @@
     const ind = pPr.ind || {};
     const l = ind.l || 0, r = ind.r || 0, fl = ind.fl || 0;
     const sp = pPr.sp || {};
-    let before = sp.bAuto ? 14 : sp.b || 0, after = sp.aAuto ? 14 : sp.a || 0;
+    const fixedAuto = layout('doNotUseHTMLParagraphAutoSpacing');
+    const autoBefore = fixedAuto ? 5 : 14, autoAfter = fixedAuto ? 10 : 14;
+    let before = sp.bAuto ? autoBefore : sp.b || 0, after = sp.aAuto ? autoAfter : sp.a || 0;
     /* auto spacing stays out from between paragraphs of one list, its numbering going on from one to the next at any
        level, as between the items of an HTML list; next to any other paragraph, another list's or one that restarts the
        numbering, it is 14 pt (Word 2016's prints, tmp/qp/auto) */
     const label = (q) => q && ctx.labels && ctx.labels.get(q.id);
     const oneList = (a, b) => { const la = label(a), lb = label(b); return !!(la && lb && la.abs === lb.abs && !lb.restarts); };
-    if (sp.bAuto && oneList(ctx.prev, p)) before = 0;
-    if (sp.aAuto && oneList(p, ctx.next)) after = 0;
+    if (!fixedAuto && sp.bAuto && oneList(ctx.prev, p)) before = 0;
+    if (!fixedAuto && sp.aAuto && oneList(p, ctx.next)) after = 0;
     if (pPr.contextual) {
       const sid = p.pPr.style || 'Normal';
       if (ctx.prev && (ctx.prev.pPr.style || 'Normal') === sid) before = 0;
@@ -416,7 +462,7 @@
     if (before && ctx.prev && !ctx.prevTbl && !ctx.frameEmpty && ctx.prev.t === 'p' && !R.cumulativeSpacing(d)) {
       const pp = D.pProps(d, ctx.prev, tctx);
       const ps = pp.sp || {};
-      let pa = ps.aAuto ? (oneList(ctx.prev, p) ? 0 : 14) : ps.a || 0;
+      let pa = ps.aAuto ? (!fixedAuto && oneList(ctx.prev, p) ? 0 : autoAfter) : ps.a || 0;
       if (pp.contextual && (ctx.prev.pPr.style || 'Normal') === (p.pPr.style || 'Normal')) pa = 0;
       before = Math.max(0, before - pa);
     }
@@ -525,6 +571,19 @@
     R.fillRuns(pc, p, from, to, ctx, pPr, ls, tctx, runLine);
     /* quarter-em between East Asian text and Latin letters or digits (Word's autoSpaceDE / autoSpaceDN) */
     R.applyAutoSpace(pc, pPr, ctx);
+    if (layout('applyBreakingRules')) R.ethiopicBreaks(pc);
+    if (ctx.endHyphen) {
+      const tail = [...pc.children].findLast(el => el.dataset.o != null && el.firstChild?.nodeType === 3);
+      if (tail) {
+        const hyphen = document.createElement('span');
+        hyphen.style.cssText = tail.style.cssText;
+        hyphen.textContent = '‐';
+        hyphen.contentEditable = 'false';
+        hyphen.className = 'layout-hyphen';
+        hyphen.setAttribute('aria-hidden', 'true');
+        tail.after(hyphen);
+      }
+    }
     /* Justified and distributed lines squeeze fullwidth punctuation (down to half an em)
        before wrapping, which is why a line left alignment would break still fits here. */
     if ((pPr.jc === 'distribute' || pPr.jc === 'both') && ctx.contentWidth && R.fitDistribute(pc, ctx.contentWidth - R.px((l || 0) + (r || 0) + (fl > 0 ? fl : 0)), pPr.jc, d)) {
@@ -702,6 +761,117 @@
     }
     el.after(right);
   }
+  // Add render-only break controls before Ethiopic punctuation and keep it
+  // with the following text. The document and caret offsets stay intact.
+  R.ethiopicBreaks = function (pc) {
+    for (const span of [...pc.children]) {
+      const tn = autoText(span);
+      if (!tn || tn !== span.firstChild || span.childNodes.length !== 1 || span.dataset.o == null) continue;
+      const indices = [...tn.data.matchAll(/[\u1361-\u1368]/g)].map(m => m.index);
+      for (const at of indices.reverse()) {
+        if (at + 1 < span.firstChild.length) splitSpanAt(span, at + 1);
+        if (at) splitSpanAt(span, at);
+        const punctuation = at ? span.nextElementSibling : span;
+        const opportunity = document.createElement('wbr');
+        const join = document.createElement('span');
+        join.textContent = '\u2060';
+        join.className = 'layout-join';
+        join.contentEditable = 'false';
+        join.setAttribute('aria-hidden', 'true');
+        punctuation.before(opportunity);
+        punctuation.after(join);
+      }
+    }
+  };
+
+  // Use the actual wrapped lines for formatting that depends on a line's
+  // contents. A range keeps this pass independent of text run boundaries.
+  R.finishCompatLines = function (frag, scale) {
+    const pc = frag.firstChild;
+    const checkTail = !pc.dataset.underlineTail && [...pc.querySelectorAll('[style*="text-decoration-line"]')]
+      .some(span => span.style.textDecorationLine.includes('underline') && /[ \u00a0\u3000]/.test(span.textContent));
+    const justify = pc.dataset.justifyBreak && pc.querySelector('.soft-break');
+    const exact = +pc.dataset.exactLayout || 0, top = +pc.dataset.topSpacing || 0;
+    if (!checkTail && !justify && !exact && !top) return;
+    const lines = [], range = document.createRange();
+    let line, prev, forced = true;
+    for (const el of pc.children) {
+      if (el.nodeName === 'BR') {
+        if (line && el.classList.contains('soft-break')) line.soft = true;
+        forced = true;
+        continue;
+      }
+      const tn = autoText(el);
+      if (!tn || tn !== el.firstChild || el.childNodes.length !== 1 || el.dataset.o == null) continue;
+      const natural = autoFontPx(el) * R.lineFactor(el.style.fontFamily.split(',')[0].replace(/["']/g, '').trim());
+      for (let i = 0; i < tn.length; i++) {
+        if (tn.data[i] === '\n') { if (line) line.soft = true; forced = true; continue; }
+        range.setStart(tn, i); range.setEnd(tn, i + 1);
+        const r = range.getClientRects()[0];
+        if (!r?.height) continue;
+        if (forced || r.top >= line.bottom - 0.5 || (r.left < prev.left - 1 && r.top > prev.top + 0.5)) {
+          line = { items: [], bottom: r.bottom, natural: 0 };
+          lines.push(line);
+          forced = false;
+        }
+        prev = r;
+        line.bottom = Math.max(line.bottom, r.bottom);
+        line.natural = Math.max(line.natural, natural || r.height / scale);
+        line.items.push({ el, i, r, blank: /[ \u00a0\u3000]/.test(tn.data[i]), wordGap: tn.data[i] === ' ' });
+      }
+    }
+    const changes = new Map();
+    const set = (item, css) => {
+      if (!changes.has(item.el)) changes.set(item.el, new Map());
+      const perChar = changes.get(item.el);
+      perChar.set(item.i, Object.assign(perChar.get(item.i) || {}, css));
+    };
+    const bounds = justify && pc.getBoundingClientRect();
+    let trimTop = 0;
+    for (const [index, ln] of lines.entries()) {
+      const first = ln.items.findIndex(item => !item.blank);
+      const last = ln.items.findLastIndex(item => !item.blank);
+      if (checkTail) for (const item of ln.items.slice(last + 1)) {
+        const deco = item.el.style.textDecorationLine;
+        if (deco.includes('underline')) set(item, { textDecorationLine: deco.replace('underline', '').trim() || 'none' });
+      }
+      if (justify && ln.soft && first >= 0 && last > first) {
+        const kept = ln.items.slice(first, last + 1);
+        const gaps = kept.filter(item => item.wordGap);
+        if (gaps.length) {
+          const edge = getComputedStyle(pc).direction === 'rtl' ? Math.min(...kept.map(it => it.r.left)) - bounds.left : bounds.right - Math.max(...kept.map(it => it.r.right));
+          const extra = Math.max(0, edge / scale - 0.25) / gaps.length;
+          for (const item of gaps) set(item, { wordSpacing: `${(parseFloat(getComputedStyle(item.el).wordSpacing) || 0) + extra}px` });
+        }
+      }
+      const extra = Math.max(0, exact - ln.natural);
+      if (index === 0 && top) trimTop = Math.max(0, top - ln.natural);
+      const shift = index === 0 && trimTop ? trimTop / 2 : -extra / 2;
+      if (shift) for (const item of ln.items) set(item, { position: 'relative', top: `${(parseFloat(item.el.style.top) || 0) + shift}px` });
+    }
+    if (trimTop) {
+      // Stop the negative margin from collapsing through the paragraph box.
+      if (!frag.style.paddingTop) frag.style.paddingTop = '0.01px';
+      pc.style.marginTop = `-${trimTop}px`;
+    }
+    // Split only when the changes differ, keeping the browser's shaping
+    // across uninterrupted text and retaining the model's UTF-16 offsets.
+    for (const [el, perChar] of changes) {
+      const apply = (span, rule) => { if (rule) Object.assign(span.style, rule); };
+      const right = el.firstChild.length;
+      let rule = perChar.get(right - 1), signature = JSON.stringify(rule);
+      for (let i = right - 1; i > 0; i--) {
+        const next = perChar.get(i - 1), nextSignature = JSON.stringify(next);
+        if (nextSignature === signature) continue;
+        splitSpanAt(el, i);
+        apply(el.nextElementSibling, rule);
+        rule = next;
+        signature = nextSignature;
+      }
+      apply(el, rule);
+    }
+  };
+
   /** The gap follows one character. Letter-spacing sits in that character's box, so a selection
       paints across it; a margin would leave a hole in the highlight. */
   function autoSpaceGap(el, at, gap) {
@@ -834,6 +1004,7 @@
     const open = ctx.openCmts ? new Set(ctx.openCmts) : new Set();
     let fieldDepth = ctx.fieldStack ? ctx.fieldStack.slice() : [];
     const markup = ctx.markup || 'markup';
+    const balance = R.balanceSBCS(d);
     const items = p.runs;
     const controls = (p.pPr.sdts || []).slice();
     const controlSpan = el => { const c = controls.at(-1); if (c && !c.converted && c.type === 'checkbox') { el.dataset.control = c.key; el.style.cursor = 'pointer'; el.title = c.name; } };
@@ -958,10 +1129,12 @@
         if (r.font && /^symbol$/i.test(r.font)) text = text.replace(/[\u0020-\u00ff\uf020-\uf0ff]/g, (c) => L.mapSymbolChar(c, 'Symbol'));
         /* Word does not let a run of spaces in a larger font raise the line: draw it at the line's
            text size and keep its width with letter spacing */
+        let blankTracking = 0;
         if (/^ +$/.test(text) && r.sz && !r.u && !r.highlight && !r.shd) {
           if (maxTextSz === undefined) { maxTextSz = 0; for (const t2 of p.runs) if (t2.t === 'text' && /\S/.test(t2.text)) maxTextSz = Math.max(maxTextSz, D.rProps(d, p, t2, tctx).sz || 0); }
           if (maxTextSz && r.sz > maxTextSz + 0.5) {
-            extra += `;letter-spacing:${L.round(R.px((r.sz - maxTextSz) * R.spaceEm(r.font)), 2)}px`;
+            blankTracking = L.round(R.px((r.sz - maxTextSz) * R.spaceEm(r.font)), 2);
+            extra += `;letter-spacing:${blankTracking}px`;
             r = Object.assign({}, r, { sz: maxTextSz });
           }
         }
@@ -975,28 +1148,33 @@
         for (const piece of pieces) {
           const ea = piece.ea && !!r.fontEA;
           const rr = ea ? Object.assign({}, r, { font: r.fontEA, eaText: true }) : (distinct ? Object.assign({}, r, { fontEA: undefined }) : r);
-          const lang = ea && r.langEA ? r.langEA : !ea && r.lang && !/^en/i.test(r.lang) ? r.lang : '';
-          /* "balance single-byte and double-byte characters": each qualifying ASCII space is half a
-             fullwidth em (LibreOffice BalanceCjkSpaces). That includes the spaces after a heading
-             number, which share a run with the digits, not only a run of nothing but spaces.
-             Letter-spacing keeps the extra inside the space, so a selection stays continuous.
-             word-spacing:0 keeps the paragraph's justified-space shrink off this advance. */
-          const parts = R.balanceSBCS(d) ? R.balancedSpaceParts(piece.text, ea) : [{ text: piece.text, half: false }];
+          const lang = ea ? r.langEA || '' : r.lang || '';
+          // Keep the correction inside each space so selection remains continuous.
+          const parts = R.spaceParts(piece.text, rr.font, ea, balance);
           for (const part of parts) {
+            const display = D.layoutOn(d.settings, 'doNotLeaveBackslashAlone') ? part.text.replace(/\\/g, '¥') : part.text;
             let pieceExtra = extra;
-            if (part.half) {
-              pieceExtra += ';word-spacing:0';
-              const gap = R.halfEmSpace(rr.font, rr.sz);
-              if (gap) pieceExtra += `;letter-spacing:${gap}px`;
+            if (part.width) {
+              const gap = R.spaceAdjustment(rr, part.width);
+              if (balance && part.width === 0.5) pieceExtra += ';word-spacing:0';
+              if (gap) pieceExtra += `;letter-spacing:${L.round((blankTracking || R.px(rr.spacing || 0)) + gap, 2)}px`;
+            }
+            const underlinedEA = rr.u && rr.u !== 'none' && L.hasEAText(part.text, zh) && pPr.textAlign !== 'baseline' && D.layoutOn(d.settings, 'spaceForUL');
+            if (underlinedEA && !rr.vert) {
+              const extraPt = Math.max((rr.sz || 12) * 0.03, /^ja/i.test(rr.langEA || rr.lang || d.settings.themeLang?.eastAsia || '') ? 1.55 : 2);
+              const natural = R.px((rr.sz || 12) * R.lineFactor(rr.font) * (Number(mult) || 1));
+              const line = mult?.grid ? R.gridLine(mult.grid, mult.mult, rr.sz || 12, rr.font) : natural;
+              const shift = R.px(extraPt) / 2;
+              pieceExtra += `;line-height:${line + 2 * shift}px;vertical-align:-${shift}px;position:relative;top:-${shift}px;text-underline-offset:calc(0.12em + ${R.px(extraPt)}px)`;
             }
             const css = R.runCSS(rr, mult, ctx.dkPara ? { autoWhite: true, key: 'w' } : null) + pieceExtra;
             const clsS = cls.join(' ') + (lang ? '|' + lang : '');
             if (lastSpan && lastCss === css + '|' + clsS && +lastSpan.dataset.o + +lastSpan.dataset.n === at) {
-              lastSpan.firstChild.appendData(part.text);
+              lastSpan.firstChild.appendData(display);
               lastSpan.dataset.n = +lastSpan.dataset.n + part.text.length;
             } else {
               el = document.createElement('span');
-              el.appendChild(document.createTextNode(part.text));
+              el.appendChild(document.createTextNode(display));
               el.style.cssText = css;
               if (cls.length) el.className = cls.join(' ');
               el.dataset.o = at;
@@ -1031,6 +1209,7 @@
           el = document.createElement('br');
           /* Chromium sizes a line by its block, not by a <br>: R.lineBoxes gives this style to the line it ends */
           el.style.cssText = R.runCSS(r, mult);
+          el.className = 'soft-break';
         }
       } else if ((it.t === 'img' || it.t === 'shape' || it.t === 'group' || it.t === 'chart') && it.float) {
         if (!L.drawing) continue;
@@ -1296,7 +1475,7 @@
   /** documents saved with Word 97 spacing rules add space after and space before together */
   /* "Don't use HTML paragraph auto spacing" adds space after and before together, up to Word 2010's compatibility
      mode (14); in Word 2013's (15) they collapse to the larger even so (Word 2016's prints) */
-  R.cumulativeSpacing = (d) => { const c = d.settings && d.settings.compatXML; return !!c && (d.settings.compat || 12) < 15 && /doNotUseHTMLParagraphAutoSpacing(?![^>]*w:val="(0|false)")/.test(c); };
+  R.cumulativeSpacing = (d) => (d.settings?.compat || 12) < 15 && D.layoutOn(d.settings, 'doNotUseHTMLParagraphAutoSpacing');
   /** an empty paragraph that only ends a section, the next going on continuously on the same paper: on the page Word
       gives it no room at all, neither a line nor its spacing, in every compatibility mode (Word 2016's prints) */
   R.bareSectBreak = (d, p, view) => {
@@ -1305,7 +1484,7 @@
     return nx.type === 'continuous' && Math.abs(nx.pgW - p.sect.pgW) < 1 && Math.abs(nx.pgH - p.sect.pgH) < 1;
   };
   /** snap lines inside tables to the document grid. Omitted, or val 0/false/off, means the cell uses its own spacing. */
-  R.adjustLineHeightInTable = (d) => { const c = d && d.settings && d.settings.compatXML; return !!c && /<w:adjustLineHeightInTable\b(?![^>]*\bw:val="(?:0|false|off)")/.test(c); };
+  R.adjustLineHeightInTable = (d) => D.layoutOn(d?.settings, 'adjustLineHeightInTable');
   R.layoutTabs = function (outer, p, ctx, colLeftClient, scale, colWidthPx) {
     const tabs = outer.querySelectorAll('.tb');
     if (!tabs.length) return;

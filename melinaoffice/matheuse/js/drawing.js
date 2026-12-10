@@ -488,7 +488,7 @@
     G().syncObjects(true);
   };
   DR.contextMenu = function (e, d) {
-    const items = ['cut', 'copy', 'paste', '-'];
+    const items = ['cut', 'copy', 'paste', ui.pasteSpecialSubmenu(), '-'];
     if (d.kind === 'chart') items.push({ label: 'Chart &Type...', run: () => L.chartWizard.typeMenu({ x: e.clientX, y: e.clientY }) }, { label: '&Chart Options...', run: () => L.chartWizard.open({ edit: d }) }, '-');
     if (d.kind === 'shape') items.push({ label: 'Edit Te&xt', run: () => DR.editText(d) }, '-');
     items.push({ label: 'O&rder', sub: [{ label: 'Bring to Fr&ont', run: () => DR.order('front') }, { label: 'Send to Bac&k', run: () => DR.order('back') }, { label: 'Bring &Forward', run: () => DR.order('forward') }, { label: 'Send &Backward', run: () => DR.order('backward') }] }, { label: 'Assign Macro...', disabled: true }, '-',

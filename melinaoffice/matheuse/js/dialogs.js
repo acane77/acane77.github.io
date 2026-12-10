@@ -640,7 +640,7 @@
   };
 
   /* ================================================================ Save As */
-  D.saveAs = function () {
+  D.saveAs = function (download = false) {
     const b = A().books[A().cur];
     const base = b.name.replace(/\.[^.]+$/, '');
     const types = [['xlsx', L.N('Microsoft Office Excel Workbook (*.xlsx)')], ['xlsm', L.N('Excel Macro-Enabled Workbook (*.xlsm)')], ['xltx', L.N('Template (*.xltx)')], ['xltm', L.N('Macro-Enabled Template (*.xltm)')], ['xmlss', L.N('XML Spreadsheet 2003 (*.xml)')], ['csv', L.N('CSV (Comma delimited) (*.csv)')], ['txt', L.N('Text (Tab delimited) (*.txt)')], ['html', L.N('Web Page (*.htm)')], ['pdf', L.N('PDF (*.pdf)')]];
@@ -661,13 +661,15 @@
       } }], { left: r.left, bottom: r.bottom });
     };
     const loc = ui.saveLocation();
-    return ui.dialog({ title: 'Save As', width: loc ? 520 : 460, body: h('div', { class: 'col' }, ui.field('File &name:', name), loc && loc.el, ui.field('Save as &type:', ui.select(types, type, (v) => { type = v; })), loc ? null : h('div', { class: 'tp-note', text: 'Your browser asks where to save the file, or saves it to the Downloads folder.' })),
+    let saving;
+    const dialog = ui.dialog({ title: 'Save As', width: loc ? 520 : 460, body: h('div', { class: 'col' }, ui.field('File &name:', name), loc && loc.el, ui.field('Save as &type:', ui.select(types, type, (v) => { type = v; })), loc ? null : h('div', { class: 'tp-note', text: VO.saveDestinationNote(download) })),
       buttons: [{ label: 'Too&ls', onClick: (close, button) => { tools(button); return false; } }, { label: '&Save', primary: true, onClick: () => {
         const ext = { xmlss: 'xml', html: 'htm' }[type] || type;
         const n = (name.value.trim() || base).replace(/\.(xlsx|xlsm|xltx|xltm|xml|csv|txt|htm|html|pdf)$/i, '') + '.' + ext;
-        b.password = pw.open || undefined;
-        A().saveAs(type, n, loc && loc.uri());
-      } }, { label: 'Cancel' }] }).done;
+        if (!VO.web) b.password = pw.open || undefined;
+        saving = A().saveAs(type, n, loc && loc.uri(), { browser: true, download, password: pw.open || undefined });
+      } }, { label: 'Cancel' }] });
+    return VO.web ? dialog.done.then(() => saving || false) : dialog.done;
   };
 
   /* ================================================================ Properties */
@@ -800,7 +802,7 @@
       calc.iterateCount = Math.max(1, Math.min(32767, parseInt(iterN.value, 10) || 100));
       calc.iterateDelta = num(iterD.value, 0.001);
       o.userName = uname.value; o.sheetsInNew = Math.round(nSheets.get()); o.defaultFont = dfont.value; o.defaultSize = +dsize.value;
-      if (book && (pwOpen.value || '') !== (book.password || '')) { book.password = pwOpen.value || undefined; book.dirty = true; }
+      if (book && (pwOpen.value || '') !== (book.password || '')) { book.password = pwOpen.value || undefined; book.dirty = true; if (window.VO?.web) VO.changed(book); }
       A().applyOpts();
       if (look) look.apply();
       if (calc.mode !== 'manual') A().calculateNow();

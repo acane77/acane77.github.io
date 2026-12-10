@@ -144,11 +144,11 @@
   /** Edit ▸ Paste from the menu: internal clipboard, else the system clipboard if readable */
   CL.pasteCommand = async function (opts) {
     if (L.drawing && L.drawing.clipboard) { L.drawing.pasteObject(); return; }
-    if (clip) { CL.pasteInternal(opts || {}); return; }
+    if (clip) { if (opts && (opts.textOnly || opts.matchFormatting)) pasteText(clip.text || ''); else CL.pasteInternal(opts || {}); return; }
     try {
       if (navigator.clipboard && navigator.clipboard.read) {
         const items = await navigator.clipboard.read();
-        for (const item of items) if (item.types.includes('text/html')) {
+        if (!(opts && (opts.textOnly || opts.matchFormatting))) for (const item of items) if (item.types.includes('text/html')) {
           const html = await (await item.getType('text/html')).text();
           if (clipboardTable(html)) { pasteHTML(html); return; }
         }

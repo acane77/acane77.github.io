@@ -229,6 +229,15 @@
     return el;
   };
   ui.contextMenu = (e, items) => { e.preventDefault(); ui.openMenu(items, { x: e.clientX, y: e.clientY }); };
+  ui.pasteOptions = () => [
+    { label: 'Paste Options:', disabled: true },
+    { cmd: 'pasteKeepSource' },
+    { cmd: 'pasteMatchFormatting' },
+    { cmd: 'pasteTextOnly' },
+    '-',
+    { cmd: 'pasteSpecial' },
+  ];
+  ui.pasteSpecialSubmenu = () => ({ label: 'Paste Special', sub: ui.pasteOptions });
   if (typeof document !== 'undefined') {
     document.addEventListener('pointerdown', (e) => {
       if (!openStack.length) return;
@@ -1297,6 +1306,7 @@
     const body = h('div', { class: 'dlg-body' });
     if (opts.body) body.appendChild(opts.body);
     const foot = h('div', { class: 'dlg-foot' });
+    let pageTitle;
     /* a sidebar window, and only when the body is the side list: the glass column is the window's
        left edge (Finder), and the pages and buttons stay in the right column. */
     const sideList = opts.sidebar && opts.body && opts.body.classList && opts.body.classList.contains('tabs-side') ? opts.body : null;
@@ -1321,13 +1331,14 @@
       const pick = h('button', { class: 'dlg-side-pick', type: 'button', 'aria-haspopup': 'menu' }, pickLbl, h('span', { class: 'dd-arrow' }));
       /* the list is moved out of the tab root into the window's left edge, so keep the buttons themselves */
       const pageBtns = [...sideList.querySelectorAll('.tabs-head .tab')];
-      const syncPick = () => {
+      pageTitle = h('h2', { class: 'dlg-page-title' });
+      const syncPageTitle = () => {
         const on = pageBtns.find((b) => b.classList.contains('on'));
-        pickLbl.textContent = on ? on.textContent : '';
+        pageTitle.textContent = pickLbl.textContent = on ? on.textContent : '';
       };
       const origSel = sideList.select;
-      sideList.select = (i) => { origSel(i); syncPick(); };
-      syncPick();
+      sideList.select = (i) => { origSel(i); syncPageTitle(); };
+      syncPageTitle();
       pick.addEventListener('click', () => {
         const box = pick.getBoundingClientRect();
         ui.openMenu(pageBtns.map((b, i) => ({ label: b._pageLabel || b.textContent, run: () => sideList.select(i), checked: () => b.classList.contains('on') })), { left: box.left, bottom: box.bottom });
@@ -1336,7 +1347,7 @@
       dlg.classList.toggle('dlg-side-narrow', narrowNow());
       /* the page button lives in the title, so a look can put it on the caption's second row */
       titleBar.appendChild(h('div', { class: 'dlg-side-bar' }, pick));
-      dlg.append(titleBar, h('div', { class: 'dlg-split' }, sideList.querySelector('.tabs-side-glass'), h('div', { class: 'dlg-pane' }, body, foot)));
+      dlg.append(titleBar, h('div', { class: 'dlg-split' }, sideList.querySelector('.tabs-side-glass'), h('div', { class: 'dlg-pane' }, pageTitle, body, foot)));
     } else dlg.append(titleBar, body, foot);
     overlay.appendChild(dlg);
     (document.fullscreenElement || document.body).appendChild(overlay);   // over a slide show, which is full screen
@@ -1382,15 +1393,17 @@
       syncActive(entry);
     });
     /* drag */
-    titleBar.addEventListener('pointerdown', (e) => {
-      if (e.target.closest('button') || opts.isToolBoxWindow) return;
+    const dragWindow = (e) => {
+      if (e.button !== 0 || e.target.closest('button') || opts.isToolBoxWindow) return;
+      const handle = e.currentTarget;
       const sx = e.clientX, sy = e.clientY, ox = dlg.offsetLeft, oy = dlg.offsetTop;
-      titleBar.setPointerCapture(e.pointerId);
       const mv = (ev) => { const w = dlg.offsetWidth; dlg.style.left = L.clamp(ox + ev.clientX - sx, -w + 60, window.innerWidth - 60) + 'px'; dlg.style.top = L.clamp(oy + ev.clientY - sy, 0, window.innerHeight - 30) + 'px'; };
-      const up = () => { titleBar.removeEventListener('pointermove', mv); titleBar.removeEventListener('pointerup', up); };
-      titleBar.addEventListener('pointermove', mv);
-      titleBar.addEventListener('pointerup', up);
-    });
+      handle.setPointerCapture(e.pointerId);
+      handle.addEventListener('pointermove', mv);
+      handle.addEventListener('lostpointercapture', () => handle.removeEventListener('pointermove', mv), { once: true });
+    };
+    titleBar.addEventListener('pointerdown', dragWindow);
+    if (pageTitle) pageTitle.addEventListener('pointerdown', dragWindow);
     if (opts.resizeable) attachDialogResize(dlg, opts);
     let rememberPlace = null;
     if (dialogPlaceOn(opts)) {
@@ -1847,17 +1860,20 @@
     const head = h('div', { class: 'tabs-head', role: 'tablist' });
     if (side) head.setAttribute('aria-orientation', 'vertical');
     const bodies = h('div', { class: 'tabs-body' });
+    /* the glass is a shell around the list. Overflow on the blurred element paints a solid fill, as with a menu. */
+    const el = h('div', { class: 'tabs' + (side ? ' tabs-side' : '') }, side ? h('div', { class: 'tabs-side-glass' }, head) : head, bodies);
     const btns = tabs.map((t, i) => {
       const b = h('button', { type: 'button', class: 'tab', role: 'tab', html: ampHTML(t.label) });
       b._pageLabel = t.label;
-      b.addEventListener('click', () => sel(i));
+      b.addEventListener('click', () => el.select(i));
       head.appendChild(b);
       t.body.classList.add('tab-pane');
       bodies.appendChild(t.body);
       return b;
     });
     function sel(i) { btns.forEach((b, k) => { b.classList.toggle('on', k === i); b.setAttribute('aria-selected', String(k === i)); tabs[k].body.hidden = k !== i; }); if (tabs[i].onShow) tabs[i].onShow(); }
-    sel(active || 0);
+    el.select = sel;
+    el.select(active || 0);
     if (side) head.addEventListener('keydown', (e) => {
       if (e.altKey || e.ctrlKey || e.metaKey || !btns.length) return;
       const cur = Math.max(0, btns.findIndex((b) => b.classList.contains('on')));
@@ -1868,12 +1884,9 @@
       else if (e.key === 'End') next = btns.length - 1;
       else return;
       e.preventDefault();
-      if (next !== cur) sel(next);
+      if (next !== cur) el.select(next);
       btns[next].focus();
     });
-    /* the glass is a shell around the list. Overflow on the blurred element paints a solid fill, as with a menu. */
-    const el = h('div', { class: 'tabs' + (side ? ' tabs-side' : '') }, side ? h('div', { class: 'tabs-side-glass' }, head) : head, bodies);
-    el.select = sel;
     return el;
   };
   ui.field = (label, ctl, o) => {

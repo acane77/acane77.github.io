@@ -784,12 +784,14 @@
        what it moved, so this step's snapshot and the drag's own never interleave */
     if (L.ui && L.ui.dragging && L.ui.dragging()) L.ui.dragCancel();
     const now = Date.now();
-    if (coalesceKey && H._key === coalesceKey && now - H._t < 1200) { H._t = now; H.dirty = true; return; }
+    H.dirty = true;
+    // Notify the browser before the edit, without waiting for the debounced thumbnail event.
+    if (window.VO?.web) VO.changed(L.pres);
+    if (coalesceKey && H._key === coalesceKey && now - H._t < 1200) { H._t = now; return; }
     H._key = coalesceKey || null; H._t = now;
     H.undo.push({ label: label || N('Edit'), snap: H.snapshot(), sel: L.ed ? L.ed.saveSel() : null });
     if (H.undo.length > H.limit) H.undo.shift();
     H.redo.length = 0;
-    H.dirty = true;
     H.lastLabel = label || 'Edit';
   };
   H.breakCoalesce = () => { H._key = null; };

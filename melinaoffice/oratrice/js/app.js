@@ -61,7 +61,7 @@
   function buildMenus() {
     const autoShapeSub = (group) => ({ custom: (close) => shapeGrid(L.geom.MENU[group], close) });
     const menus = [
-      { label: '&File', items: () => ['new', 'open', 'close', '-', 'save', 'saveAs', 'saveWeb', '-', 'pageSetup', 'printPreview', 'print', 'exportPDF', '-', 'properties', ...((r) => (r.length ? ['-', ...r] : []))(window.VO ? VO.recentMenuItems(4) : []), '-', 'exitApp'] },
+      { label: '&File', items: () => ['new', 'open', 'close', '-', 'save', 'saveAs', ...(window.VO?.downloadCommands || []), 'saveWeb', '-', 'pageSetup', 'printPreview', 'print', 'exportPDF', '-', 'properties', ...((r) => (r.length ? ['-', ...r] : []))(window.VO ? VO.recentMenuItems(4) : []), '-', 'exitApp'] },
       { label: '&Edit', items: ['undo', 'redo', '-', 'cut', 'copy', 'officeClipboard', 'paste', 'pasteSpecial', '-', 'clear', 'selectAll', 'duplicate', 'deleteSlide', '-', 'find', 'replace'] },
       {
         label: '&View', items: () => ['viewNormal', 'viewSorter', 'showFromStart', 'viewNotes', '-',
@@ -472,42 +472,55 @@
   };
   A.save = async function () {
     if (!A.saved) return A.saveAs();
-    return A.exportAs(A.fileType || 'pptx', A.fileName);
+    return A.exportAs(A.fileType || 'pptx', A.fileName, undefined, { browser: true });
   };
-  A.saveAs = function () {
+  A.saveAs = function (download = false) {
     return new Promise(resolve => {
       let writing = false;
-      const dialog = L.dlg.saveAs(async (name, type, folder) => { writing = true; resolve(await A.exportAs(type, name, folder)); });
+      const dialog = L.dlg.saveAs(async (name, type, folder) => { writing = true; resolve(await A.exportAs(type, name, folder, { browser: true, download })); }, download);
       dialog.done.then(() => { if (!writing) resolve('declined'); });
     });
   };
-  A.exportAs = async function (type, name, folder) {
+  A.exportAs = async function (type, name, folder, options = {}) {
     name = name || A.fileName;
     if (TE.active()) TE.sync();
     if (L.panes.left.tab === 'outline') L.panes.left.commitOutline();
+    const pres = L.pres;
+    const browser = VO.web && options.browser;
+    if (browser && !VO.beginBrowserSave(pres)) return 'declined';
     try {
-      if (L.pres.macros && L.pres.macros.length && !/^(pptx|pptm|ppsx|ppsm|potx|potm)$/.test(type)) {
+      const version = VO.editVersion(pres);
+      if (pres.macros && pres.macros.length && !/^(pptx|pptm|ppsx|ppsm|potx|potm)$/.test(type)) {
         const keep = await ui.msg('The macros in this presentation cannot be stored in this file type. Save as a PowerPoint presentation to keep them.', { icon: 'warn', title: 'Macros', buttons: [L.t('Save anyway'), L.t('Cancel')] });
         if (keep !== 0) return 'declined';
       }
       let blob, ext = type;
-      if (/^(pptx|pptm|ppsx|ppsm|potx|potm)$/.test(type)) blob = await L.pptx.write(L.pres, { format: type });
+      if (/^(pptx|pptm|ppsx|ppsm|potx|potm)$/.test(type)) blob = await L.pptx.write(pres, { format: type });
       else if (type === 'html') blob = await A.buildWebPage();
       else if (type === 'png') blob = await A.slideToPNG(E.slide() || L.pres.slides[0], Math.round(L.pres.W * 2.6667));
       else if (type === 'pdf') blob = await A.buildPDF('slides');
       else if (type === 'txt') blob = new Blob([A.outlineText()], { type: 'text/plain' });
       ui.busy(false);
       if (!blob) return;
-      const losses = L.opc.formats[type] ? await ui.compatibility(L.pres, blob.dropped) : [];
+      const losses = L.opc.formats[type] ? await ui.compatibility(pres, blob.dropped) : [];
       if (losses === null) return 'declined';
-      const r = await L.saveFile(`${name}.${ext}`, blob, folder ? { folder } : undefined);
-      if (r === 'saved') L.opc.acknowledge(L.pres, losses);
-      if (r === 'saved' && /^(pptx|pptm|ppsx|ppsm|potx|potm)$/.test(type)) { A.fileName = name; A.fileType = type; A.saved = true; A.updateTitle(); L.hist.dirty = false; A.status(L.t('Saved {0}', `${name}.${ext}`)); if (window.VO) VO.saved(`${name}.${ext}`, blob, L.pres); }
-      return r;
+      const output = `${name}.${ext}`;
+      const adopt = !!L.opc.formats[type];
+      const r = await VO.writeSaveOutput(output, blob, { browser, download: options.download, folder, doc: pres, adopt, downloadOnly: !adopt, version });
+      if (r === 'saved') L.opc.acknowledge(pres, losses);
+      if (r === 'saved' && adopt && pres === L.pres) {
+        A.fileName = name; A.fileType = type; A.saved = true; A.updateTitle();
+        if (!browser || VO.editVersion(pres) === version) L.hist.dirty = false;
+        A.status(L.t('Saved {0}', output));
+        if (!browser) VO.saved(output, blob, pres);
+      }
+      return browser && !adopt && r === 'saved' ? 'exported' : r;
     } catch (e) {
       ui.busy(false);
       console.error(e);
       ui.msg(L.t('The file could not be saved: {0}', e.message || e), { icon: 'error' });
+    } finally {
+      if (browser) VO.endBrowserSave(pres);
     }
   };
   A.outlineText = function () {
@@ -703,6 +716,7 @@ addEventListener('resize',fit);fit();show(0);<\/script></body></html>`], { type:
     /* restoreSel runs from the history event */
   }
   L.bus.on('history', (entry) => {
+    if (window.VO?.web) L.hist.dirty = true;
     if (E.view === 'master') E.buildMaster();
     E.restoreSel(entry.sel);
     A.slideSel = new Set([E.idx]);
@@ -1841,6 +1855,16 @@ addEventListener('resize',fit);fit();show(0);<\/script></body></html>`], { type:
     }
   };
   A.paste = function () { if (A.clip) A.pasteItem(A.clip); };
+  A.pasteTextOnly = async function () {
+    const insert = (text) => {
+      if (!text) return;
+      if (TE.active()) { L.hist.push(L.N('Paste')); TE.insertText(text); }
+      else A.pasteText(text);
+    };
+    if (A.clip) { insert(A.clip.text || ''); return; }
+    try { if (navigator.clipboard && navigator.clipboard.readText) insert(await navigator.clipboard.readText()); }
+    catch (e) { /* reading the clipboard is often blocked */ }
+  };
   A.pasteItem = function (c) {
     if (!c) return;
     if (c.kind === 'text') {
@@ -2057,7 +2081,7 @@ addEventListener('resize',fit);fit();show(0);<\/script></body></html>`], { type:
   /* ================= context menus ================= */
   A.contextShape = function (e) {
     const s = E.primary();
-    const items = ['cut', 'copy', 'paste', '-'];
+    const items = ['cut', 'copy', 'paste', ui.pasteSpecialSubmenu(), '-'];
     if (s && s.type === 'wordart') items.push('wordartEdit', 'wordartGallery');
     else if (s && s.type === 'chart') items.push('editChart');
     else if (s && (s.tx || s.type === 'shape')) items.push({ label: '&Edit Text', run: () => TE.begin(s.id, { atEnd: true }) });
@@ -2065,13 +2089,13 @@ addEventListener('resize',fit);fit();show(0);<\/script></body></html>`], { type:
     items.push('-', { label: '&Grouping', sub: ['group', 'ungroup', 'regroup'] }, { label: '&Order', sub: ['bringFront', 'sendBack', 'bringForward', 'sendBackward'] }, '-', 'setDefaults', 'customAnim', 'actionSettings', 'formatObject', 'hyperlink');
     ui.contextMenu(e, items);
   };
-  A.contextSlide = (e) => ui.contextMenu(e, ['cut', 'copy', 'paste', '-', 'ruler', 'gridGuides', '-', 'slideDesign', 'slideLayout', 'background', '-', 'transitionPane', 'newSlide']);
+  A.contextSlide = (e) => ui.contextMenu(e, ['cut', 'copy', 'paste', ui.pasteSpecialSubmenu(), '-', 'ruler', 'gridGuides', '-', 'slideDesign', 'slideLayout', 'background', '-', 'transitionPane', 'newSlide']);
   A.contextText = (e) => {
     const hit = L.te.mathFrom && L.te.mathFrom(e.target);
     const eq = hit && L.dlg.equationItems ? L.dlg.equationItems(hit) : [];
-    ui.contextMenu(e, [...eq, 'cut', 'copy', 'paste', '-', 'fontDlg', 'bulletsDlg', 'lineSpacing', '-', ...(L.dlg.linkAtCaret() ? [{ label: '&Edit Hyperlink...', cmd: 'hyperlink' }, 'removeHyperlink'] : ['hyperlink']), '-', { label: 'Exit Edit Text', run: () => { const id = TE.target().sh.id; TE.end(); E.select([id]); } }]);
+    ui.contextMenu(e, [...eq, 'cut', 'copy', 'paste', ui.pasteSpecialSubmenu(), '-', 'fontDlg', 'bulletsDlg', 'lineSpacing', '-', ...(L.dlg.linkAtCaret() ? [{ label: '&Edit Hyperlink...', cmd: 'hyperlink' }, 'removeHyperlink'] : ['hyperlink']), '-', { label: 'Exit Edit Text', run: () => { const id = TE.target().sh.id; TE.end(); E.select([id]); } }]);
   };
-  A.contextThumb = (e) => ui.contextMenu(e, ['cut', 'copy', 'paste', '-', 'newSlide', 'deleteSlide', 'duplicateSlide', '-', 'slideDesign', 'slideLayout', 'background', 'transitionPane', '-', 'hideSlide']);
+  A.contextThumb = (e) => ui.contextMenu(e, ['cut', 'copy', 'paste', ui.pasteSpecialSubmenu(), '-', 'newSlide', 'deleteSlide', 'duplicateSlide', '-', 'slideDesign', 'slideLayout', 'background', 'transitionPane', '-', 'hideSlide']);
 
   /* ================= keyboard ================= */
   function keyName(e) {
@@ -2096,7 +2120,8 @@ addEventListener('resize',fit);fit();show(0);<\/script></body></html>`], { type:
     'Alt+Shift+ArrowLeft': 'promote', 'Alt+Shift+ArrowRight': 'demote', 'Alt+Shift+ArrowUp': 'moveParaUp', 'Alt+Shift+ArrowDown': 'moveParaDown', 'F12': 'saveAs', 'Ctrl+Shift+S': 'saveAs',
     'Alt+F8': 'macros',
   };
-  const TEXT_SAFE = new Set(['bold', 'italic', 'underline', 'alignCenter', 'alignLeft', 'alignRight', 'justify', 'growFont', 'shrinkFont', 'subscript', 'superscript', 'resetChar', 'fontDlg', 'hyperlink', 'changeCase', 'promote', 'demote', 'moveParaUp', 'moveParaDown', 'undo', 'redo', 'save', 'open', 'new', 'print', 'newSlide', 'find', 'replace', 'showFromStart', 'showFromCurrent', 'help', 'spelling', 'taskPane', 'saveAs', 'macros']);
+  if (window.VO?.web) SHORTCUTS['Ctrl+Shift+S'] = 'saveDownload';
+  const TEXT_SAFE = new Set(['bold', 'italic', 'underline', 'alignCenter', 'alignLeft', 'alignRight', 'justify', 'growFont', 'shrinkFont', 'subscript', 'superscript', 'resetChar', 'fontDlg', 'hyperlink', 'changeCase', 'promote', 'demote', 'moveParaUp', 'moveParaDown', 'undo', 'redo', 'save', 'open', 'new', 'print', 'newSlide', 'find', 'replace', 'showFromStart', 'showFromCurrent', 'help', 'spelling', 'taskPane', 'saveAs', 'saveDownload', 'macros']);
   document.addEventListener('keydown', (e) => {
     if (L.show.active) return;
     if (ui.menuOpen()) { if (ui.menuKey(e)) { e.preventDefault(); e.stopPropagation(); } return; }
@@ -2118,7 +2143,7 @@ addEventListener('resize',fit);fit();show(0);<\/script></body></html>`], { type:
     }
     const otherEditable = tgt && tgt.isContentEditable;
     if (otherEditable) {
-      if (cmd && ['save', 'open', 'new', 'print', 'undo', 'redo', 'showFromStart', 'showFromCurrent', 'help', 'newSlide', 'taskPane', 'saveAs'].includes(cmd) && !(L.panes.left.tab === 'outline' && (cmd === 'undo' || cmd === 'redo'))) { e.preventDefault(); ui.exec(cmd); }
+      if (cmd && ['save', 'open', 'new', 'print', 'undo', 'redo', 'showFromStart', 'showFromCurrent', 'help', 'newSlide', 'taskPane', 'saveAs', 'saveDownload'].includes(cmd) && !(L.panes.left.tab === 'outline' && (cmd === 'undo' || cmd === 'redo'))) { e.preventDefault(); ui.exec(cmd); }
       return;
     }
     if (k === 'Ctrl+C' || k === 'Ctrl+X' || k === 'Ctrl+V' || k === 'Ctrl+Insert' || k === 'Shift+Delete' || k === 'Shift+Insert') {
@@ -2508,7 +2533,12 @@ addEventListener('resize',fit);fit();show(0);<\/script></body></html>`], { type:
     });
     L.bus.on('slide-changed-silent', () => { L.panes.notes.render(); A.updateStatus(); L.panes.task.refresh('slide'); });
     const thumbSoon = L.debounce((i) => { L.panes.left.refreshThumb(i); if (A.view === 'sorter') L.panes.sorter.render(); }, 350);
-    L.bus.on('slide-modified', (i) => { if (E.view === 'master') { L.panes.left.render(); return; } thumbSoon(i); if (window.VO) VO.changed(L.pres); if (L.panes.left.tab === 'outline' && !TE.active()) L.panes.left.render(); });
+    L.bus.on('slide-modified', (i) => {
+      if (E.view === 'master') { L.panes.left.render(); return; }
+      thumbSoon(i);
+      if (window.VO) VO.changed(L.pres);
+      if (L.panes.left.tab === 'outline' && !TE.active()) L.panes.left.render();
+    });
     L.bus.on('slides-changed', (o) => {
       if (E.idx >= L.pres.slides.length) E.idx = Math.max(0, L.pres.slides.length - 1);
       if (!(o && o.keepOutline)) L.panes.left.render();
@@ -2586,6 +2616,8 @@ addEventListener('resize',fit);fit();show(0);<\/script></body></html>`], { type:
       snapshot: (p) => L.pptx.write(p, { format: L.opc.formats[A.fileType] ? A.fileType : p.ooxmlFormat || 'pptx' }),
       docInfo: () => ({ name: A.fileName + '.' + (A.fileType || L.pres.ooxmlFormat || 'pptx'), lossState: L.opc.lossState(L.pres) }),
       isDirty: (p) => p === L.pres && !!L.hist.dirty,
+      autoCommit: () => !!L.opc.formats[A.fileType],
+      didAutoSave(p, name) { L.hist.dirty = false; A.status(L.t('Saved {0}', name)); },
       current: () => L.pres,
       showRecovery() { A.opts.taskOpen = true; L.$('#taskpane').hidden = false; L.panes.task.show('recovery'); },
       thumb: () => L.pres.slides[0] && A.slideCanvas(L.pres.slides[0], 480),

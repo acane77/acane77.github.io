@@ -143,11 +143,26 @@
     const before = pres.keep?.values || {}, fresh = K.parse(generated);
     let xml = fragment.xml;
     if (base === 'ppt/presentation.xml') {
-      const replacements = {};
-      const replace = tag => { replacements['{' + N.p + '}' + tag] = kids(fresh).filter(e => e.localName === tag).map(K.raw); };
+      const original = K.parse(xml), edits = [], insertions = {};
+      const replace = tag => {
+        const existing = kids(original).filter(e => e.namespaceURI === original.namespaceURI && e.localName === tag);
+        const generated = kid(fresh, tag);
+        let value = generated ? K.raw(generated) : '';
+        if (!existing.length) {
+          if (value) insertions['{' + N.p + '}' + tag] = value;
+          return;
+        }
+        if (original.namespaceURI !== N.p) value = K.strictXML(value);
+        for (const el of existing) {
+          const { start, end } = XML.source.get(el);
+          edits.push({ start, end, value });
+          value = '';
+        }
+      };
       for (const tag of ['sldMasterIdLst', 'notesMasterIdLst', 'sldIdLst']) replace(tag);
       if (pres.W !== before.W || pres.H !== before.H) replace('sldSz');
-      xml = K.merge(xml, replacements, 'p:CT_Presentation');
+      // PowerPoint can repair a deck if its existing notes master list moves ahead of the slide list.
+      xml = K.merge(K.patch(xml, edits), insertions, 'p:CT_Presentation');
       xml = P.mergeSlideLists(pres, xml, writer);
       if (pres.firstNum !== before.firstNum) xml = K.attributes(xml, { firstSlideNum: pres.firstNum || 1 });
     } else if (base === 'ppt/presProps.xml') {

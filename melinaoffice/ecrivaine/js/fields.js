@@ -394,12 +394,26 @@
     const g = O.findField(story, it.fid);
     if (!g.begin) return false;
     const pos = D.pos(g.begin.p, g.begin.o);
+    const citation = L.bibliography;
+    if (f.type === 'CITATION' && citation) {
+      const parts = citation.formatCitation(doc(), it.instr, it, opts?.bibliography);
+      if (!parts) return false;
+      O.setFieldResult(story, it.fid, { runs: citation.blocksToRuns(parts, it.rPr) });
+      return true;
+    }
+    if (f.type === 'BIBLIOGRAPHY' && citation) {
+      const worksCited = citation.isWorksCited(doc(), fieldRef);
+      const instr = worksCited ? citation.worksCitedInstruction(doc(), fieldRef, opts?.bibliography) : it.instr;
+      const blocks = citation.bibliographyBlocks(doc(), instr, opts?.bibliography, worksCited);
+      if (!blocks || !citation.setBibliographyResult(doc(), fieldRef, blocks)) return false;
+      if (instr !== it.instr) { D.touch(fieldRef.p); it.instr = instr; }
+      return true;
+    }
     const res = F.evaluate(it.instr, pos, { blocks: true, fid: it.fid });
     if (res == null) return false;
     if (Array.isArray(res)) { O.setFieldResult(story, it.fid, res); return true; }
     /* keep the first result run's formatting (\* MERGEFORMAT behaviour) */
     O.setFieldResult(story, it.fid, String(res));
-    void f; void opts;
     return true;
   };
   F.updateSelection = function () {
@@ -454,6 +468,13 @@
     E.edit('Unlink Fields', () => {
       for (const fr of fields) {
         const g = O.findField(fr.story, fr.fid);
+        if (g.begin && g.begin.p === g.end?.p && D.fieldType(fr.it.instr) === 'CITATION') {
+          const p = g.begin.p, open = p.runs[g.begin.i - 1], close = p.runs[g.end.i + 1];
+          if (open?.t === 'sdts' && open.control.type === 'citation' && close?.t === 'sdte' && close.key === open.control.key) {
+            D.touch(p);
+            p.runs = p.runs.filter(it => it !== open && it !== close);
+          }
+        }
         for (const part of [g.begin, g.sep, g.end]) if (part) { D.touch(part.p); part.p.runs = part.p.runs.filter((x) => !((x.t === 'fb' || x.t === 'fs' || x.t === 'fe') && x.fid === fr.fid)); }
       }
       return E.sel;
