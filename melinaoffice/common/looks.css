@@ -153,7 +153,7 @@
   --brand-ink: #eee; --brand-credits: #bbb; --brand-bg: var(--brand-ecrivaine);
 }
 /* Paper's shapes */
-:is([data-look="paper"], [data-look="paper2016"]) .menubar::before, :is([data-look="paper"], [data-look="paper2016"]) .tb-grip { display: none; }
+:is([data-look="paper"], [data-look="paper2016"]) :is(.mb-grip, .tb-grip) { display: none; }
 :is([data-look="paper"], [data-look="paper2016"]) .menurow { padding: 4px 8px 2px; }
 :is([data-look="paper"], [data-look="paper2016"]) .mb-item { padding: 3px 9px; border: 0; border-radius: 6px; }
 :is([data-look="paper"], [data-look="paper2016"]) .mb-item.open { background: var(--p-accent-soft); color: var(--p-accent-ink); border: 0; }
@@ -461,16 +461,16 @@
 [data-look="win7"] .dlg-body { margin-top: 0; border-top: 1px solid #000000b3; box-shadow: 0 -1px 0 #fff9; }
 [data-look="win7"] .dlg-foot { margin-bottom: 4px; border-bottom: 1px solid #000000b3; box-shadow: 0 1px 0 #fff9; }
 /* narrow Options: the page button sits beside the window name. The close button stays at the right. */
-:is([data-look="classic"], [data-look="xp"], [data-look="win7"]) .dlg.dlg-sidebar.dlg-side-narrow > .dlg-title > .dlg-ttl {
+:is([data-look="classic"], [data-look="xp"], [data-look="win7"], [data-look="win98"]) .dlg.dlg-sidebar.dlg-side-narrow > .dlg-title > .dlg-ttl {
   flex: none; width: auto; min-width: 0;
 }
-:is([data-look="classic"], [data-look="xp"], [data-look="win7"]) .dlg.dlg-sidebar.dlg-side-narrow > .dlg-title > .dlg-side-bar {
+:is([data-look="classic"], [data-look="xp"], [data-look="win7"], [data-look="win98"]) .dlg.dlg-sidebar.dlg-side-narrow > .dlg-title > .dlg-side-bar {
   order: 1; flex: 0 1 auto; align-self: center; margin: 0; padding: 0 2px; min-width: 0;
 }
-:is([data-look="classic"], [data-look="xp"], [data-look="win7"]) .dlg.dlg-sidebar.dlg-side-narrow > .dlg-title > .dlg-x {
+:is([data-look="classic"], [data-look="xp"], [data-look="win7"], [data-look="win98"]) .dlg.dlg-sidebar.dlg-side-narrow > .dlg-title > .dlg-x {
   order: 2; flex: none;
 }
-:is([data-look="classic"], [data-look="xp"], [data-look="win7"]) .dlg.dlg-sidebar.dlg-side-narrow > .dlg-title > .dlg-x:first-of-type {
+:is([data-look="classic"], [data-look="xp"], [data-look="win7"], [data-look="win98"]) .dlg.dlg-sidebar.dlg-side-narrow > .dlg-title > .dlg-x:first-of-type {
   margin-left: auto;
 }
 /* inactive window, from .references/paint/xp.css: softer frame, less blur, glass tint almost gone, close button is only the glyph */
@@ -974,10 +974,10 @@
 [data-look="ribbon2010"] .scout-balloon.is-tip-right::before { left: auto; right: calc(100% - var(--scout-tip, 1em)); transform: scaleX(-1); }
 [data-look="ribbon2010"] .scout-balloon:not(.is-below).is-tip-right::before { transform: scale(-1); }
 [data-look="ribbon2010"] .scout-balloon::after { content: none; }
-/* Ribbon 2010 ribbon chrome. Colours and shapes follow the Office 2010 silver ribbon
+/* Ribbon 2010 ribbon chrome. The command panel follows the Office 2010 silver ribbon
    (.references/Office-Ribbon-2010/ribbon/ribbon.css). Type stays the Windows 7 face and 11px copied above. */
 [data-look="ribbon2010"] {
-  --rb-bg: #eaedf1; --rb-panel: #fff; --rb-line: #b6babf; --rb-tab-ink: #444; --rb-tab-on-ink: #444; --rb-tab-hot: #f1f3f4;
+  --rb-bg: #eaedf1; --rb-panel: #fff; --rb-line: #b6babf; --rb-tab-ink: #444; --rb-tab-on-ink: #444; --rb-tab-hot: rgb(255 255 255 / 30%);
   --rb-label-ink: #5B626C; --rb-file-ink: #fff;
   /* rulers follow the ribbon gray, including the marks and indent handles */
   --ruler: #eaedf1; --ruler-off: #d5d8de; --ruler-line: #b6babf; --tabsel-line: #8b9097;
@@ -988,20 +988,56 @@
 [data-look="ribbon2010"] :is(.r-corner, .ruler, .ruler-h) { background: #eaedf1; }
 [data-look="ribbon2010"] .ruler-v { background: #eaedf1; }
 [data-look="ribbon2010"] .cmdbars { background: #eaedf1; border-bottom-color: transparent; }
+[data-look="ribbon2010"] .rb-bar {
+  background:
+    radial-gradient(ellipse at 12% 0%, #fff5, transparent 55%),
+    radial-gradient(ellipse at 85% 100%, #fff9, transparent 65%),
+    linear-gradient(
+      color-mix(in srgb, var(--brand-bg) 85%, transparent),
+      color-mix(in srgb, var(--brand-bg) 58%, transparent) 24%,
+      color-mix(in srgb, var(--brand-bg) 26%, transparent) 62%,
+      color-mix(in srgb, var(--brand-bg) 12%, transparent));
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  box-shadow: inset 0 1px #fffa, inset 0 -1px #fff8;
+}
 [data-look="ribbon2010"] .rb-tab { border-radius: 4px 4px 0 0; padding: 5px 10px; min-width: 60px; text-align: center; }
-[data-look="ribbon2010"] .rb-tab:hover { background: #f1f3f4; border-color: #b6babf; }
+[data-look="ribbon2010"] .rb-tab:not(.file, .on) { text-shadow: 0 0 4px #fffd; }
+[data-look="ribbon2010"] .rb-tab:not(.file, .on):hover {
+  position: relative;
+  border-color: color-mix(in srgb, var(--brand-bg) 35%, transparent);
+}
+[data-look="ribbon2010"] .rb-tab:not(.file, .on):hover::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid #fff9;
+  border-top-color: #fffd;
+  border-bottom: 0;
+  border-radius: 3px 3px 0 0;
+  pointer-events: none;
+}
 [data-look="ribbon2010"] .rb-tab.on, [data-look="ribbon2010"] .rb-tab.on:hover { background: #fff; border-color: #b6babf; border-bottom-color: #fff; color: #444; top: 0; }
+[data-look="ribbon2010"] .rb-bar:is([data-brand="matheuse"], [data-brand="oratrice"]) .rb-tab.file {
+  --rb-file-edge: color-mix(in srgb, var(--brand-bg), #000 30%);
+  --rb-file-face: color-mix(in srgb, var(--brand-bg), #000 12%);
+  --rb-file-light: color-mix(in srgb, var(--brand-bg), #fff 24%);
+  --rb-file-glow: color-mix(in srgb, var(--rb-file-light) 48%, transparent);
+  --rb-file-bg: linear-gradient(var(--rb-file-light), var(--brand-bg) 16%, var(--rb-file-face) 34% 65%, var(--brand-bg));
+  --rb-file-hover: linear-gradient(color-mix(in srgb, var(--rb-file-light), #fff 16%), var(--rb-file-light) 16%, var(--brand-bg) 34% 65%, var(--rb-file-light));
+  --rb-file-active: linear-gradient(var(--rb-file-edge), var(--rb-file-face) 48%, var(--brand-bg) 80%, var(--rb-file-light));
+}
 [data-look="ribbon2010"] .rb-tab.file {
-  position: relative; z-index: 0; overflow: hidden; color: #fff; border-color: #1f48a1; border-bottom: 0;
-  background: linear-gradient(#458ae6 0%, #3a78d4 10%, #2b63b5 28%, #275fb1 55%, #2561b4 68%, #2866c5 86%, #2d70cf 100%);
+  position: relative; z-index: 0; overflow: hidden; color: #fff; border-color: var(--rb-file-edge, #1f48a1); border-bottom: 0;
+  background: var(--rb-file-bg, linear-gradient(#458ae6 0%, #3a78d4 10%, #2b63b5 28%, #275fb1 55%, #2561b4 68%, #2866c5 86%, #2d70cf 100%));
 }
 [data-look="ribbon2010"] .rb-tab.file::before, [data-look="ribbon2010"] .rb-tab.file::after {
   content: ""; position: absolute; z-index: -1; top: 0; bottom: -15px; width: 50%; pointer-events: none;
 }
-[data-look="ribbon2010"] .rb-tab.file::before { left: 0; background: radial-gradient(ellipse 130% 85% at 100% 82%, rgba(110, 176, 245, .80) 0%, rgba(70, 145, 225, .28) 46%, transparent 74%); }
-[data-look="ribbon2010"] .rb-tab.file::after { right: 0; background: radial-gradient(ellipse 130% 85% at 0% 82%, rgba(110, 176, 245, .80) 0%, rgba(70, 145, 225, .28) 46%, transparent 74%); }
-[data-look="ribbon2010"] .rb-tab.file:hover { background: linear-gradient(#54a0f3 0%, #427edc 12%, #3368bf 28%, #2f67bb 56%, #3674c6 78%, #5093e6 100%); }
-[data-look="ribbon2010"] .rb-tab.file:active { background: linear-gradient(#2e6cc1 0%, #265dad 10%, #265db1 48%, #3168c2 64%, #3d7bd8 80%, #489aed 100%); }
+[data-look="ribbon2010"] .rb-tab.file::before { left: 0; background: radial-gradient(ellipse 130% 85% at 100% 82%, var(--rb-file-glow, rgba(110, 176, 245, .80)) 0%, var(--rb-file-glow, rgba(70, 145, 225, .28)) 46%, transparent 74%); }
+[data-look="ribbon2010"] .rb-tab.file::after { right: 0; background: radial-gradient(ellipse 130% 85% at 0% 82%, var(--rb-file-glow, rgba(110, 176, 245, .80)) 0%, var(--rb-file-glow, rgba(70, 145, 225, .28)) 46%, transparent 74%); }
+[data-look="ribbon2010"] .rb-tab.file:hover { background: var(--rb-file-hover, linear-gradient(#54a0f3 0%, #427edc 12%, #3368bf 28%, #2f67bb 56%, #3674c6 78%, #5093e6 100%)); }
+[data-look="ribbon2010"] .rb-tab.file:active { background: var(--rb-file-active, linear-gradient(#2e6cc1 0%, #265dad 10%, #265db1 48%, #3168c2 64%, #3d7bd8 80%, #489aed 100%)); }
 [data-look="ribbon2010"] .rb-panel, [data-look="ribbon2010"] .rb-pop { background: linear-gradient(#fff, #eaedf1); border-top: none; border-bottom: 1px solid #8b9097; }
 [data-look="ribbon2010"] .rb-panel { box-shadow: 0 1px 3px #8b9097; }
 [data-look="ribbon2010"] .rb-group:not(.rb-pop) { border-right: 1px solid #fff; box-shadow: inset -1px 0 #e0e0e0; }
@@ -3217,7 +3253,7 @@
    the minibar, the floating bar, sheet headers, rulers, selection and the canvas stay Classic.
    The font is the Windows 7 face and size. Shape rules below are the Luna window, menus, status bar
    and controls; images are the reference files' data URLs. */
-[data-look="xp"] {
+[data-look="win98"], [data-look="xp"] {
   color-scheme: light;
   --theme-color: #0099ff;
   --check: #316AC5;
@@ -3277,6 +3313,11 @@
   --ruler-mark-bg: #dfe8f7; --ruler-mark-line: #6a82ad;
   --ruler-tick: #444; --ruler-ink: #222; --ruler-deftab: #777; --ruler-row: #7f95bd; --indent-fill: #e8eef9; --indent-line: #3b5a8c;
   --ruler-off-2: #c5d6f3; --ruler-tick-2: #4b5d7e; --ruler-ink-2: #334;
+  --brand-ecrivaine: #2D5999; --brand-matheuse: #137E43; --brand-oratrice: #B8492B;
+  --brand-ink: #eee; --brand-credits: #bbb; --brand-bg: var(--brand-ecrivaine);
+}
+
+[data-look="xp"] {
   /* paint-xp/xp.css title bars; XP.css themes/XP/_window.scss frames; XP.css button and checkbox gradients */
   --xp-title: linear-gradient(180deg, rgb(102, 191, 255) 0%, rgb(0, 77, 221) 8%, rgba(0, 80, 238, 1) 40%, rgb(25, 116, 252) 88%, rgba(0, 102, 255, 1) 93%, rgba(0, 91, 255, 1) 95%, rgba(0, 61, 215, 1) 96%, rgba(0, 61, 215, 1) 100%);
   --xp-title-off: linear-gradient(180deg, rgb(201, 232, 255) 0%, rgb(96, 140, 221) 8%, rgb(94, 134, 214) 40%, rgb(100, 162, 255) 88%, rgb(71, 140, 245) 93%, rgb(130, 171, 247) 95%, rgb(62, 102, 204) 96%, rgb(64, 103, 201) 100%);
@@ -3313,8 +3354,6 @@
   --xp-blt: 18px;
   --xp-blt-up: url("data:image/svg+xml,%3Csvg width='20' height='20' viewBox='0 0 20 20' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0.5 1.5V19.5H18.5L0.5 1.5Z' fill='%23fff' stroke='%23fff'/%3E%3Cpath d='M1 19.5H0.5V1.5L18.5 19.5H18' stroke='%23939393'/%3E%3C/svg%3E");
   --xp-blt-down: url("data:image/svg+xml,%3Csvg width='20' height='20' viewBox='0 0 20 20' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0.5 1.5V19.5H18.5L0.5 1.5Z' fill='%23ebebeb' stroke='%23ddd'/%3E%3Cpath d='M1 19.5H0.5V1.5L18.5 19.5H18' stroke='%23939393'/%3E%3C/svg%3E");
-  --brand-ecrivaine: #2D5999; --brand-matheuse: #137E43; --brand-oratrice: #B8492B;
-  --brand-ink: #eee; --brand-credits: #bbb; --brand-bg: var(--brand-ecrivaine);
 }
 
 [data-look="xp"] .menurow { height: 20px; min-height: 20px; background: #e8e6d6; overflow-y: hidden; }
@@ -3453,6 +3492,213 @@
 [data-look="xp"] .scout-balloon.is-tip-right::before { left: auto; right: calc(100% - var(--scout-tip, 1em)); transform: scaleX(-1); }
 [data-look="xp"] .scout-balloon:not(.is-below).is-tip-right::before { transform: scale(-1); }
 [data-look="xp"] .scout-balloon::after { content: none; }
+
+/* Windows 98. Derived from 98.css style.css and icon/ (MIT).
+   Shares XP's toolbar and document workspace settings above. */
+[data-look="win98"] {
+  --theme-color: #c0c0c0;
+  --ui-font: "MS Sans Serif", Tahoma, Arial, var(--ui-cjk, sans-serif);
+  --tray-radius: 0; --ctl-radius: 0;
+  --dlg: #c0c0c0; --face-2: var(--dlg);
+  --overlay: transparent;
+  --w98-highlight: #fff; --w98-face: #dfdfdf; --w98-shadow: #808080; --w98-edge: #0a0a0a;
+  --dis-ink: var(--w98-shadow); --dis-ink-2: var(--dis-ink); --btn-dis-ink: var(--dis-ink);
+  --w98-blue: #000080; --w98-caption-ink: #fff;
+  --w98-title: linear-gradient(90deg, var(--w98-blue), #1084d0);
+  --w98-title-off: linear-gradient(90deg, var(--w98-shadow), #b5b5b5);
+  --w98-raised: inset -1px -1px var(--w98-edge), inset 1px 1px var(--w98-highlight),
+    inset -2px -2px var(--w98-shadow), inset 2px 2px var(--w98-face);
+  --w98-sunken: inset -1px -1px var(--w98-highlight), inset 1px 1px var(--w98-edge),
+    inset -2px -2px var(--w98-face), inset 2px 2px var(--w98-shadow);
+  --w98-frame: inset -1px -1px var(--w98-edge), inset 1px 1px var(--w98-face),
+    inset -2px -2px var(--w98-shadow), inset 2px 2px var(--w98-highlight);
+  --w98-field: inset -1px -1px var(--w98-highlight), inset 1px 1px var(--w98-shadow),
+    inset -2px -2px var(--w98-face), inset 2px 2px var(--w98-edge);
+  --w98-status-field: inset -1px -1px var(--w98-face), inset 1px 1px var(--w98-shadow);
+  --w98-tab: inset -1px 0 var(--w98-edge), inset 1px 1px var(--w98-face),
+    inset -2px 0 var(--w98-shadow), inset 2px 2px var(--w98-highlight);
+  --w98-check: url("data:image/svg+xml,%3Csvg width='7' height='7' viewBox='0 0 7 7' fill='none' xmlns='http://www.w3.org/2000/svg'%3E %3Cpath fill-rule='evenodd' clip-rule='evenodd' d='M7 0H6V1H5V2H4V3H3V4H2V3H1V2H0V5H1V6H2V7H3V6H4V5H5V4H6V3H7V0Z' fill='black'/%3E %3C/svg%3E");
+  --w98-check-off: url("data:image/svg+xml,%3Csvg width='7' height='7' viewBox='0 0 7 7' fill='none' xmlns='http://www.w3.org/2000/svg'%3E %3Cpath fill-rule='evenodd' clip-rule='evenodd' d='M7 0H6V1H5V2H4V3H3V4H2V3H1V2H0V5H1V6H2V7H3V6H4V5H5V4H6V3H7V0Z' fill='%23808080'/%3E %3C/svg%3E");
+  --w98-radio: url("data:image/svg+xml,%3Csvg width='12' height='12' viewBox='0 0 12 12' fill='none' xmlns='http://www.w3.org/2000/svg'%3E %3Cpath fill-rule='evenodd' clip-rule='evenodd' d='M8 0H4V1H2V2H1V4H0V8H1V10H2V8H1V4H2V2H4V1H8V2H10V1H8V0Z' fill='%23808080'/%3E %3Cpath fill-rule='evenodd' clip-rule='evenodd' d='M8 1H4V2H2V3V4H1V8H2V9H3V8H2V4H3V3H4V2H8V3H10V2H8V1Z' fill='black'/%3E %3Cpath fill-rule='evenodd' clip-rule='evenodd' d='M9 3H10V4H9V3ZM10 8V4H11V8H10ZM8 10V9H9V8H10V9V10H8ZM4 10V11H8V10H4ZM4 10V9H2V10H4Z' fill='%23DFDFDF'/%3E %3Cpath fill-rule='evenodd' clip-rule='evenodd' d='M11 2H10V4H11V8H10V10H8V11H4V10H2V11H4V12H8V11H10V10H11V8H12V4H11V2Z' fill='white'/%3E %3Cpath fill-rule='evenodd' clip-rule='evenodd' d='M4 2H8V3H9V4H10V8H9V9H8V10H4V9H3V8H2V4H3V3H4V2Z' fill='white'/%3E %3C/svg%3E ");
+  --w98-radio-off: url("data:image/svg+xml,%3Csvg width='12' height='12' viewBox='0 0 12 12' fill='none' xmlns='http://www.w3.org/2000/svg'%3E %3Cpath fill-rule='evenodd' clip-rule='evenodd' d='M8 0H4V1H2V2H1V4H0V8H1V10H2V8H1V4H2V2H4V1H8V2H10V1H8V0Z' fill='%23808080'/%3E %3Cpath fill-rule='evenodd' clip-rule='evenodd' d='M8 1H4V2H2V3V4H1V8H2V9H3V8H2V4H3V3H4V2H8V3H10V2H8V1Z' fill='black'/%3E %3Cpath fill-rule='evenodd' clip-rule='evenodd' d='M9 3H10V4H9V3ZM10 8V4H11V8H10ZM8 10V9H9V8H10V9V10H8ZM4 10V11H8V10H4ZM4 10V9H2V10H4Z' fill='%23DFDFDF'/%3E %3Cpath fill-rule='evenodd' clip-rule='evenodd' d='M11 2H10V4H11V8H10V10H8V11H4V10H2V11H4V12H8V11H10V10H11V8H12V4H11V2Z' fill='white'/%3E %3Cpath fill-rule='evenodd' clip-rule='evenodd' d='M4 2H8V3H9V4H10V8H9V9H8V10H4V9H3V8H2V4H3V3H4V2Z' fill='%23C0C0C0'/%3E %3C/svg%3E");
+  --w98-up: url("data:image/svg+xml,%3Csvg width='16' height='17' viewBox='0 0 16 17' fill='none' xmlns='http://www.w3.org/2000/svg'%3E %3Cpath fill-rule='evenodd' clip-rule='evenodd' d='M15 0H0V1V16H1V1H15V0Z' fill='%23DFDFDF'/%3E %3Cpath fill-rule='evenodd' clip-rule='evenodd' d='M2 1H1V15H2V2H14V1H2Z' fill='white'/%3E %3Cpath fill-rule='evenodd' clip-rule='evenodd' d='M16 17H15H0V16H15V0H16V17Z' fill='black'/%3E %3Cpath fill-rule='evenodd' clip-rule='evenodd' d='M15 1H14V15H1V16H14H15V1Z' fill='%23808080'/%3E %3Crect x='2' y='2' width='12' height='13' fill='%23C0C0C0'/%3E %3Cpath fill-rule='evenodd' clip-rule='evenodd' d='M8 6H7V7H6V8H5V9H4V10H11V9H10V8H9V7H8V6Z' fill='black'/%3E %3C/svg%3E");
+  --w98-down: url("data:image/svg+xml,%3Csvg width='16' height='17' viewBox='0 0 16 17' fill='none' xmlns='http://www.w3.org/2000/svg'%3E %3Cpath fill-rule='evenodd' clip-rule='evenodd' d='M15 0H0V1V16H1V1H15V0Z' fill='%23DFDFDF'/%3E %3Cpath fill-rule='evenodd' clip-rule='evenodd' d='M2 1H1V15H2V2H14V1H2Z' fill='white'/%3E %3Cpath fill-rule='evenodd' clip-rule='evenodd' d='M16 17H15H0V16H15V0H16V17Z' fill='black'/%3E %3Cpath fill-rule='evenodd' clip-rule='evenodd' d='M15 1H14V15H1V16H14H15V1Z' fill='%23808080'/%3E %3Crect x='2' y='2' width='12' height='13' fill='%23C0C0C0'/%3E %3Cpath fill-rule='evenodd' clip-rule='evenodd' d='M11 6H4V7H5V8H6V9H7V10H8V9H9V8H10V7H11V6Z' fill='black'/%3E %3C/svg%3E");
+  --w98-left: url("data:image/svg+xml,%3Csvg width='16' height='17' viewBox='0 0 16 17' fill='none' xmlns='http://www.w3.org/2000/svg'%3E %3Cpath fill-rule='evenodd' clip-rule='evenodd' d='M15 0H0V1V16H1V1H15V0Z' fill='%23DFDFDF'/%3E %3Cpath fill-rule='evenodd' clip-rule='evenodd' d='M2 1H1V15H2V2H14V1H2Z' fill='white'/%3E %3Cpath fill-rule='evenodd' clip-rule='evenodd' d='M16 17H15H0V16H15V0H16V17Z' fill='black'/%3E %3Cpath fill-rule='evenodd' clip-rule='evenodd' d='M15 1H14V15H1V16H14H15V1Z' fill='%23808080'/%3E %3Crect x='2' y='2' width='12' height='13' fill='%23C0C0C0'/%3E %3Cpath fill-rule='evenodd' clip-rule='evenodd' d='M9 4H8V5H7V6H6V7H5V8H6V9H7V10H8V11H9V4Z' fill='black'/%3E %3C/svg%3E");
+  --w98-right: url("data:image/svg+xml,%3Csvg width='16' height='17' viewBox='0 0 16 17' fill='none' xmlns='http://www.w3.org/2000/svg'%3E %3Cpath fill-rule='evenodd' clip-rule='evenodd' d='M15 0H0V1V16H1V1H15V0Z' fill='%23DFDFDF'/%3E %3Cpath fill-rule='evenodd' clip-rule='evenodd' d='M2 1H1V15H2V2H14V1H2Z' fill='white'/%3E %3Cpath fill-rule='evenodd' clip-rule='evenodd' d='M16 17H15H0V16H15V0H16V17Z' fill='black'/%3E %3Cpath fill-rule='evenodd' clip-rule='evenodd' d='M15 1H14V15H1V16H14H15V1Z' fill='%23808080'/%3E %3Crect x='2' y='2' width='12' height='13' fill='%23C0C0C0'/%3E %3Cpath fill-rule='evenodd' clip-rule='evenodd' d='M7 4H6V11H7V10H8V9H9V8H10V7H9V6H8V5H7V4Z' fill='black'/%3E %3C/svg%3E");
+  --w98-scroll-track: url("data:image/svg+xml,%3Csvg width='2' height='2' viewBox='0 0 2 2' fill='none' xmlns='http://www.w3.org/2000/svg'%3E %3Cpath fill-rule='evenodd' clip-rule='evenodd' d='M1 0H0V1H1V2H2V1H1V0Z' fill='%23C0C0C0'/%3E %3Cpath fill-rule='evenodd' clip-rule='evenodd' d='M2 0H1V1H0V2H1V1H2V0Z' fill='white'/%3E %3C/svg%3E");
+}
+
+[data-look="win98"] .menurow,
+[data-look="win98"] .dlg.toolbox .menubar { background: var(--dlg); }
+[data-look="win98"] .mb-item:is(:hover, .open),
+[data-look="win98"] .menu:not(.color-menu, .grid-menu) > .m-item.act:not(.dis) {
+  background: var(--w98-blue); border-color: var(--w98-blue); color: var(--w98-caption-ink);
+}
+[data-look="win98"] .menu:not(.color-menu, .grid-menu) {
+  background: var(--dlg); border: 0; padding: 3px; box-shadow: var(--w98-frame);
+}
+[data-look="win98"] .menu:not(.color-menu, .grid-menu) > .m-sep {
+  height: 2px; margin: 2px 3px; background: none;
+  border-block: 1px solid; border-color: var(--w98-shadow) var(--w98-highlight) var(--w98-highlight);
+}
+[data-look="win98"] .m-item.act :is(.m-check, .m-key, .cs-where) { color: inherit; }
+[data-look="win98"] .menu:not(.color-menu, .grid-menu) .m-ico.on { background: none; border: 0; }
+
+[data-look="win98"] .statusbar {
+  background: var(--dlg); border-top-color: var(--w98-highlight); gap: 2px;
+}
+[data-look="win98"] .sb-cell { border: 0; box-shadow: var(--w98-status-field); }
+[data-look="win98"] .sb-cell.act:hover { background: var(--w98-face); }
+
+[data-look="win98"] :is(.dlg, dialog) {
+  background: var(--dlg); border: 0; border-radius: 0; padding: 3px; box-shadow: var(--w98-frame);
+}
+[data-look="win98"] .dlg-title,
+[data-look="win98"] dialog .dt {
+  min-height: 18px; height: 18px; padding: 2px 2px 2px 3px; margin: 0;
+  border: 0; background: var(--w98-title); color: var(--w98-caption-ink);
+}
+[data-look="win98"] .dlg.inactive .dlg-title { background: var(--w98-title-off); }
+[data-look="win98"] .dlg-title > .dlg-x {
+  width: 16px; height: 14px; flex: none; font: bold 10px/1 var(--ui-font);
+}
+[data-look="win98"] .dlg-side-pick:not(:hover, :active) { color: var(--w98-caption-ink); }
+[data-look="win98"] .dlg-side-pick:not(:hover, :active) .dd-arrow { border-top-color: currentColor; }
+
+/* Match the shared button state selectors so their gradients and borders do not show through. */
+[data-look="win98"] :is(.btn, .dlg-x, .spin-b),
+[data-look="win98"] :is(.btn, .dlg-x, .spin-b):is(:hover:not(:disabled), :active:not(:disabled), :disabled),
+[data-look="win98"] dialog form button {
+  background: var(--dlg); border: 0; border-radius: 0;
+  box-shadow: var(--w98-raised);
+}
+[data-look="win98"] :is(.btn, .dlg-x, .spin-b),
+[data-look="win98"] dialog form button { color: var(--dlg-ink); }
+[data-look="win98"] :is(.btn, .dlg-x, .spin-b):active:not(:disabled),
+[data-look="win98"] dialog form button:active:not(:disabled) { box-shadow: var(--w98-sunken); }
+[data-look="win98"] .btn.primary:not(:disabled) {
+  box-shadow: inset 0 0 0 1px var(--w98-edge), inset 2px 2px var(--w98-highlight),
+    inset -2px -2px var(--w98-edge), inset -3px -3px var(--w98-shadow), inset 3px 3px var(--w98-face);
+}
+[data-look="win98"] .btn.primary:active:not(:disabled) {
+  box-shadow: inset 0 0 0 2px var(--w98-edge), inset 3px 3px var(--w98-shadow),
+    inset -3px -3px var(--w98-highlight);
+}
+/* Classic disabled lettering has a white offset highlight on the control's own face. */
+[data-look="win98"] button:disabled,
+[data-look="win98"] dialog form button:disabled,
+[data-look="win98"] :is(.dlg, dialog, .taskpane, .combo, .spin, .statusbar) :is(input, select, textarea, option, optgroup):disabled,
+[data-look="win98"] :is(.ck:has(input:disabled), :disabled + label, .field:has(> :disabled) > label),
+[data-look="win98"] :is(.m-item.dis, .sb-zoom.dis, .vb-ide-complete-item.dis:not(.on)) {
+  color: var(--dis-ink); text-shadow: 1px 1px var(--w98-highlight);
+}
+[data-look="win98"] :is(.tb-btn.dis.with-label, .combo.dis) { opacity: 1; }
+[data-look="win98"] .tb-btn.dis.with-label .ico { opacity: .38; }
+[data-look="win98"] .combo.dis .dd-arrow { border-top-color: var(--dis-ink); }
+[data-look="win98"] :is(.btn, .dlg-x, .spin-b):focus-visible,
+[data-look="win98"] dialog form button:focus-visible { outline: 1px dotted currentColor; outline-offset: -4px; }
+
+[data-look="win98"] :is(.dlg, .tp-body) :is(input[type=text]:not(.combo-in, .spin-in), input[type=number]:not(.spin-in), input[type=password], textarea),
+[data-look="win98"] :is(.dlg, .tp-body) select,
+[data-look="win98"] :is(.combo, .combo:hover, .combo.focus, .spin) {
+  border: 0; border-radius: 0; box-shadow: var(--w98-field); padding-inline: 4px;
+}
+[data-look="win98"] :is(.combo, .combo:hover, .combo.focus, .spin) { padding: 2px; }
+[data-look="win98"] .dlg .combo { height: 23px; }
+[data-look="win98"] .dlg .combo .combo-in { height: 19px; }
+[data-look="win98"] .combo-in { height: auto; }
+[data-look="win98"] .spin-in { height: auto !important; }
+[data-look="win98"] .combo-btn, [data-look="win98"] .combo-btn:hover {
+  width: 16px; border: 0; background: var(--dlg); box-shadow: var(--w98-raised);
+}
+[data-look="win98"] .combo:not(.dis) .combo-btn:active { box-shadow: var(--w98-sunken); }
+[data-look="win98"] .combo-btn .dd-arrow { margin-left: 0; }
+[data-look="win98"] :is(.dlg, .tp-body) select:not([size], [multiple]) {
+  appearance: none; padding: 1px 22px 1px 4px;
+  background: var(--w98-down) right 2px center / 16px 17px no-repeat var(--surface);
+}
+[data-look="win98"] :is(.dlg, .tp-body) select:disabled { background-color: var(--dlg); }
+[data-look="win98"] :is(.dlg, .tp-body) :is(input, textarea)::selection {
+  background: var(--w98-blue); color: var(--w98-caption-ink);
+}
+[data-look="win98"] :is(.dlg fieldset, .grp) { border: 1px solid var(--w98-shadow); box-shadow: inset 1px 1px var(--w98-highlight); }
+[data-look="win98"] :is(.dlg, .grp) legend { background-color: var(--dlg); color: var(--dlg-ink); }
+[data-look="win98"] .tabs:not(.tabs-side) > .tabs-head { align-items: flex-end; }
+[data-look="win98"] .tabs:not(.tabs-side) > .tabs-head > .tab {
+  top: 0; border: 0; border-radius: 0; background: var(--dlg); box-shadow: var(--w98-tab);
+}
+[data-look="win98"] .tabs:not(.tabs-side) > .tabs-head > .tab.on {
+  /* Raise the top and overlap the two-pixel panel bevel, keeping the labels level. */
+  padding-block: 5px; top: 2px;
+}
+[data-look="win98"] .tabs:not(.tabs-side) > .tabs-body {
+  border: 0; background: var(--dlg); box-shadow: var(--w98-frame);
+}
+
+[data-look="win98"] :is(.ck, .dlg, .tp-body, dialog) :is(input[type=checkbox], input[type=radio]) {
+  appearance: none; box-sizing: border-box; flex: none; margin: 0; padding: 0; border: 0;
+}
+[data-look="win98"] :is(.ck, .dlg, .tp-body, dialog) input[type=checkbox] {
+  width: 13px; height: 13px; background: var(--surface); box-shadow: var(--w98-field);
+}
+[data-look="win98"] :is(.ck, .dlg, .tp-body, dialog) input[type=checkbox]:checked {
+  background: var(--w98-check) center no-repeat var(--surface);
+}
+[data-look="win98"] :is(.ck, .dlg, .tp-body, dialog) input[type=checkbox]:is(:disabled, :active) {
+  background-color: var(--dlg);
+}
+[data-look="win98"] :is(.ck, .dlg, .tp-body, dialog) input[type=checkbox]:checked:disabled {
+  background-image: var(--w98-check-off);
+}
+[data-look="win98"] :is(.ck, .dlg, .tp-body, dialog) input[type=radio] {
+  width: 12px; height: 12px; border-radius: 50%;
+  background: radial-gradient(circle, var(--w98-radio-dot, transparent) 2px, transparent 2px),
+    var(--w98-radio-face, var(--w98-radio)) center / 12px 12px no-repeat;
+}
+[data-look="win98"] :is(.ck, .dlg, .tp-body, dialog) input[type=radio]:checked {
+  --w98-radio-dot: currentColor;
+}
+[data-look="win98"] :is(.ck, .dlg, .tp-body, dialog) input[type=radio]:is(:active, :disabled) {
+  --w98-radio-face: var(--w98-radio-off);
+}
+[data-look="win98"] :is(.ck, .dlg, .tp-body, dialog) input[type=radio]:disabled { color: var(--w98-shadow); }
+[data-look="win98"] .ck:has(input:focus-visible) { outline: 1px dotted currentColor; }
+
+[data-look="win98"] progress {
+  appearance: none; height: 14px; border: 0; padding: 2px; background: var(--dlg); box-shadow: var(--w98-field);
+}
+[data-look="win98"] progress::-webkit-progress-bar { background: transparent; }
+[data-look="win98"] progress::-webkit-progress-value {
+  background: repeating-linear-gradient(90deg, var(--w98-blue) 0 8px, transparent 8px 10px);
+}
+[data-look="win98"] progress::-moz-progress-bar {
+  background: repeating-linear-gradient(90deg, var(--w98-blue) 0 8px, transparent 8px 10px);
+}
+[data-look="win98"] .sb-zoom-range::-webkit-slider-thumb {
+  border: 0; border-radius: 0; background: var(--dlg); box-shadow: var(--w98-raised);
+}
+[data-look="win98"] .sb-zoom-range::-moz-range-thumb {
+  border: 0; border-radius: 0; background: var(--dlg); box-shadow: var(--w98-raised);
+}
+
+[data-look="win98"] ::-webkit-scrollbar { width: 16px; height: 17px; }
+[data-look="win98"] ::-webkit-scrollbar-corner { background: var(--w98-face); }
+[data-look="win98"] ::-webkit-scrollbar-track { background: var(--w98-scroll-track) repeat; }
+[data-look="win98"] ::-webkit-scrollbar-thumb { background: var(--dlg); box-shadow: var(--w98-raised); }
+[data-look="win98"] ::-webkit-scrollbar-button { display: block; }
+[data-look="win98"] ::-webkit-scrollbar-button:horizontal:start:increment,
+[data-look="win98"] ::-webkit-scrollbar-button:horizontal:end:decrement,
+[data-look="win98"] ::-webkit-scrollbar-button:vertical:start:increment,
+[data-look="win98"] ::-webkit-scrollbar-button:vertical:end:decrement { display: none; }
+[data-look="win98"] ::-webkit-scrollbar-button:vertical:start:decrement,
+[data-look="win98"] ::-webkit-scrollbar-button:vertical:end:increment { height: 17px; }
+[data-look="win98"] ::-webkit-scrollbar-button:horizontal:start:decrement,
+[data-look="win98"] ::-webkit-scrollbar-button:horizontal:end:increment { width: 16px; }
+[data-look="win98"] ::-webkit-scrollbar-button:vertical:start:decrement { background: var(--w98-up) center / 16px 17px no-repeat; }
+[data-look="win98"] ::-webkit-scrollbar-button:vertical:end:increment { background: var(--w98-down) center / 16px 17px no-repeat; }
+[data-look="win98"] ::-webkit-scrollbar-button:horizontal:start:decrement { background: var(--w98-left) center / 16px 17px no-repeat; }
+[data-look="win98"] ::-webkit-scrollbar-button:horizontal:end:increment { background: var(--w98-right) center / 16px 17px no-repeat; }
+
 
 /* the Themes card: menu strip and toolbar share the gray face */
 [data-look="win7"] .lk-menu { background: #f0f0f0; }

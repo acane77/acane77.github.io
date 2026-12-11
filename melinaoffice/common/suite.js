@@ -236,8 +236,7 @@
     setLanguage(id, reload) { if (inVs) vsPost({ type: 'lang', lang: String(id || ''), reload: !!reload }); },
     /** Browse after a save: the Downloads folder, with this window's last saved file selected (desktop) */
     async showDownloads() { if (native) return call('host_show_downloads'); },
-    /** fn(files) for the files the system asks us to open (Open with, a double-click on an associated
-     *  file, the installed PWA's file handlers); the page that calls this takes them */
+    /** fn(files) for files the operating system passes to the desktop app */
     onFiles(fn) {
       if (native) {
         // at start, and again when another start of the app hands this one its files (vo-files: Windows)
@@ -247,10 +246,6 @@
         }).catch((e) => console.error('host:', e));
         take();
         window.addEventListener('vo-files', take);
-      } else if (!inVs && 'launchQueue' in window) {
-        window.launchQueue.setConsumer(async (params) => {
-          if (params.files && params.files.length) fn(await Promise.all(params.files.map((h) => h.getFile())));
-        });
       }
     },
     /** the workspace file this editor was opened on (vscode). One File, once the extension has sent it. */
@@ -558,6 +553,7 @@
     { id: 'ribbon2010', name: N('Ribbon 2010'), layout: 'ribbon', note: 'The Office 2010 ribbon. Windows, buttons, scroll bars and the type stay as in Windows 7.' },
     { id: 'win7', name: N('Classic 7'), sep: true, hidden: true, note: 'Glass buttons and dialogs. The menus stay the blue of Office 2003.' },
     { id: 'xp', name: N('Classic XP'), hidden: true, note: 'Luna windows and menus, on the classic blue toolbars.' },
+    { id: 'win98', name: 'Windows 98', hidden: true },
     { id: 'classic', name: N('Classic'), hidden: true, note: 'The classic blue toolbars and menus.' }];
   const vscodeHost = () => !!(window.__VO_HOST__ && window.__VO_HOST__.kind === 'vscode');
   /* nothing stored: Golden Gate, or Follow VS Code inside a VS Code or code-server webview */

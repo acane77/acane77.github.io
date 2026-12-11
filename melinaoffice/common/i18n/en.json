@@ -21845,6 +21845,11 @@
    "ecrivaine/js/templates.js:35"
   ]
  },
+ "Menu Bar": {
+  "where": [
+   "common/ui.js:784"
+  ]
+ },
  "Mer&ge Cells": {
   "where": [
    "ecrivaine/js/commands.js:441"

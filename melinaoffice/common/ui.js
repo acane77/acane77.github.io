@@ -291,7 +291,8 @@
   ui.barKeys = null;
   /** Menu bar: menus = [{label, items}] */
   ui.menuBar = function (container, menus) {
-    const bar = h('div', { class: 'menubar', role: 'menubar' });
+    const bar = h('div', { id: 'tb-menubar', class: 'menubar', role: 'menubar' },
+      h('span', { class: 'mb-grip', 'aria-hidden': 'true' }));
     const els = [];
     menus.forEach((m, i) => {
       const it = h('div', { class: 'mb-item', role: 'menuitem', tabindex: '-1', html: ampHTML(m.label) });
@@ -666,7 +667,7 @@
    * floats in the ordinary modeless window (isToolBoxWindow). The place is kept per app. Closing the window, or
    * turning the toolbar off, forgets it, so the next time it is shown it is back where the app first built it. */
   ui.tbDock = (function () {
-    const DOCKS = { classic: 1, win7: 1, xp: 1 };
+    const DOCKS = { classic: 1, win7: 1, xp: 1, win98: 1 };
     const home = new Map();
     const defaults = {};
     const bars = new Map();
@@ -704,29 +705,27 @@
       delete map[id];
       save(map);
     }
+    function register(tb, dock, row, order) {
+      const id = idOf(tb);
+      if (!id || defaults[id]) return;
+      home.set(tb, { parent: tb.parentNode, index: [...tb.parentNode.children].indexOf(tb) });
+      defaults[id] = { dock, row, order };
+      bars.set(id, tb);
+      tb.classList.add('tb-dockable');
+    }
     function capture() {
       const top = document.getElementById('toolbars');
       if (!top) return;
-      top.querySelectorAll(':scope > .tb-row').forEach((row, ri) => {
+      const menu = document.querySelector('#menurow > .menubar');
+      if (menu) register(menu, 'top', 0, 0);
+      bandsOf(top).forEach((row, ri) => {
         [...row.children].forEach((tb, oi) => {
-          if (!tb.classList || !tb.classList.contains('toolbar')) return;
-          const id = idOf(tb);
-          if (!id || defaults[id]) return;
-          home.set(tb, { parent: row, index: oi });
-          defaults[id] = { dock: 'top', row: ri, order: oi };
-          bars.set(id, tb);
-          tb.classList.add('tb-dockable');
+          if (tb.classList.contains('toolbar')) register(tb, 'top', ri, oi);
         });
       });
       const draw = document.getElementById('drawrow');
       if (draw) [...draw.children].forEach((tb, oi) => {
-        if (!tb.classList || !tb.classList.contains('toolbar')) return;
-        const id = idOf(tb);
-        if (!id || defaults[id]) return;
-        home.set(tb, { parent: draw, index: oi });
-        defaults[id] = { dock: 'bottom', row: 0, order: oi };
-        bars.set(id, tb);
-        tb.classList.add('tb-dockable');
+        if (tb.classList.contains('toolbar')) register(tb, 'bottom', 0, oi);
       });
       captured = bars.size > 0;
     }
@@ -745,7 +744,7 @@
       if (!document.getElementById('tb-dock-right')) main.appendChild(h('div', { id: 'tb-dock-right', class: 'tb-dock tb-dock-side tb-dock-right', hidden: true }));
     }
     function bandsOf(host) {
-      return [...host.children].filter((c) => c.classList.contains('tb-row') || c.classList.contains('tb-band'));
+      return [...host.querySelectorAll(':scope > .tb-row, :scope > .tb-band, :scope > .tb-pair > .tb-row')];
     }
     function bandAt(host, row) {
       let bands = bandsOf(host);
@@ -780,11 +779,13 @@
       const cur = tb._toolwin;
       if (cur && cur.el && cur.el.isConnected) return cur;
       const id = idOf(tb);
+      const menu = id === 'menubar';
       const dlg = ui.dialog({
-        title: tb.getAttribute('aria-label') || id,
+        title: menu ? L.t('Menu Bar') : tb.getAttribute('aria-label') || id,
         body: tb,
         modeless: true,
         isToolBoxWindow: 1,
+        canClose: !menu,
         width: Math.min(Math.max((tb.offsetWidth || 240) + 28, 160), window.innerWidth - 16),
         onClose() {
           tb._toolwin = null;
@@ -802,14 +803,18 @@
       }
       const win = floatWin(tb);
       if (tb.parentNode !== win.body) win.body.appendChild(tb);
+      win.overlay.hidden = false;
       const dlg = win.el;
-      const x = Math.max(0, Math.min(spot.x, Math.max(0, window.innerWidth - 80)));
+      const w = Math.min(Math.max((tb.scrollWidth || tb.offsetWidth || 160) + 28, 160), window.innerWidth - 16);
+      const x = Math.max(0, Math.min(spot.x, window.innerWidth - (idOf(tb) === 'menubar' ? w : 80)));
       const y = Math.max(0, Math.min(spot.y, Math.max(0, window.innerHeight - 40)));
       if (dlg.style.left !== x + 'px') dlg.style.left = x + 'px';
       if (dlg.style.top !== y + 'px') dlg.style.top = y + 'px';
-      const w = Math.min(Math.max((tb.scrollWidth || tb.offsetWidth || 160) + 28, 160), window.innerWidth - 16);
       if (dlg.style.width !== w + 'px') dlg.style.width = w + 'px';
-      win.overlay.hidden = false;
+    }
+    function putBack(tb, parent, index) {
+      const at = parent.children[index];
+      if (tb !== at) parent.insertBefore(tb, at || null);
     }
     function restore() {
       const groups = new Map();
@@ -821,7 +826,8 @@
       groups.forEach((list, parent) => {
         if (!parent.isConnected) return;
         list.sort((a, b) => a.index - b.index);
-        if (list.some((it, i) => parent.children[i] !== it.tb)) list.forEach((it) => parent.appendChild(it.tb));
+        list.forEach((it) => putBack(it.tb, parent, it.index));
+        if (parent.matches('.tb-row, #drawrow')) parent.hidden = ![...parent.children].some((tb) => tb.matches('.toolbar:not([hidden])'));
       });
       document.querySelectorAll('.tb-band[data-extra]').forEach((b) => b.remove());
       for (const id of ['tb-dock-left', 'tb-dock-right']) {
@@ -836,6 +842,11 @@
         const spot = spotOf(id);
         if (spot.dock === 'float') { placeFloat(tb, spot); return; }
         if (tb._toolwin) unwrap(tb);
+        if (id === 'menubar') {
+          const { parent, index } = home.get(tb);
+          putBack(tb, parent, index);
+          return;
+        }
         const dock = spot.dock === 'left' || spot.dock === 'right' ? spot.dock : spot.dock === 'bottom' ? 'bottom' : 'top';
         const row = dock === 'left' || dock === 'right' ? 0 : spot.row;
         const key = dock + ':' + row;
@@ -872,7 +883,7 @@
         const host = hostOf(dock);
         if (!host || host.hidden) return '0';
         return String(bandsOf(host).filter((b) => !b.hidden).length);
-      }).join('');
+      }).join('') + ':' + (document.getElementById('menurow')?.offsetHeight || 0);
       if (sig !== chromeSig) {
         chromeSig = sig;
         if (L.layout && L.layout.fitSizer) L.layout.fitSizer();
@@ -944,6 +955,10 @@
       }
       return { dock: side ? dock : dock, row: side ? 0 : row, order };
     }
+    function dockAt(tb, x, y) {
+      const dock = zoneAt(x, y);
+      return idOf(tb) === 'menubar' && dock !== 'top' ? null : dock;
+    }
     function toggleFloat(tb) {
       const id = idOf(tb);
       const cur = spotOf(id);
@@ -965,7 +980,7 @@
     }
     /* the dotted frame sits on the window. Near an edge it becomes the solid dock frame; the window stays on screen. */
     function showGhost(tb, x, y) {
-      const dock = zoneAt(x, y);
+      const dock = dockAt(tb, x, y);
       const win = tb._toolwin && tb._toolwin.el && tb._toolwin.el.isConnected ? tb._toolwin.el : null;
       if (!dock) {
         if (!win) return;
@@ -977,7 +992,7 @@
       const wr = win ? win.getBoundingClientRect() : null;
       const w = horizontal ? (wr ? wr.width : Math.min(tb.offsetWidth || 160, 520)) : 168;
       const ht = horizontal ? 30 : Math.min(200, Math.max(88, Math.round((tb.offsetWidth || 240) / 4)));
-      const host = hostOf(dock);
+      const host = idOf(tb) === 'menubar' ? home.get(tb).parent : hostOf(dock);
       const r = host && !host.hidden ? host.getBoundingClientRect() : null;
       const main = document.querySelector('.main');
       const mr = main ? main.getBoundingClientRect() : { left: 0, right: window.innerWidth, top: 0, bottom: window.innerHeight };
@@ -1002,23 +1017,22 @@
     }
     function drop(tb, x, y, ox, oy) {
       const id = idOf(tb);
-      const dock = zoneAt(x, y);
+      const dock = dockAt(tb, x, y);
       if (!dock) {
         const cur = spotOf(id);
         const back = cur.dock === 'float' ? cur.back : { dock: cur.dock, row: cur.row || 0, order: cur.order || 0 };
         commit(id, { dock: 'float', x: x + ox, y: y + oy, back });
         return;
       }
-      commit(id, slotAt(dock, x, y, tb));
+      commit(id, id === 'menubar' ? defaults[id] : slotAt(dock, x, y, tb));
     }
     if (typeof document !== 'undefined') {
       document.addEventListener('pointerdown', (e) => {
         if (!on() || e.button !== 0 || dragOn) return;
-        const grip = e.target.closest && e.target.closest('.tb-grip');
+        const grip = e.target.closest && e.target.closest('.tb-dockable > :is(.tb-grip, .mb-grip)');
         const title = !grip && e.target.closest && e.target.closest('.dlg.toolbox > .dlg-title');
         if (title && e.target.closest('button')) return;
-        const tb = grip ? grip.closest('.toolbar') : title ? title.parentNode.querySelector('.toolbar') : null;
-        if (!tb || !defaults[idOf(tb)] && !captured) return;
+        const tb = grip ? grip.parentNode : title ? title.parentNode.querySelector(':scope > .dlg-body > .tb-dockable') : null;
         if (!defaults[idOf(tb)]) return;
         if (e.detail >= 2) { e.preventDefault(); toggleFloat(tb); return; }
         const shell = title ? title.parentNode : tb;
@@ -1386,10 +1400,11 @@
       setTimeout(() => dlg.classList.remove('is-opening'), 400);
     }
     const entry = { overlay, dlg, modeless: !!opts.modeless, isToolBoxWindow: opts.isToolBoxWindow, keys: null };
+    const floatingMenu = opts.isToolBoxWindow && opts.body?.matches?.('.menubar');
     dlg.addEventListener('pointerdown', (e) => {
       raiseWindow(entry);
-      /* a press on the frame, not a control, still counts as the window taking the keyboard */
-      if (!e.target.closest('input, select, textarea, button, a[href], [contenteditable="true"]')) { try { dlg.focus({ preventScroll: true }); } catch (err) { /* ignore */ } }
+      /* The floating menu keeps the document's keyboard focus, just like the docked menu. */
+      if (!floatingMenu && !e.target.closest('input, select, textarea, button, a[href], [contenteditable="true"]')) { try { dlg.focus({ preventScroll: true }); } catch (err) { /* ignore */ } }
       syncActive(entry);
     });
     /* drag */

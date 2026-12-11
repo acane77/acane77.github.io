@@ -442,7 +442,7 @@
     E.edit(L.N('Style'), () => { O.applyStyle(a, b, s.id); return E.sel; });
     E.refocus();
   };
-  /* Home ▸ Styles: a standard button. The sample sits on white, and the style's name is the button's label. The arrow opens the colour menu. */
+  /* Home ▸ Styles: the sample fills the button, and the style's name is its label. The arrow opens the colour menu. */
   A.styleGallery = function () {
     const VISIBLE = 5;
     const SAMPLE = 'AaBbCcDdEe';
@@ -469,8 +469,7 @@
       const r = s.type === 'paragraph' ? D.styleProps(d, id).rPr : D.mergeRPr(d.defaults.rPr, D.charStyleProps(d, id));
       const sz = Math.min(13, Math.max(10, r.sz || 12));
       const color = r.color && r.color !== 'auto' && typeof r.color === 'string' ? 'color:#' + r.color.replace('#', '') + ';' : '';
-      /* white is the page behind the sample, the same as the document, not a chrome colour */
-      return `font-family:${L.fontStack(r.font)};font-size:${Math.round(sz)}px;line-height:1.1;background:#fff;${r.b ? 'font-weight:bold;' : ''}${r.i ? 'font-style:italic;' : ''}${color}`;
+      return `font-family:${L.fontStack(r.font)};font-size:${Math.round(sz)}px;line-height:1.1;${r.b ? 'font-weight:bold;' : ''}${r.i ? 'font-style:italic;' : ''}${color}`;
     };
     const card = (d, id) => {
       const name = D.styleDisplayName(d.styles[id]);

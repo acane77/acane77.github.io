@@ -349,7 +349,8 @@
     const pin = h('button', { class: 'rb-pin', type: 'button', 'aria-label': 'Collapse the Ribbon (Ctrl+F1)', 'data-tip': 'Collapse the Ribbon (Ctrl+F1)', html: '<svg width="10" height="6" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 5l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>' });
     pin.addEventListener('click', () => RB.collapse());
     const search = h('div', { class: 'rb-qat rb-search' }, ui.searchBox());
-    el = h('div', { class: 'ribbon' }, h('div', { class: 'rb-bar' }, qat, tabsEl, search), h('div', { class: 'rb-panelwrap' }, panelEl, pin));
+    const bar = h('div', { class: 'rb-bar', 'data-brand': L.APP_ID }, qat, tabsEl, search);
+    el = h('div', { class: 'ribbon' }, bar, h('div', { class: 'rb-panelwrap' }, panelEl, pin));
     L.$('.cmdbars').prepend(el);
     drawTabs();
     if (L.store.get('ribbonCollapsed', false)) el.classList.add('collapsed');

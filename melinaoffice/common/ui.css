@@ -24,7 +24,7 @@ input, select, textarea { font: inherit; color: var(--ink); -webkit-touch-callou
 .menurow { display: flex; align-items: center; gap: 8px; padding: 2px 4px 1px; min-height: 24px; overflow-x: auto; scrollbar-width: none; }
 .menurow::-webkit-scrollbar { display: none; }
 .menubar { display: flex; align-items: center; flex: none; padding-left: 4px; position: relative; }
-.menubar::before { content: ""; width: 3px; height: 16px; margin-right: 5px; background: radial-gradient(circle, var(--grip) 1px, transparent 1.2px) 0 0 / 3px 4px; }
+.mb-grip { flex: none; width: 8px; height: 16px; background: radial-gradient(circle, var(--grip) 1px, transparent 1.2px) 0 0 / 3px 4px repeat-y; }
 .mb-item { padding: 3px 7px 4px; border: 1px solid transparent; cursor: default; white-space: nowrap; user-select: none; }
 .mb-item:hover { background: linear-gradient(var(--hot-a), var(--hot-b)); border-color: var(--hot-border); }
 .mb-item.open { background: linear-gradient(var(--tb-a), var(--menu-open)); border-color: var(--menu-border); border-bottom-color: transparent; position: relative; z-index: 6100; }
@@ -318,7 +318,10 @@ html[data-look] .menu.border-menu > .m-item.chk .m-ico.on { background: transpar
 .floatbar .fb-body .tb-grip { display: none; }
 
 /* toolbars that dock and float (ui.tbDock): Classic, Windows 7, Windows XP. A float is the ordinary modeless window. */
-html.tb-dock .tb-dockable > .tb-grip { cursor: move; touch-action: none; }
+html.tb-dock .tb-dockable > :is(.tb-grip, .mb-grip), html.tb-dock .dlg.toolbox > .dlg-title { cursor: move; touch-action: none; }
+/* The floating window measures the menu's scroll width, so the menu should size to its items. */
+.dlg.toolbox .menubar { width: max-content; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.dlg.toolbox .mb-grip { display: none; }
 html.tb-dock .tb-dock-side { flex: none; display: flex; flex-direction: column; align-items: stretch; gap: 2px; padding: 2px; min-height: 0; max-height: 100%; overflow: auto; background: linear-gradient(var(--dock-a), var(--dock-b)); }
 html.tb-dock .tb-dock-left { border-right: 1px solid var(--chrome-line); }
 html.tb-dock .tb-dock-right { border-left: 1px solid var(--chrome-line); }
@@ -335,7 +338,7 @@ html.tb-dock #drawrow:not([hidden]) { display: flex; flex-direction: column; ove
 .app.fullscreen .tb-dock-side { display: none !important; }
 @media print { .dlg-overlay.toolbox, .tb-ghost, .tb-dock-side { display: none !important; } }
 /* a toolbox is the same window. Its close button is square, and the title's padding is the margin above and below it. */
-html:not([data-look="win7"]):not([data-look="xp"]):not([data-look="goldengate"]):not([data-look="goldengatedark"]) .dlg.toolbox > .dlg-title > .dlg-x:not(.dlg-help) { width: 20px; min-width: 20px; height: 20px; min-height: 20px; margin-top: 0; margin-bottom: 0; align-self: center; }
+html:not([data-look="win7"]):not([data-look="xp"]):not([data-look="win98"]):not([data-look="goldengate"]):not([data-look="goldengatedark"]) .dlg.toolbox > .dlg-title > .dlg-x:not(.dlg-help) { width: 20px; min-width: 20px; height: 20px; min-height: 20px; margin-top: 0; margin-bottom: 0; align-self: center; }
 .dlg.toolbox > .dlg-foot { padding: 0; gap: 0; min-height: 0; }
 .dlg.toolbox .dlg-body {
     padding: 0;
@@ -386,12 +389,12 @@ html:not([data-look="win7"]):not([data-look="xp"]):not([data-look="goldengate"])
 .macro-dlg-desc { width: 100%; height: 52px; box-sizing: border-box; resize: none; }
 .dlg-foot .btn.left { margin-right: auto; }
 /* inactive: the title and the window's own text fade. Windows 7 replaces this with its own frame (looks.css) */
-html:not([data-look="win7"]):not([data-look="ribbon2010"]):not([data-look="xp"]):not([data-look="goldengate"]):not([data-look="goldengatedark"]) .dlg.inactive .dlg-title,
-html:not([data-look="win7"]):not([data-look="ribbon2010"]):not([data-look="xp"]):not([data-look="goldengate"]):not([data-look="goldengatedark"]) .dlg.inactive .dlg-ttl,
-html:not([data-look="win7"]):not([data-look="ribbon2010"]):not([data-look="xp"]):not([data-look="goldengate"]):not([data-look="goldengatedark"]) .dlg.inactive .dlg-x { color: var(--muted); }
-html:not([data-look="win7"]):not([data-look="ribbon2010"]):not([data-look="xp"]):not([data-look="goldengate"]):not([data-look="goldengatedark"]) .dlg.inactive .dlg-body,
-html:not([data-look="win7"]):not([data-look="ribbon2010"]):not([data-look="xp"]):not([data-look="goldengate"]):not([data-look="goldengatedark"]) .dlg.inactive .dlg-foot { color: var(--muted); }
-html:not([data-look="win7"]):not([data-look="ribbon2010"]):not([data-look="xp"]):not([data-look="goldengate"]):not([data-look="goldengatedark"]):not([data-look="paper"]):not([data-look="paper2016"]) .dlg.inactive .dlg-title { filter: saturate(.35); }
+html:not([data-look="win7"]):not([data-look="ribbon2010"]):not([data-look="xp"]):not([data-look="win98"]):not([data-look="goldengate"]):not([data-look="goldengatedark"]) .dlg.inactive .dlg-title,
+html:not([data-look="win7"]):not([data-look="ribbon2010"]):not([data-look="xp"]):not([data-look="win98"]):not([data-look="goldengate"]):not([data-look="goldengatedark"]) .dlg.inactive .dlg-ttl,
+html:not([data-look="win7"]):not([data-look="ribbon2010"]):not([data-look="xp"]):not([data-look="win98"]):not([data-look="goldengate"]):not([data-look="goldengatedark"]) .dlg.inactive .dlg-x { color: var(--muted); }
+html:not([data-look="win7"]):not([data-look="ribbon2010"]):not([data-look="xp"]):not([data-look="win98"]):not([data-look="goldengate"]):not([data-look="goldengatedark"]) .dlg.inactive .dlg-body,
+html:not([data-look="win7"]):not([data-look="ribbon2010"]):not([data-look="xp"]):not([data-look="win98"]):not([data-look="goldengate"]):not([data-look="goldengatedark"]) .dlg.inactive .dlg-foot { color: var(--muted); }
+html:not([data-look="win7"]):not([data-look="ribbon2010"]):not([data-look="xp"]):not([data-look="win98"]):not([data-look="goldengate"]):not([data-look="goldengatedark"]):not([data-look="paper"]):not([data-look="paper2016"]) .dlg.inactive .dlg-title { filter: saturate(.35); }
 .btn { min-width: 75px; height: 23px; padding: 0 10px; border: 1px solid var(--btn-border); border-radius: 2px; background: linear-gradient(var(--btn-a), var(--btn-b)); cursor: default; }
 .btn:hover:not(:disabled) { border-color: var(--tb-border); background: linear-gradient(var(--btn-a), var(--btn-hot-b)); }
 .btn:active:not(:disabled) { background: linear-gradient(var(--btn-press-a), var(--btn-press-b)); }
@@ -441,10 +444,10 @@ html:not([data-look="win7"]):not([data-look="ribbon2010"]):not([data-look="xp"])
 .about p { margin: 6px 0; line-height: 1.4; }
 .about .about-marks { color: var(--ink-5); font-size: 11px; line-height: 1.35; }
 .about .about-oss { color: var(--pane-link); }
-/* opening and about: colour of the content only. The window frame is unchanged. */
-.dlg.brand[data-brand="ecrivaine"] { --brand-bg: var(--brand-ecrivaine); }
-.dlg.brand[data-brand="matheuse"] { --brand-bg: var(--brand-matheuse); }
-.dlg.brand[data-brand="oratrice"] { --brand-bg: var(--brand-oratrice); }
+:is(.dlg.brand, .rb-bar)[data-brand="ecrivaine"] { --brand-bg: var(--brand-ecrivaine); }
+:is(.dlg.brand, .rb-bar)[data-brand="matheuse"] { --brand-bg: var(--brand-matheuse); }
+:is(.dlg.brand, .rb-bar)[data-brand="oratrice"] { --brand-bg: var(--brand-oratrice); }
+/* opening and about: colour the dialog content */
 .dlg.brand .dlg-body,
 .dlg.brand .dlg-foot { background-color: var(--brand-bg); }
 .brand-splash { height: 200px; }
@@ -769,7 +772,7 @@ html:not([data-look="win7"]):not([data-look="ribbon2010"]):not([data-look="xp"])
 .sg-strip { display: flex; align-items: stretch; gap: 2px; }
 /* the same card in the ribbon and in the colour menu: the sample fills the button, the name sits on the bottom */
 .tb-btn.rb-large[data-style] { justify-content: stretch; align-items: stretch; width: 74px; padding: 3px 3px 1px; gap: 2px; overflow: hidden; }
-.tb-btn.rb-large[data-style] .sg-sample { flex: 1 1 auto; min-height: 0; max-width: 100%; display: flex; align-items: center; justify-content: center; overflow: hidden; white-space: nowrap; padding: 0 2px; border: 1px solid var(--box-line); }
+.tb-btn.rb-large[data-style] .sg-sample { flex: 1 1 auto; min-height: 0; max-width: 100%; display: flex; align-items: center; justify-content: center; overflow: hidden; white-space: nowrap; padding: 0 2px; border: 1px solid var(--box-line); background: var(--surface); color: var(--ink); }
 .tb-btn.rb-large[data-style] .tb-lbl { display: block; flex: none; max-width: 100%; white-space: nowrap; text-overflow: ellipsis; line-height: 1.2; padding: 0 1px; }
 .color-menu .sg-grid { display: grid; grid-template-columns: repeat(4, 74px); gap: 4px; justify-content: start; }
 :is(.ribbon, .rb-pop) .sg > .tb-dd { align-self: stretch; height: auto; width: 16px; padding: 0; margin: 0; }

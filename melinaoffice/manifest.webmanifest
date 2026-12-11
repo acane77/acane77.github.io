@@ -81,60 +81,6 @@
       "label": "Oratrice, the presentation editor"
     }
   ],
-  "file_handlers": [
-    {
-      "action": "./",
-      "accept": {
-        "application/vnd.openxmlformats-officedocument.wordprocessingml.document": [
-          ".docx"
-        ],
-        "application/vnd.openxmlformats-officedocument.wordprocessingml.template": [
-          ".dotx"
-        ],
-        "application/vnd.ms-word.document.macroEnabled.12": [
-          ".docm"
-        ],
-        "application/rtf": [
-          ".rtf"
-        ],
-        "text/markdown": [
-          ".md",
-          ".markdown"
-        ]
-      }
-    },
-    {
-      "action": "./",
-      "accept": {
-        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": [
-          ".xlsx"
-        ],
-        "application/vnd.openxmlformats-officedocument.spreadsheetml.template": [
-          ".xltx"
-        ],
-        "application/vnd.ms-excel.sheet.macroEnabled.12": [
-          ".xlsm"
-        ],
-        "text/csv": [
-          ".csv"
-        ]
-      }
-    },
-    {
-      "action": "./",
-      "accept": {
-        "application/vnd.openxmlformats-officedocument.presentationml.presentation": [
-          ".pptx"
-        ],
-        "application/vnd.openxmlformats-officedocument.presentationml.slideshow": [
-          ".ppsx"
-        ],
-        "application/vnd.openxmlformats-officedocument.presentationml.template": [
-          ".potx"
-        ]
-      }
-    }
-  ],
   "launch_handler": {
     "client_mode": [
       "focus-existing",
