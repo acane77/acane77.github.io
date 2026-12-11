@@ -989,6 +989,7 @@
 [data-look="ribbon2010"] .ruler-v { background: #eaedf1; }
 [data-look="ribbon2010"] .cmdbars { background: #eaedf1; border-bottom-color: transparent; }
 [data-look="ribbon2010"] .rb-bar {
+  position: relative;
   background:
     radial-gradient(ellipse at 12% 0%, #fff5, transparent 55%),
     radial-gradient(ellipse at 85% 100%, #fff9, transparent 65%),
@@ -1001,13 +1002,27 @@
   backdrop-filter: blur(4px);
   box-shadow: inset 0 1px #fffa, inset 0 -1px #fff8;
 }
+/* Draw the shared edge across the bar, behind the selected tab when its panel is visible. */
+[data-look="ribbon2010"] .rb-bar::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  background: linear-gradient(transparent, var(--rb-line) 75%);
+  pointer-events: none;
+}
+[data-look="ribbon2010"] .ribbon:is(:not(.collapsed), .peek) .rb-tab.on { z-index: 1; }
 [data-look="ribbon2010"] .rb-tab { border-radius: 4px 4px 0 0; padding: 5px 10px; min-width: 60px; text-align: center; }
-[data-look="ribbon2010"] .rb-tab:not(.file, .on) { text-shadow: 0 0 4px #fffd; }
-[data-look="ribbon2010"] .rb-tab:not(.file, .on):hover {
+/* A collapsed ribbon remembers the last tab, but it only looks selected while its panel is visible. */
+[data-look="ribbon2010"] .rb-tab:not(.file):is(:not(.on), .ribbon.collapsed:not(.peek) *) {
+  text-shadow: 0 0 4px #fffd;
+}
+[data-look="ribbon2010"] .rb-tab:not(.file):is(:not(.on), .ribbon.collapsed:not(.peek) *):hover {
   position: relative;
+  background: var(--rb-tab-hot);
   border-color: color-mix(in srgb, var(--brand-bg) 35%, transparent);
 }
-[data-look="ribbon2010"] .rb-tab:not(.file, .on):hover::before {
+[data-look="ribbon2010"] .rb-tab:not(.file):is(:not(.on), .ribbon.collapsed:not(.peek) *):hover::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -1039,7 +1054,9 @@
 [data-look="ribbon2010"] .rb-tab.file:hover { background: var(--rb-file-hover, linear-gradient(#54a0f3 0%, #427edc 12%, #3368bf 28%, #2f67bb 56%, #3674c6 78%, #5093e6 100%)); }
 [data-look="ribbon2010"] .rb-tab.file:active { background: var(--rb-file-active, linear-gradient(#2e6cc1 0%, #265dad 10%, #265db1 48%, #3168c2 64%, #3d7bd8 80%, #489aed 100%)); }
 [data-look="ribbon2010"] .rb-panel, [data-look="ribbon2010"] .rb-pop { background: linear-gradient(#fff, #eaedf1); border-top: none; border-bottom: 1px solid #8b9097; }
-[data-look="ribbon2010"] .rb-panel { box-shadow: 0 1px 3px #8b9097; }
+/* Keep the panel shadow below the ribbon so it does not cross the selected tab. */
+[data-look="ribbon2010"] .rb-panel { box-shadow: 0 4px 3px -3px #8b9097; }
+[data-look="ribbon2010"] .ribbon.collapsed.peek .rb-panelwrap { box-shadow: 0 9px 12px -6px var(--shadow-c); }
 [data-look="ribbon2010"] .rb-group:not(.rb-pop) { border-right: 1px solid #fff; box-shadow: inset -1px 0 #e0e0e0; }
 [data-look="ribbon2010"] :is(.ribbon, .rb-pop, .sg-menu) :is(.tb-btn, .tb-dd, .rb-launch, .rb-pin) { border-radius: 3px; }
 /* sample.html: hover glass with a pale top and bottom, pressed gold with an inset shadow.
