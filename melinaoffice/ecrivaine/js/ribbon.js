@@ -23,7 +23,7 @@
           { row: ['bold', 'italic', 'underline', 'strike', 'subscript', 'superscript', '|', { split: 'highlightBtn', menu: (r, b) => A().menus.highlight(r, b) }, { split: 'fontColorBtn', menu: (r, b) => A().menus.fontColor(r, b) }] }] },
         { label: 'Paragraph', icon: 'paragraph', launcher: 'paragraphDlg', items: [
           { row: [{ split: 'bullets', menu: open(['bulletsDlg']) }, 'numbering', 'decIndent', 'incIndent', '|', 'sortDlg', 'showMarks'] },
-          { row: ['alignLeft', 'alignCenter', 'alignRight', 'justify', '|', { drop: 'Line Spacing', icon: 'lineSpacing', menu: (r) => A().menus.lineSpacing(r) }, { split: 'borderBtn', menu: (r, b) => A().menus.borders(r, b) }] }] },
+          { row: ['alignLeft', 'alignCenter', 'alignRight', 'justify', '|', { drop: 'Line Spacing', icon: 'lineSpacing', menu: (r) => A().menus.lineSpacing(r) }, { split: 'shadingBtn', menu: (r, b) => A().menus.shading(r, b) }, { split: 'borderBtn', menu: (r, b) => A().menus.borders(r, b) }] }] },
         { label: 'Styles', icon: 'stylesPane', launcher: 'stylesPane', items: [{ make: () => A().styleGallery(), size: 'large' }] },
         { label: 'Editing', items: ['find', 'replace', { drop: 'Select', icon: 'selectAll', menu: open(['selectAll', 'goTo']) }] },
       ] },
@@ -86,7 +86,7 @@
     contextual: [
       { id: 'table', set: 'Table Tools', when: ctx('table'), tabs: [
         { id: 'tableDesign', label: 'Design', groups: [
-          { label: 'Table Styles', items: [{ cmd: 'tableAutoFormat', size: 'large', label: 'Table Styles' }, 'headingRows'] },
+          { label: 'Table Styles', items: [{ cmd: 'tableAutoFormat', size: 'large', label: 'Table Styles' }, 'headingRows', { split: 'cellShadingBtn', menu: (r, b) => A().menus.shading(r, b, true) }] },
           { label: 'Borders', launcher: 'bordersDlg', items: [{ drop: 'Border Styles', icon: 'dashStyle', menu: (r) => A().borderStyleMenu(r) }, { drop: 'Pen Weight', icon: 'lineStyle', menu: (r) => A().borderWeightMenu(r) }, { split: 'borderBtn', size: 'large', label: 'Borders', menu: (r, b) => A().menus.borders(r, b) }] },
         ] },
         { id: 'tableLayout', label: 'Layout', groups: [

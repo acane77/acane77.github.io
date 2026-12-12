@@ -465,7 +465,7 @@
     const styleSel = ui.select([['', '(unchanged)'], ['r', 'Regular'], ['i', 'Italic'], ['b', 'Bold'], ['bi', 'Bold Italic']], f.b == null && f.i == null ? '' : (f.b ? 'b' : '') + (f.i ? 'i' : '') || 'r', (v) => { if (!v) { delete f.b; delete f.i; } else { f.b = /b/.test(v); f.i = /i/.test(v); } });
     const uSel = ui.select([['', '(unchanged)'], ['none', 'None'], ['single', 'Single'], ['double', 'Double']], f.u || '', (v) => { if (!v) delete f.u; else f.u = v === 'none' ? undefined : v; });
     /* a conditional format's colour: '#hex', or null for none (Automatic in the font, No Color in the shading) */
-    const col = (get, set, mode) => ui.colorButton(get() || (mode === 'font' ? 'auto' : null), { mode, grid: true, noneText: 'No Color', onChange: (c) => set(c === 'auto' ? null : c) });
+    const col = (get, set, mode) => ui.colorButton(get() || (mode === 'font' ? 'auto' : null), { mode, noneText: 'No Color', onChange: (c) => set(c === 'auto' ? null : c) });
     const fontTab = h('div', { class: 'col' }, ui.field('Font st&yle:', styleSel), ui.field('&Underline:', uSel), ui.field('&Color:', col(() => (f.color ? M.colorHex(w, f.color) : null), (c) => { if (c) f.color = M.rgb(c); else delete f.color; }, 'font')), ui.check('Stri&kethrough', !!f.strike, (v) => { f.strike = v || undefined; }));
     const fill = d.fill || {};
     const patTab = h('div', { class: 'col' }, ui.field('Cell shading color:', col(() => (fill.fg || fill.bg ? M.colorHex(w, fill.fg || fill.bg) : null), (c) => { if (c) { fill.pattern = 'solid'; fill.fg = M.rgb(c); fill.bg = M.rgb(c); } else { delete fill.pattern; delete fill.fg; delete fill.bg; } }, 'fill')));

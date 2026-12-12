@@ -448,11 +448,9 @@
     const pageApply = ui.select([['all', 'Whole document'], ['section', 'This section'], ['firstPage', 'This section - First page only'], ['notFirstPage', 'This section - All except first page']], pb.display || 'section', null, { id: 'bd-papply' });
     const shdCur = target === 'cell' ? ci.cell.tcPr.shd || {} : opts.target ? opts.target.shd || {} : pp.shd || {};
     let fill = shdCur.fill && shdCur.fill !== 'auto' ? shdCur.fill.toUpperCase() : null;
-    const fillGrid = h('div', { class: 'cp-grid', style: 'grid-template-columns:repeat(8,18px)' });
-    const fillName = h('div', { class: 'tp-note' });
-    const showFill = () => { fillName.textContent = L.t(fill ? ui.colorName('#' + fill) : 'No Fill'); L.$$('.cp-sw', fillGrid).forEach((b) => b.classList.toggle('on', b.dataset.c === fill)); pvShd.style.background = fill ? '#' + fill : '#fff'; };
-    for (const c of L.color.STANDARD) { const b = h('button', { class: 'cp-sw', type: 'button', style: `background:${c}`, 'data-c': c.replace('#', '').toUpperCase(), 'data-tip': ui.colorName(c), 'aria-label': ui.colorName(c) }); b.addEventListener('click', () => { fill = b.dataset.c; showFill(); }); fillGrid.appendChild(b); }
     const pvShd = h('div', { class: 'preview-box', style: 'width:150px;height:90px' });
+    const showFill = () => { pvShd.style.background = fill ? '#' + fill : '#fff'; };
+    const fillColor = G.color(fill, { mode: 'fill', onChange: (v) => { fill = v; showFill(); } });
     const patt = ui.select(SHD_PATTERNS, shdCur.val && shdCur.val !== 'nil' ? shdCur.val : 'clear', null, { id: 'bd-patt' });
     const pattColor = G.color(shdCur.color && shdCur.color !== 'auto' ? shdCur.color : 'auto', { id: 'bd-pcol' });
     const shdApply = ui.select(inTbl ? [['cell', 'Cell'], ['table', 'Table'], ['para', 'Paragraph'], ['text', 'Text']] : [['para', 'Paragraph'], ['text', 'Text']], target === 'style' ? 'para' : target, null, { id: 'bd-sapply' });
@@ -460,7 +458,7 @@
     const tabs = ui.tabs([
       { label: '&Borders', body: h('div', null, pnl, opts.target ? null : G.f('Appl&y to:', applyTo)) },
       { label: '&Page Border', body: h('div', null, pagePnl, G.f('Apply t&o:', pageApply)) },
-      { label: '&Shading', body: h('div', null, G.row(h('div', { class: 'col' }, h('div', { class: 'cd-cap', text: 'Fill' }), ui.button('No Fill', () => { fill = null; showFill(); }, { class: 'btn small' }), fillGrid, fillName, ui.button('&More Colors...', () => ui.moreColors(fill ? '#' + fill : null, (c) => { if (c) { fill = c.replace('#', '').toUpperCase(); showFill(); } }), { class: 'btn small' })), h('div', { class: 'col' }, h('div', { class: 'cd-cap', text: 'Preview' }), pvShd)), ui.group('Patterns', G.row(G.f('St&yle:', patt), G.f('&Color:', pattColor))), opts.target ? null : G.f('Apply t&o:', shdApply)) },
+      { label: '&Shading', body: h('div', null, G.row(G.f('Fill:', fillColor), ui.group('Preview', pvShd)), ui.group('Patterns', G.row(G.f('St&yle:', patt), G.f('&Color:', pattColor))), opts.target ? null : G.f('Apply t&o:', shdApply)) },
     ], tab === 'page' ? 1 : tab === 'shading' ? 2 : 0);
     ui.dialog({
       title: 'Borders and Shading', width: 540, body: tabs,

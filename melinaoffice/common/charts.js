@@ -415,8 +415,14 @@
       const head = h('tr', null, h('th', { class: 'corner' }), ...c.cats.map((cat, ci) => h('th', null, h('input', { value: cat, oninput: (e) => { c.cats[ci] = e.target.value; draw(); } }))));
       t.appendChild(head);
       c.series.forEach((sr, si) => {
-        const sw = h('span', { class: 'sw', style: `background:${sr.color || CH.PALETTE[si % 12]}` });
-        sw.addEventListener('click', () => ui.colorMenu(sw, { mode: 'plain' }, (col) => { CH.setSeriesColor(c, sr, col); sw.style.background = col; draw(); }));
+        const paint = (col) => L.model?.resolveColor?.(col, curDesign()) || col;
+        const sw = h('span', { class: 'sw', style: `background:${paint(sr.color || CH.PALETTE[si % 12])}` });
+        sw.addEventListener('click', () => ui.colorMenu(sw, { mode: 'plain', current: sw.style.backgroundColor }, (col) => {
+          const hex = paint(col);
+          CH.setSeriesColor(c, sr, c.v === 2 ? col : hex);
+          sw.style.background = hex;
+          draw();
+        }));
         t.appendChild(h('tr', null,
           h('th', null, sw, h('input', { value: sr.name, oninput: (e) => { sr.name = e.target.value; draw(); } })),
           ...c.cats.map((_, ci) => h('td', null, h('input', { value: sr.vals[ci] == null ? '' : sr.vals[ci], inputmode: 'decimal', oninput: (e) => { const v = parseFloat(e.target.value); sr.vals[ci] = isNaN(v) ? 0 : v; draw(); } })))));

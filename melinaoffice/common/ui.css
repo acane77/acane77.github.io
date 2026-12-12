@@ -111,14 +111,18 @@ body.notips .tooltip:not(.ac-tip) { display: none !important; }
 .style-list { display: flex; flex-direction: column; background: var(--surface); min-width: 150px; }
 .style-list button { display: flex; align-items: center; gap: 8px; height: 22px; border: 1px solid transparent; background: none; padding: 0 6px; text-align: left; }
 .style-list button:hover { background: var(--menu-hot); border-color: var(--hot-border); }
-.color-panel { display: flex; flex-direction: column; gap: 3px; padding: 3px; background: var(--surface); min-width: 172px; }
-.cp-wide { height: 22px; border: 1px solid transparent; background: none; text-align: center; }
-.cp-wide:hover { background: var(--menu-hot); border-color: var(--hot-border); }
-.cp-sep { height: 1px; background: var(--rule); margin: 1px 0; }
-.cp-row, .cp-grid { display: grid; grid-template-columns: repeat(8, 18px); gap: 3px; justify-content: center; }
-.cp-grid.hl { grid-template-columns: repeat(5, 18px); }
-.cp-sw { width: 18px; height: 18px; border: 1px solid #808080; padding: 0; box-shadow: inset 0 0 0 1px #fff; }
-.cp-sw:hover { outline: 1px solid var(--hot-border); outline-offset: 1px; }
+.color-panel { display: flex; flex-direction: column; gap: 3px; padding: 3px; background: var(--surface); min-width: 150px; }
+.cp-wide { display: flex; align-items: center; gap: 8px; min-height: 26px; padding: 2px 6px; border: 1px solid transparent; background: none; color: inherit; text-align: left; }
+.cp-wide:is(:hover, :focus-visible) { background: var(--menu-hot); border-color: var(--hot-border); }
+.cp-command-icon { display: grid; place-items: center; flex: none; width: 16px; height: 16px; }
+.cp-sample { border: 1px solid var(--swatch-line); }
+.cp-sep { height: 1px; background: var(--rule); margin: 2px 0; }
+.cp-row, .cp-grid.hl { display: grid; grid-template-columns: repeat(10, 18px); gap: 3px; }
+.cp-grid.hl { grid-template-columns: repeat(5, 18px); justify-content: center; }
+.cp-grid.hl + .cp-wide { display: block; min-height: 22px; text-align: center; }
+.cp-heading { font-weight: bold; padding: 4px 1px; }
+.cp-sw { width: 18px; height: 18px; border: 1px solid var(--swatch-line); padding: 0; box-shadow: inset 0 0 0 1px var(--surface); }
+.cp-sw:is(:hover, :focus-visible) { outline: 1px solid var(--hot-border); outline-offset: 1px; }
 .tbl-grid-pick { background: var(--surface); padding: 4px; }
 .tgp-cells { display: grid; gap: 1px; }
 .tgp-cells span { width: 18px; height: 16px; border: 1px solid var(--cell-line); background: var(--surface); }

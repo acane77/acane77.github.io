@@ -579,10 +579,6 @@
     const on = !t.rows[rg.r0].trPr.header;
     E.edit('Heading Rows Repeat', () => { D.touchTbl(t); for (let r = 0; r <= rg.r1; r++) { if (on) t.rows[r].trPr.header = true; else delete t.rows[r].trPr.header; } return E.sel; });
   };
-  T.shade = function (fill) {
-    if (!T.inTable()) { E.formatPara((pPr) => { pPr.shd = fill ? { val: 'clear', fill, color: 'auto' } : undefined; }, L.N('Shading')); return; }
-    forCells(L.N('Shading'), (c) => { if (fill) c.tcPr.shd = { val: 'clear', fill, color: 'auto' }; else delete c.tcPr.shd; });
-  };
   /* the visible cell covering (r, c), walking a vertical merge up to its restart */
   function visibleAt(map, r, c) {
     if (!map || r < 0 || r >= map.length || c < 0) return null;

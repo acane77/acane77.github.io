@@ -2401,12 +2401,6 @@
    "oratrice/js/app.js:109"
   ]
  },
- "&More Colors...": {
-  "where": [
-   "ecrivaine/js/app.js:101",
-   "ecrivaine/js/dialogs.js:463"
-  ]
- },
  "&More...": {
   "where": [
    "ecrivaine/js/app.js:184"
@@ -2563,11 +2557,6 @@
  "&No Border": {
   "where": [
    "matheuse/js/app.js:633"
-  ]
- },
- "&No Fill": {
-  "where": [
-   "ecrivaine/js/app.js:99"
   ]
  },
  "&None": {
@@ -7728,8 +7717,7 @@
  },
  "Automatic": {
   "where": [
-   "common/ui.js:1897",
-   "common/ui.js:2143",
+   "common/ui.js:1910",
    "ecrivaine/js/dialogs3.js:85",
    "oratrice/js/dialogs.js:503"
   ]
@@ -16399,6 +16387,7 @@
  },
  "Fill:": {
   "where": [
+   "ecrivaine/js/dialogs.js:461",
    "matheuse/js/ribbon-styles.js:497"
   ]
  },
@@ -22754,7 +22743,7 @@
  },
  "More Colors...": {
   "where": [
-   "common/ui.js:2168"
+   "common/ui.js:2205"
   ]
  },
  "More Contrast": {
@@ -22763,19 +22752,9 @@
    "oratrice/js/commands.js:201"
   ]
  },
- "More Fill Colors...": {
-  "where": [
-   "common/ui.js:2168"
-  ]
- },
  "More Layouts...": {
   "where": [
    "oratrice/js/diagram.js:552"
-  ]
- },
- "More Line Colors...": {
-  "where": [
-   "common/ui.js:2168"
   ]
  },
  "More Lines...": {
@@ -23580,10 +23559,10 @@
  },
  "No Color": {
   "where": [
-   "common/ui.js:1897",
-   "common/ui.js:1902",
-   "matheuse/js/dialogs.js:257",
-   "matheuse/js/dialogs.js:457"
+   "common/ui.js:1910",
+   "common/ui.js:1917",
+   "ecrivaine/js/app.js:222",
+   "matheuse/js/dialogs2.js:468"
   ]
  },
  "No Control": {
@@ -27430,6 +27409,11 @@
  "Received from": {
   "where": [
    "common/dialogs.js:407"
+  ]
+ },
+ "Recent Colors": {
+  "where": [
+   "common/ui.js:2202"
   ]
  },
  "Recent Files": {
@@ -31526,14 +31510,10 @@
  },
  "Shading": {
   "where": [
-   "ecrivaine/js/tables.js:583",
-   "ecrivaine/js/tables.js:584",
+   "ecrivaine/js/commands.js:376",
+   "ecrivaine/js/commands.js:377",
+   "ecrivaine/js/editor.js:821",
    "oratrice/js/ribbon.js:112"
-  ]
- },
- "Shading Color": {
-  "where": [
-   "ecrivaine/js/app.js:311"
   ]
  },
  "Shading styles": {
@@ -33443,6 +33423,11 @@
    "ecrivaine/js/app.js:305",
    "ecrivaine/js/bibliography-gbt7714.js:22",
    "ecrivaine/js/commands.js:284"
+  ]
+ },
+ "Standard Colors": {
+  "where": [
+   "common/ui.js:2201"
   ]
  },
  "Standard Width": {
@@ -36622,6 +36607,11 @@
   "where": [
    "ecrivaine/js/dialogs.js:941",
    "ecrivaine/js/dialogs.js:945"
+  ]
+ },
+ "Theme Colors": {
+  "where": [
+   "common/ui.js:2200"
   ]
  },
  "Theme Fonts": {

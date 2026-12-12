@@ -372,6 +372,9 @@
   C('pasteFormat', { label: 'Paste Formatting', enabled: () => canEdit() && !!A.copiedFormat, run: () => A.paintFormat(A.copiedFormat) });
   C('painter', { label: 'Format Painter', icon: 'painter', tip: 'Format Painter', enabled: canEdit, checked: () => A.painter.on(), run: (arg, ev) => A.painter.click(ev) });
   C('fontColorBtn', { label: 'Font Color', icon: 'fontColor', tip: 'Font Color', enabled: canEdit, swatch: () => '#' + A.lastFontColor, run: () => A.applyFontColor(A.lastFontColor) });
+  const canShade = () => canEdit() && !!E.sel && !E.objSel;
+  C('shadingBtn', { label: 'Shading', icon: 'fillColor', enabled: canShade, swatch: () => A.shadingSwatch(), run: () => A.applyShading(false) });
+  C('cellShadingBtn', { label: 'Shading', icon: 'fillColor', enabled: () => canShade() && inTable(), swatch: () => A.shadingSwatch(), run: () => A.applyShading(true) });
   C('highlightBtn', { label: 'Highlight', icon: 'highlight', tip: 'Highlight', enabled: canEdit, checked: () => A.highlighter.on(), swatch: () => L.R.HIGHLIGHT[A.lastHighlight] || '#ffff00', run: () => { if (A.highlighter.on()) A.highlighter.stop(); else A.applyHighlight(A.lastHighlight); } });
   C('borderBtn', { get label() { const b = A.BORDER_ITEMS.find((x) => x[0] === A.lastBorder); return b ? b[2] : 'Outside Border'; }, get icon() { const b = A.BORDER_ITEMS.find((x) => x[0] === A.lastBorder); return b ? b[1] : 'bordersOut'; }, enabled: canEdit, run: () => A.applyBorder(A.lastBorder) });
   /* paragraph */

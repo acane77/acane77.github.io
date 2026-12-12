@@ -64,7 +64,9 @@
   }
   function shdEl(s) {
     if (!s) return '';
-    return `<w:shd w:val="${s.val || 'clear'}" w:color="${hex(s.color || 'auto')}" w:fill="${hex(s.fill || 'auto')}"/>`;
+    const theme = ['themeFill', 'themeFillTint', 'themeFillShade', 'themeColor', 'themeTint', 'themeShade']
+      .filter((k) => s[k] != null).map((k) => ` w:${k}="${X(s[k])}"`).join('');
+    return `<w:shd w:val="${s.val || 'clear'}" w:color="${hex(s.color || 'auto')}" w:fill="${hex(s.fill || 'auto')}"${theme}/>`;
   }
   /** run properties; mark: paragraph-mark revision info, its paragraph's in moved (a tracked move's mark, preserve.js prepareMoves) */
   function rPrXML(r, mark, ctx, moved) {
@@ -1038,7 +1040,8 @@
     if (s.docVars && s.docVars.length) x += `<w:docVars>${s.docVars.map((v) => `<w:docVar w:name="${X(v.name)}" w:val="${X(v.val)}"/>`).join('')}</w:docVars>`;
     const tl = s.themeLang || { val: 'en-US' };
     x += `<w:themeFontLang${['val', 'eastAsia', 'bidi'].filter((k) => tl[k]).map((k) => ` w:${k}="${X(tl[k])}"`).join('')}/>`;
-    x += '<w:clrSchemeMapping w:bg1="light1" w:t1="dark1" w:bg2="light2" w:t2="dark2" w:accent1="accent1" w:accent2="accent2" w:accent3="accent3" w:accent4="accent4" w:accent5="accent5" w:accent6="accent6" w:hyperlink="hyperlink" w:followedHyperlink="followedHyperlink"/>';
+    const colorMap = Object.assign({ bg1: 'light1', t1: 'dark1', bg2: 'light2', t2: 'dark2', accent1: 'accent1', accent2: 'accent2', accent3: 'accent3', accent4: 'accent4', accent5: 'accent5', accent6: 'accent6', hyperlink: 'hyperlink', followedHyperlink: 'followedHyperlink' }, s.colorMap);
+    x += '<w:clrSchemeMapping' + Object.entries(colorMap).map(([k, v]) => ` w:${k}="${X(v)}"`).join('') + '/>';
     x += '<w:decimalSymbol w:val="."/><w:listSeparator w:val=","/>';
     return x + '</w:settings>';
   }

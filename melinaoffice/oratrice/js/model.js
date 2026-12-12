@@ -305,7 +305,7 @@
     return cols[slot] || L.color.PRESET[c] || fallback || '#000000';
   };
   M.SCHEME_SLOTS = [['lt1', N('Background')], ['dk1', 'Text and lines'], ['lt2', N('Shadows')], ['dk2', 'Title text'], ['accent1', N('Fills')], ['accent2', N('Accent')], ['hlink', 'Accent and hyperlink'], ['folHlink', 'Accent and followed hyperlink']];
-  M.schemeRow = (design) => ['bg1', 'tx1', 'bg2', 'tx2', 'accent1', 'accent2', 'hlink', 'folHlink'].map((k) => ({ ref: k, hex: M.resolveColor(k, design) }));
+  M.schemeRow = (design) => ['bg1', 'tx1', 'bg2', 'tx2', 'accent1', 'accent2', 'accent3', 'accent4', 'accent5', 'accent6', 'hlink', 'folHlink'].map((k) => ({ ref: k, hex: M.resolveColor(k, design) }));
 
   /* ---------- text model ---------- */
   const T = (L.txt = {});

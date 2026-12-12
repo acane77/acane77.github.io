@@ -816,6 +816,25 @@
   };
   E.curPara = () => (E.sel ? D.pProps(doc(), E.sel.f.p, LY.tblCtx(E.sel.f.p)) : {});
 
+  E.shade = function (color, cellsOnly) {
+    if (!E.sel || E.readOnly || E.objSel) return;
+    const T = L.tables, label = L.N('Shading');
+    // An explicit nil clears inherited shading at the selection's level, too.
+    const shd = color ? Object.assign({ val: 'clear', color: 'auto' }, color) : { val: 'nil' };
+    const [a, b] = E.range();
+    if (T.inTable() && (cellsOnly || E.collapsed() || T.wholeCellsSelected())) {
+      T.forCells(label, (c) => { c.tcPr.shd = shd; });
+    } else if (cellsOnly) {
+      return;
+    } else if (a.p === b.p && !E.collapsed() && (a.o > 0 || b.o < D.plen(b.p))) {
+      E.formatRun({ shd }, label);
+    } else {
+      const paras = E.selectedParas();
+      if (a.p !== b.p && b.o === 0) paras.pop();
+      E.edit(label, () => { O.setParaProps(paras, (pPr) => { pPr.shd = shd; }); return E.sel; });
+    }
+  };
+
   /* ---------- select helpers ---------- */
   E.selectAll = function () {
     const st = E.story();

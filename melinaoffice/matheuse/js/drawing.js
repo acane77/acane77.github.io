@@ -508,7 +508,7 @@
     const st = { fill: p ? p.fill : d.kind === 'chart' && d.chart && d.chart.bg ? d.chart.bg.color : null, line: p ? p.line : null, lineW: p ? p.lineW : 0.75, w: curW, h: curH, editAs: (d.anchor && d.anchor.editAs) || 'twoCell', alt: d.descr || '', locked: !d.unlocked, print: !d.noPrint };
     const tabs = [];
     const swatch = (key, mode) => {
-      return ui.colorButton(st[key] || null, { mode, grid: true, onChange: (c) => { st[key] = c; } });
+      return ui.colorButton(st[key] || null, { mode, onChange: (c) => { st[key] = c; } });
     };
     /* a group keeps its shapes as they came: its size, place and properties change, not its colours */
     const group = d.tag === 'grpSp';

@@ -237,8 +237,16 @@
     function shd(el) {
       if (!el) return undefined;
       const o = { val: at(el, 'val') || 'clear' };
-      const fill = wColor(el, 'fill', 'themeFill');
-      const color = wColor(el, 'color');
+      for (const key of ['themeFill', 'themeFillTint', 'themeFillShade', 'themeColor', 'themeTint', 'themeShade']) {
+        const v = at(el, key);
+        if (v != null) o[key] = v;
+      }
+      const fill = o.themeFill && o.themeFill !== 'none'
+        ? D.themeShadingColor(doc, o.themeFill, o.themeFillTint, o.themeFillShade).slice(1)
+        : at(el, 'fill') && wColor(el, 'fill', 'themeFill');
+      const color = o.themeColor && o.themeColor !== 'none'
+        ? D.themeShadingColor(doc, o.themeColor, o.themeTint, o.themeShade).slice(1)
+        : wColor(el, 'color');
       if (fill) o.fill = fill;
       if (color) o.color = color;
       if (o.val === 'clear' && (!o.fill || o.fill === 'auto')) return o.val === 'clear' && !o.fill ? undefined : o;
@@ -710,6 +718,14 @@
           case 'defaultTabStop': s.defTab = tw(at(c, 'val')) || 36; break;
           case 'characterSpacingControl': s.charSpacing = at(c, 'val'); break;
           case 'themeFontLang': s.themeLang = { val: at(c, 'val') || undefined, eastAsia: at(c, 'eastAsia') || undefined, bidi: at(c, 'bidi') || undefined }; break;
+          case 'clrSchemeMapping': {
+            s.colorMap = {};
+            for (const key of [...Object.values(D.themeColorMap), 'accent1', 'accent2', 'accent3', 'accent4', 'accent5', 'accent6']) {
+              const v = at(c, key);
+              if (v) s.colorMap[key] = v;
+            }
+            break;
+          }
           case 'evenAndOddHeaders': s.evenOdd = bool(c); break;
           case 'trackRevisions': s.track = bool(c); break;
           case 'mirrorMargins': s.mirror = bool(c); break;

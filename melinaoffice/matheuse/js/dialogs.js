@@ -182,7 +182,7 @@
     const styleList = ui.listBox(styles, curStyle, { input: true, height: 96, id: 'fc-style', onChange: (x) => { if (!/^(r|i|b|bi)$/.test(x)) return; f.b = /b/.test(x) || undefined; f.i = /i/.test(x) || undefined; changed.font = true; prev(); } });
     const sizeList = ui.listBox(L.SIZE_LIST.map(String), String(f.sz || 10), { input: true, height: 96, id: 'fc-size', translate: 'no', onChange: (x) => { const n = num(x, null); if (n >= 1 && n <= 409) { f.sz = n; changed.font = true; prev(); } } });
     const uSel = ui.select([['none', 'None'], ['single', 'Single'], ['double', 'Double'], ['singleAccounting', 'Single Accounting'], ['doubleAccounting', 'Double Accounting']], f.u || 'none', (x) => { f.u = x === 'none' ? undefined : x; changed.font = true; prev(); });
-    const fcol = ui.colorButton(f.color && !f.color.auto ? M.colorHex(w, f.color, '#000000') : 'auto', { mode: 'font', grid: true, onChange: (c) => { f.color = c === 'auto' ? undefined : M.rgb(c); changed.font = true; prev(); } });
+    const fcol = ui.colorButton(f.color && !f.color.auto ? M.colorHex(w, f.color, '#000000') : 'auto', { mode: 'font', onChange: (c) => { f.color = c === 'auto' ? undefined : M.rgb(c); changed.font = true; prev(); } });
     const normal = ui.check('&Normal font', false, (x) => { if (x) { Object.keys(f).forEach((k) => delete f[k]); Object.assign(f, JSON.parse(JSON.stringify(w.styles.get(0).font))); fontList.set(LY.fontName(w, f)); sizeList.set(String(f.sz)); styleList.set((f.b ? 'b' : '') + (f.i ? 'i' : '') || 'r'); changed.font = true; prev(); } });
     const fprev = h('div', { class: 'fc-fprev', text: 'AaBbCcYyZz' });
     function prev() {
@@ -213,7 +213,7 @@
     const LINE_NAMES = { none: L.N('None'), hair: L.N('Hairline'), dotted: L.N('Dotted'), dashDotDot: 'Dash dot dot', dashDot: 'Dash dot', dashed: L.N('Dashed'), thin: L.N('Thin'), mediumDashDotDot: 'Medium dash dot dot', slantDashDot: 'Slanted dash dot', mediumDashDot: 'Medium dash dot', mediumDashed: 'Medium dashed', medium: L.N('Medium'), thick: L.N('Thick'), double: L.N('Double') };
     for (const k of ['none'].concat(LINES)) { const b = h('button', { type: 'button', class: 'fc-line' + (k === 'thin' ? ' on' : ''), html: k === 'none' ? `<span style="font-size:10px">${L.esc(L.t('None'))}</span>` : lineSvg(k), 'aria-label': LINE_NAMES[k] }); b.addEventListener('click', () => { L.$$('.fc-line', lineBox).forEach((x) => x.classList.remove('on')); b.classList.add('on'); line = k === 'none' ? null : Object.assign({}, line || {}, { style: k }); }); lineBox.appendChild(b); }
     let lineColor = null;
-    const lcol = ui.colorButton('auto', { mode: 'font', grid: true, onChange: (c) => { lineColor = c === 'auto' ? null : M.rgb(c); } });
+    const lcol = ui.colorButton('auto', { mode: 'font', onChange: (c) => { lineColor = c === 'auto' ? null : M.rgb(c); } });
     const prevBox = h('div', { class: 'fc-bprev' });
     const curLine = () => (line ? Object.assign({ style: line.style }, lineColor ? { color: lineColor } : {}) : null);
     const toggle = (k) => { const cur = edges[k]; const ln = curLine(); edges[k] = cur && ln && cur.style === ln.style && JSON.stringify(cur.color || null) === JSON.stringify(ln.color || null) ? null : ln; touched[k] = true; drawB(); };
@@ -253,11 +253,8 @@
     let patColor = fill && fill.pattern && fill.pattern !== 'solid' ? M.colorHex(w, fill.fg, '#000000') : '#000000';
     const sampleP = h('div', { class: 'fc-psample' });
     const showP = () => { sampleP.style.background = fillColor || '#fff'; sampleP.style.backgroundImage = pattern ? `url("${patternURL(pattern, patColor, fillColor || '#FFFFFF')}")` : 'none'; };
-    const pal = h('div', { class: 'fc-pal' });
-    pal.appendChild(h('button', { type: 'button', class: 'cp-wide', text: 'No Color', onclick: () => { fillColor = null; changed.fill = true; showP(); } }));
-    const grid = h('div', { class: 'cp-grid' });
-    for (const c of L.color.STANDARD) grid.appendChild(h('button', { type: 'button', class: 'cp-sw', style: `background:${c}`, 'aria-label': ui.colorName(c), 'data-tip': ui.colorName(c), onclick: () => { fillColor = c; changed.fill = true; showP(); } }));
-    pal.appendChild(grid);
+    const fillPicker = ui.colorButton(fillColor, { mode: 'plain', none: true, onChange: (c) => { fillColor = c; changed.fill = true; showP(); } });
+    const patternColor = ui.colorButton(patColor, { mode: 'plain', onChange: (c) => { patColor = c; changed.fill = true; showP(); } });
     const PATTERNS = ['solid', 'darkGray', 'mediumGray', 'lightGray', 'gray125', 'gray0625', 'darkHorizontal', 'darkVertical', 'darkDown', 'darkUp', 'darkGrid', 'darkTrellis', 'lightHorizontal', 'lightVertical', 'lightDown', 'lightUp', 'lightGrid', 'lightTrellis'];
     /* each pattern's name, as Excel's tips name them */
     const PAT_NAMES = { solid: L.N('Solid|pattern'), darkGray: L.N('75% Gray'), mediumGray: L.N('50% Gray'), lightGray: L.N('25% Gray'), gray125: L.N('12.5% Gray'), gray0625: L.N('6.25% Gray'), darkHorizontal: 'Horizontal Stripe', darkVertical: 'Vertical Stripe', darkDown: 'Reverse Diagonal Stripe', darkUp: 'Diagonal Stripe', darkGrid: 'Diagonal Crosshatch', darkTrellis: 'Thick Diagonal Crosshatch',
@@ -268,13 +265,11 @@
       ui.openMenu([{ custom: (close) => {
         const g2 = h('div', { class: 'pat-grid' });
         for (const p of PATTERNS) { const b = h('button', { type: 'button', style: `background:#fff url("${patternURL(p, '#000', '#fff')}")`, 'aria-label': PAT_NAMES[p], 'data-tip': PAT_NAMES[p], 'data-pattern': p }); b.addEventListener('click', () => { close(); pattern = p === 'solid' ? null : p; changed.fill = true; showP(); }); g2.appendChild(b); }
-        const g3 = h('div', { class: 'cp-grid' });
-        for (const c of L.color.STANDARD) g3.appendChild(h('button', { type: 'button', class: 'cp-sw', style: `background:${c}`, 'aria-label': ui.colorName(c), 'data-tip': ui.colorName(c), onclick: () => { close(); patColor = c; changed.fill = true; showP(); } }));
-        return h('div', null, g2, h('div', { class: 'cp-sep' }), h('div', { class: 'tp-note', text: 'Pattern color:' }), g3);
+        return g2;
       } }], { left: r.left, bottom: r.bottom });
     });
     showP();
-    const patBody = h('div', { class: 'fc-pat' }, ui.group('Cell shading', h('label', { text: 'Color:' }), pal, h('div', { class: 'row', style: 'gap:8px;align-items:center' }, h('span', { text: 'Pattern:' }), patBtn)), ui.group('Sample', sampleP));
+    const patBody = h('div', { class: 'fc-pat' }, ui.group('Cell shading', ui.field('Color:', fillPicker), ui.field('Pattern:', patBtn), ui.field('Pattern color:', patternColor)), ui.group('Sample', sampleP));
     /* ---------- Protection ---------- */
     const pr = out.prot;
     const protBody = h('div', { class: 'col' }, ui.check('&Locked', pr.locked !== false, (x) => { pr.locked = x; changed.prot = true; }), ui.check('H&idden', !!pr.hidden, (x) => { pr.hidden = x || undefined; changed.prot = true; }),
@@ -452,14 +447,12 @@
   };
   D.tabColor = function () {
     const w = wb(), sheets = A().selectedSheets();
-    let pick = sheets[0].tabColor ? M.colorHex(w, sheets[0].tabColor) : null;
-    const grid = h('div', { class: 'cp-grid' });
-    const none = h('button', { type: 'button', class: 'cp-wide', text: 'No Color' });
-    const mark = () => { L.$$('.cp-sw', grid).forEach((b) => b.classList.toggle('on', b.dataset.c === pick)); none.classList.toggle('on', !pick); };
-    none.addEventListener('click', () => { pick = null; mark(); });
-    for (const c of L.color.STANDARD) { const b = h('button', { type: 'button', class: 'cp-sw', style: `background:${c}`, 'data-tip': ui.colorName(c), 'aria-label': ui.colorName(c) }); b.dataset.c = c; b.addEventListener('click', () => { pick = c; mark(); }); grid.appendChild(b); }
-    mark();
-    ui.dialog({ title: 'Format Tab Color', width: 260, body: h('div', { class: 'col' }, ui.group('Tab Color', none, grid)), buttons: [{ label: 'OK', primary: true, onClick: () => tryRun(() => { O.tx(w, 'Tab Color', () => { for (const s of sheets) O.sheetProp(w, s, 'tabColor', pick ? M.rgb(pick) : null); }); A().renderTabs(); }) }, { label: 'Cancel' }] });
+    const picker = ui.colorButton(M.colorHex(w, sheets[0].tabColor), { mode: 'plain', none: true });
+    ui.dialog({ title: 'Format Tab Color', width: 260, body: ui.group('Tab Color', picker), buttons: [{ label: 'OK', primary: true, onClick: () => tryRun(() => {
+      const pick = picker.get();
+      O.tx(w, 'Tab Color', () => { for (const s of sheets) O.sheetProp(w, s, 'tabColor', pick ? M.rgb(pick) : null); });
+      A().renderTabs();
+    }) }, { label: 'Cancel' }] });
   };
 
   /* ================================================================ Find and Replace */

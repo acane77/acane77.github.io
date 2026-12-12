@@ -24,7 +24,7 @@
   ui.currentDesign = () => (L.ed && L.ed.slide && L.pres ? M.design(L.pres, L.ed.slide()) : null);
   ui.schemeColors = (design) => M.schemeRow(design).map((sc) => {
     const slot = M.SCHEME_SLOTS.find((x) => x[0] === ({ bg1: 'lt1', tx1: 'dk1', bg2: 'lt2', tx2: 'dk2' }[sc.ref] || sc.ref));
-    return { ref: sc.ref, hex: sc.hex, tip: slot ? slot[1] : sc.ref };
+    return { ref: sc.ref, hex: sc.hex, tip: slot?.[1] };
   });
   /* PowerPoint's Font Size list (Grow / Shrink Font step through it) */
   L.SIZE_LIST = [8, 9, 10, 10.5, 11, 12, 14, 16, 18, 20, 24, 28, 32, 36, 40, 44, 48, 54, 60, 66, 72, 80, 88, 96];
@@ -162,7 +162,8 @@
     ], r);
   }
   function colorDD(kind) {
-    return (r, anchor) => ui.colorMenu(anchor || r, { mode: kind === 'font' ? 'font' : kind, effects: kind === 'fill' }, async (v) => {
+    const last = { fill: 'lastFill', line: 'lastLineColor', font: 'lastFontColor' }[kind];
+    return (r, anchor) => ui.colorMenu(anchor || r, { mode: kind, effects: kind === 'fill', current: M.resolveColor(A[last], ui.currentDesign()) }, async (v) => {
       if (kind === 'fill') {
         if (v && v.none) A.applyFill({ t: 'none' });
         else if (v && v.effects) { const s = E.primary(); const f = await L.dlg.fillEffects(s && s.fill && s.fill.t !== 'none' ? s.fill : { t: 'solid', c: A.lastFill }); if (f) A.applyFill(f); }
@@ -208,7 +209,7 @@
       picture: ui.toolbar('picture', 'Picture', ['insertPicture', ui.tbDrop('', 'colorPic', A.menus.picColor, 'Color'), 'picMoreContrast', 'picLessContrast', 'picMoreBright', 'picLessBright', '|', 'picCrop', 'rotateLeft', ui.tbDrop('', 'lineStyle', lineStyleMenu, 'Line Style'), '|', ui.tbButton('formatObject', { icon: 'formatPicture' }), 'picTransparent', 'picReset']),
       tables: ui.toolbar('tables', 'Tables and Borders', [ui.tbDrop('', 'dashStyle', (r) => ui.openMenu([{ custom: (close) => listPanel(L.dlg.DASHES.map(([k, n]) => ({ html: lineSVG(2, (L.render.dashArray(k, 2) || '').replace(/,/g, ' ')), label: n, run: () => { A.tblBorder.dash = k; } })), close) }], r), 'Border Style'),
         ui.tbDrop('', 'lineStyle', (r) => ui.openMenu([{ custom: (close) => listPanel(WEIGHTS.map((w) => ({ html: lineSVG(Math.max(0.5, w * 1.33)), label: L.t('{0} pt', w), run: () => { A.tblBorder.w = w; } })), close) }], r), 'Border Width'),
-        ui.tbDrop('', 'lineColor', (r, b) => ui.colorMenu(b, { mode: 'plain', grid: true }, (v) => { if (typeof v === 'string') A.tblBorder.c = v; }), 'Border Color'),
+        ui.tbDrop('', 'lineColor', (r, b) => ui.colorMenu(b, { mode: 'plain', current: M.resolveColor(A.tblBorder.c, ui.currentDesign()) }, (v) => { if (typeof v === 'string') A.tblBorder.c = v; }), 'Border Color'),
         ui.tbDrop('', 'bordersAll', A.menus.tableBorders, 'Borders'),
         ui.tbDrop('', 'fillColor', A.menus.tableFill, 'Fill Color'),
         '|', ui.tbDrop('Table', null, (r) => ui.openMenu(['insertTable', '-', 'colLeft', 'colRight', 'rowAbove', 'rowBelow', '-', 'deleteCols', 'deleteRows', '-', 'mergeCells', 'splitCell', '-', 'selectTable', '-', 'tableBordersFill'], r), 'Table'),

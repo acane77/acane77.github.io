@@ -24,7 +24,7 @@
   function fillPicker(fill, mode, onChange) {
     const line = mode === 'line';
     const btn = ui.colorButton(L.clone(fill || { t: 'none' }), {
-      mode: line ? 'line' : mode === 'plain' ? 'plain' : 'fill', grid: mode === 'plain',
+      mode: line ? 'line' : mode === 'plain' ? 'plain' : 'fill',
       paint: (f) => (!f || f.t === 'none' ? null : line ? L.model.resolveColor(f.c, design()) : fillCSS(f)),
       name: (f) => (!f || f.t === 'none' ? L.t(line ? 'No Line' : 'No Fill') : FILL_KIND[f.t] ? L.t(FILL_KIND[f.t]) : colorLabel(f.c)),
       /* a colour keeps the line's weight and dash, and the fill's transparency */
@@ -43,7 +43,7 @@
    *  opts.automatic, else no colour */
   function colorPick(c, onChange, opts) {
     const auto = !!(opts && opts.automatic);
-    const btn = ui.colorButton(c || (auto ? 'auto' : null), { mode: 'plain', grid: true, automatic: auto, paint: (v) => L.model.resolveColor(v, design()), name: colorLabel, onChange: onChange ? (v) => onChange(v === 'auto' ? null : v) : null });
+    const btn = ui.colorButton(c || (auto ? 'auto' : null), { mode: 'plain', automatic: auto, paint: (v) => L.model.resolveColor(v, design()), name: colorLabel, onChange: onChange ? (v) => onChange(v === 'auto' ? null : v) : null });
     const get = btn.get, set = btn.set;
     btn.get = () => { const v = get(); return v === 'auto' ? null : v; };
     btn.set = (v) => set(v || (auto ? 'auto' : null));

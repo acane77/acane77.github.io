@@ -19,6 +19,17 @@
   let NID = 1;
   D.nid = () => NID++;
 
+  D.themeColorMap = { background1: 'bg1', text1: 't1', background2: 'bg2', text2: 't2', hyperlink: 'hyperlink', followedHyperlink: 'followedHyperlink' };
+  /** Word resolves shading tint and shade against the luminance of the theme colour. */
+  D.themeShadingColor = function (doc, name, tint, shade) {
+    const mapped = doc.settings?.colorMap?.[D.themeColorMap[name] || name] || name;
+    const hex = L.dml.schemeHex(mapped, { theme: doc.theme });
+    if (!tint && !shade) return hex;
+    const [h, s, l] = L.color.rgbToHsl(...L.color.hexToRgb(hex));
+    const lightness = tint ? 1 - (1 - l) * parseInt(tint, 16) / 255 : l * parseInt(shade, 16) / 255;
+    return L.color.rgbToHex(...L.color.hslToRgb(h, s, lightness));
+  };
+
   D.layoutCompatSettings = new Set(['allowHyphenationAtTrackBottom', 'useWord2013TrackBottomHyphenation']);
   D.layoutKeys = new Set(['spaceForUL', 'adjustLineHeightInTable', 'balanceSingleByteDoubleByteWidth',
     'doNotLeaveBackslashAlone', 'noExtraLineSpacing', 'doNotExpandShiftReturn', 'doNotUseHTMLParagraphAutoSpacing',

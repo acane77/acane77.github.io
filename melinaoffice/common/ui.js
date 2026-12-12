@@ -12,7 +12,7 @@
    * commitEdit: finish an edit in progress before a toolbar box takes the focus; ownsText(el): el is the document's
    * own editable text, which refocus gives back with the app's selection (other editable text gets its own back). */
   ui.hooks = { beforeExec() {}, refocus() {}, commitEdit() {}, ownsText() { return false; } };
-  /* Theme colours for the colour menus (Oratrice): schemeColors(design) -> [{ ref, hex, tip }], currentDesign() */
+  /* The colour palette reads the app's document colours through these hooks. */
   ui.schemeColors = null;
   ui.currentDesign = null;
 
@@ -231,7 +231,7 @@
     return el;
   };
   /** Let a popup's grid and its command rows share keyboard focus. */
-  ui.galleryKeys = (menu, grid, tile) => {
+  ui.galleryKeys = (menu, grid, tile, restoreFocus = ui.hooks.refocus) => {
     const controls = [...menu.querySelectorAll(tile + ', .m-item:not(.dis)')];
     const menuKeys = menu._keys;
     if (!controls.length) return;
@@ -267,7 +267,7 @@
       if (openStack.at(-1)?.el !== menu) return;
       if (e.key === 'Escape') {
         ui.menuKey(e);
-        ui.hooks.refocus();
+        restoreFocus();
       } else if (!menu._keys(e)) return;
       e.preventDefault();
       e.stopPropagation();
@@ -1894,7 +1894,7 @@
    *  none (offer No Color in 'plain' and 'font'), autoText, noneText, autoColor (the swatch for Automatic),
    *  paint(v) → CSS background, or null for the none pattern (theme colours, fills), name(v) → its label,
    *  convert(pick, current) → the new value from the menu's pick (a fill keeping its transparency), effects(current)
-   *  → a promise of the value from Fill Effects… (undefined: cancelled), grid, design, onChange(v) }. Returns the
+   *  → a promise of the value from Fill Effects… (undefined: cancelled), design, onChange(v) }. Returns the
    *  button with get() and set(v) */
   ui.colorButton = function (value, o) {
     o = o || {};
@@ -1912,7 +1912,11 @@
       btn.setAttribute('aria-label', name);
     };
     show();
-    btn.addEventListener('click', () => ui.colorMenu(btn, { mode: o.mode || 'font', automatic: o.automatic, noneLabel: o.none ? o.noneText || 'No Color' : null, effects: !!o.effects, grid: o.grid, design: o.design, current: typeof val === 'string' && val[0] === '#' ? val : null }, async (v) => {
+    btn.addEventListener('click', () => ui.colorMenu(btn, {
+      mode: o.mode || 'font', automatic: o.automatic, autoText: o.autoText, autoColor: o.autoColor,
+      noneLabel: o.none ? o.noneText || 'No Color' : undefined, effects: !!o.effects, design: o.design,
+      current: sw.style.backgroundColor,
+    }, async (v) => {
       let next;
       if (v && v.effects) { next = await o.effects(val); if (next === undefined) return; }
       else if (v && v.auto) next = 'auto';
@@ -2139,54 +2143,79 @@
   /* ---------- colour pickers ---------- */
   const recent = [];
   ui.addRecentColor = (c) => { if (!c || c[0] !== '#') return; const i = recent.indexOf(c); if (i >= 0) recent.splice(i, 1); recent.unshift(c); recent.length = Math.min(recent.length, 8); };
-  /**
-   * The colour picker's rows, for ui.colorMenu or a submenu ({ items: ui.colorItems(...), cls: 'color-menu' }).
-   * o: {mode:'fill'|'line'|'font'|'plain', design, effects:bool, automatic:bool (false: no Automatic,
-   *   even in 'font'), noneLabel (a No Color entry where the mode has none), current ('#hex' More Colors starts at),
-   *   scheme:bool (theme colours; on when the app provides ui.schemeColors), grid:bool (the standard colours too)}
-   * onPick(value) where value is a colour ('#hex' or scheme ref), {none:true}, {auto:true}, {effects:true}
+  const STANDARD_SWATCHES = ['#C00000', '#FF0000', '#FFC000', '#FFFF00', '#92D050', '#00B050', '#00B0F0', '#0070C0', '#002060', '#7030A0'];
+  const TONE_LEVELS = [[-5, -15, -25, -35, -50], [50, 35, 25, 15, 5], [80, 60, 40, -25, -50]];
+  function themeRows(colors, themeSwatch) {
+    const columns = colors.slice(0, 10).map((sc) => {
+      const [hue, saturation, lightness] = L.color.rgbToHsl(...L.color.hexToRgb(sc.hex));
+      const tones = TONE_LEVELS[lightness > 0.8 ? 0 : lightness < 0.2 ? 1 : 2];
+      return [0, ...tones].map((tone) => {
+        if (themeSwatch) return themeSwatch(sc, tone);
+        if (!tone) return { hex: sc.hex, value: sc.ref ?? sc.hex, tip: sc.tip };
+        const l = tone < 0 ? lightness * (1 + tone / 100) : lightness + (1 - lightness) * tone / 100;
+        const hex = L.color.rgbToHex(...L.color.hslToRgb(hue, saturation, l));
+        return { hex, value: hex };
+      });
+    });
+    const rows = columns.length ? columns[0].map((_, i) => columns.map((col) => col[i])) : [];
+    if (colors.length > 10) rows.push(colors.slice(10).map((sc) => ({ hex: sc.hex, value: sc.ref ?? sc.hex, tip: sc.tip })));
+    return rows;
+  }
+  const colorHex = (css) => {
+    if (/^#[0-9a-f]{6}$/i.test(css)) return css;
+    const rgb = /^rgb\((\d+),\s*(\d+),\s*(\d+)\)$/.exec(css);
+    return rgb ? L.color.rgbToHex(...rgb.slice(1).map(Number)) : null;
+  };
+  /** A menu or submenu with document theme colours, standard colours and custom RGB.
+   *  automatic defaults to true for font; noneLabel overrides the fill/line default (false hides it).
+   *  themeSwatch(schemeColor, tone) can return a format-specific {hex,value,tip} for a theme slot.
+   *  onPick gets a swatch value or {auto:true}, {none:true}, {effects:true}.
    */
-  ui.colorItems = function (o, onPick) {
+  ui.colorPalette = function (o, onPick) {
     o = o || {};
-    const design = o.design || (ui.currentDesign ? ui.currentDesign() : null);
-    const scheme = o.scheme != null ? !!o.scheme : !!ui.schemeColors;
+    let restoreFocus;
     const panel = (close) => {
+      const former = document.activeElement;
+      restoreFocus = () => {
+        if (former && former !== document.body && former.isConnected) former.focus({ preventScroll: true });
+        else if (!ui.dialogOpen()) ui.hooks.refocus();
+      };
+      const pick = (value) => { close(); if (keyboardLost()) restoreFocus(); onPick(value); };
       const el = h('div', { class: 'color-panel' });
-      if (o.mode === 'fill' || o.mode === 'line') el.appendChild(h('button', { class: 'cp-wide', type: 'button', text: o.mode === 'fill' ? 'No Fill' : 'No Line', onclick: () => { close(); onPick({ none: true }); } }));
-      if (o.automatic !== false && (o.mode === 'font' || o.automatic)) el.appendChild(h('button', { class: 'cp-wide', type: 'button', text: 'Automatic', onclick: () => { close(); onPick({ auto: true }); } }));
-      else if (o.noneLabel && o.mode !== 'fill' && o.mode !== 'line') el.appendChild(h('button', { class: 'cp-wide', type: 'button', text: o.noneLabel, onclick: () => { close(); onPick({ none: true }); } }));
-      el.appendChild(h('div', { class: 'cp-sep' }));
-      if (scheme && ui.schemeColors) {
-        const row = h('div', { class: 'cp-row' });
-        for (const sc of ui.schemeColors(design)) {
-          const b = h('button', { class: 'cp-sw', type: 'button', style: `background:${sc.hex}`, 'data-tip': sc.tip || null, 'aria-label': sc.tip || sc.ref });
-          b.addEventListener('click', () => { close(); onPick(sc.ref); });
-          row.appendChild(b);
-        }
-        el.appendChild(row);
-      }
-      if (recent.length) {
-        el.appendChild(h('div', { class: 'cp-sep' }));
-        const rr = h('div', { class: 'cp-row' });
-        for (const c of recent) rr.appendChild(h('button', { class: 'cp-sw', type: 'button', style: `background:${c}`, 'aria-label': c, onclick: () => { close(); onPick(c); } }));
-        el.appendChild(rr);
-      }
-      if (o.mode === 'plain' || o.grid || !scheme) {
-        if (scheme) el.appendChild(h('div', { class: 'cp-sep' }));
-        const g = h('div', { class: 'cp-grid' });
-        for (const c of L.color.STANDARD) g.appendChild(h('button', { class: 'cp-sw', type: 'button', style: `background:${c}`, 'aria-label': c, 'data-tip': ui.colorName(c), onclick: () => { close(); ui.addRecentColor(c); onPick(c); } }));
-        el.appendChild(g);
-      }
-      el.appendChild(h('div', { class: 'cp-sep' }));
-      el.appendChild(h('button', { class: 'cp-wide', type: 'button', text: o.mode === 'fill' ? 'More Fill Colors...' : o.mode === 'line' ? 'More Line Colors...' : 'More Colors...', onclick: () => { close(); ui.moreColors(o.current || null, (c) => { if (c) { ui.addRecentColor(c); onPick(c); } }); } }));
-      if (o.effects) el.appendChild(h('button', { class: 'cp-wide', type: 'button', text: o.mode === 'line' ? 'Patterned Lines...' : 'Fill Effects...', onclick: () => { close(); onPick({ effects: true }); } }));
+      const row = (swatches) => h('div', { class: 'cp-row' }, swatches.map(({ hex, value = hex, tip }) => {
+        const name = tip || ui.colorName(hex);
+        return h('button', { class: 'cp-sw', type: 'button', style: { backgroundColor: hex }, 'aria-label': name, 'data-tip': name, onclick: () => pick(value) });
+      }));
+      const separator = () => h('div', { class: 'cp-sep' });
+      const section = (label, rows) => {
+        if (el.childElementCount) el.appendChild(separator());
+        el.appendChild(h('div', { class: 'cp-heading', text: label }));
+        el.append(...rows.map(row));
+      };
+      const command = (label, icon, click) => h('button', { class: 'cp-wide', type: 'button', onclick: click }, icon, h('span', { text: label }));
+      const sample = (color) => h('span', { class: 'cp-command-icon cp-sample', 'aria-hidden': 'true', style: { backgroundColor: color || '' } });
+      const icon = (name) => h('span', { class: 'cp-command-icon', 'aria-hidden': 'true', html: L.icons.get(name) });
+      if (o.automatic ?? (o.mode === 'font')) el.appendChild(command(o.autoText || 'Automatic', sample(o.autoColor || '#000000'), () => pick({ auto: true })));
+      const colors = ui.schemeColors?.(o.design ?? ui.currentDesign?.()) || [];
+      if (colors.length) section('Theme Colors', themeRows(colors, o.themeSwatch));
+      section('Standard Colors', [STANDARD_SWATCHES.map((hex) => ({ hex }))]);
+      if (recent.length) section('Recent Colors', [recent.map((hex) => ({ hex }))]);
+      const none = o.noneLabel ?? (o.mode === 'fill' ? 'No Fill' : o.mode === 'line' ? 'No Line' : null);
+      if (none) el.append(separator(), command(none, sample(), () => pick({ none: true })));
+      el.append(separator(), command('More Colors...', icon('colorPic'), () => {
+        close();
+        if (keyboardLost()) restoreFocus();
+        ui.moreColors(colorHex(o.current), (c) => { if (c) { ui.addRecentColor(c); onPick(c); } });
+      }));
+      if (o.effects) el.appendChild(command(o.mode === 'line' ? 'Patterned Lines...' : 'Fill Effects...', icon('fillColor'), () => pick({ effects: true })));
       return el;
     };
-    return [{ custom: panel }];
+    return { items: [{ custom: panel }], cls: 'color-menu', onOpen: (menu) => ui.galleryKeys(menu, '.cp-row', '.cp-sw, .cp-wide', restoreFocus) };
   };
   ui.colorMenu = function (anchor, o, onPick) {
     const r = anchor.getBoundingClientRect ? anchor.getBoundingClientRect() : anchor;
-    ui.openMenu(ui.colorItems(o, onPick), { left: r.left, bottom: r.bottom }, { cls: 'color-menu' });
+    const { items, cls, onOpen } = ui.colorPalette(o, onPick);
+    return ui.openMenu(items, { left: r.left, bottom: r.bottom }, { cls, onOpen, selectFirst: true });
   };
   /* the colour names Office shows, in the UI's language where they are shown */
   const N = (x) => x;
@@ -2197,7 +2226,7 @@
     let cur = initial && initial[0] === '#' ? initial : '#3366FF';
     const prevNew = h('div', { class: 'cc-new', style: `background:${cur}` });
     const prevOld = h('div', { class: 'cc-cur', style: `background:${cur}` });
-    const set = (c) => { cur = c.toUpperCase(); prevNew.style.background = cur; hex.value = cur; const [r2, g2, b2] = L.color.hexToRgb(cur); R.set(r2); Gs.set(g2); Bs.set(b2); };
+    const set = (c) => { cur = c.toUpperCase(); prevNew.style.background = cur; hex.value = cur; nat.value = cur.toLowerCase(); const [r2, g2, b2] = L.color.hexToRgb(cur); R.set(r2); Gs.set(g2); Bs.set(b2); };
     /* standard: hexagon-ish honeycomb approximated by staggered rows */
     const std = h('div', { class: 'cc-honey' });
     const rows = 13;
@@ -2230,7 +2259,11 @@
     const side = h('div', { class: 'cc-side' }, h('div', { class: 'cc-cap', text: 'New|color' }), prevNew, prevOld, h('div', { class: 'cc-cap', text: 'Current' }));
     set(cur);
     let ok = false;
-    ui.dialog({ title: 'Colors', body: h('div', { class: 'cc-wrap' }, tabs, side), width: 440, buttons: [{ label: 'OK', primary: true, onClick: () => { ok = true; } }, { label: 'Cancel' }] })
+    ui.dialog({ title: 'Colors', body: h('div', { class: 'cc-wrap' }, tabs, side), width: 440, buttons: [{ label: 'OK', primary: true, onClick: () => {
+      const typed = hex.value.trim();
+      if (/^#?[0-9a-f]{6}$/i.test(typed)) cur = '#' + typed.replace(/^#/, '').toUpperCase();
+      ok = true;
+    } }, { label: 'Cancel' }] })
       .done.then(() => cb(ok ? cur : null));
   };
 

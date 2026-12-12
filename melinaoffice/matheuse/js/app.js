@@ -30,6 +30,7 @@
   const book = () => A.books[A.cur];
   const wb = () => G().wb;
   const sh = () => G().sheet();
+  ui.schemeColors = () => (G()?.wb?.theme?.colors || M.DEFAULT_THEME.colors).slice(0, 10).map((hex) => ({ hex }));
 
   /* ------------------------------------------------------------ options */
   /* the options that follow the UI's language, with their English values (common/locales.js) */
@@ -570,8 +571,8 @@
     autoSum: (at) => ui.openMenu([
       { label: '&Sum', run: () => A.autoSum('SUM') }, { label: '&Average', run: () => A.autoSum('AVERAGE') }, { label: '&Count', run: () => A.autoSum('COUNT') }, { label: '&Max', run: () => A.autoSum('MAX') }, { label: 'M&in', run: () => A.autoSum('MIN') }, '-', { label: 'More &Functions...', run: () => L.dlg.insertFunction() },
     ], at),
-    fill: (at, el) => ui.colorMenu(el, { mode: 'fill', grid: true }, (c) => { if (c.none) A.applyFill(null); else if (typeof c === 'string') { A.lastFill = c; A.applyFill(c); } ui.refresh(); }),
-    fontColor: (at, el) => ui.colorMenu(el, { mode: 'font', grid: true }, (c) => { if (c.auto) A.applyFontColor(null); else if (typeof c === 'string') { A.lastFontColor = c; A.applyFontColor(c); } ui.refresh(); }),
+    fill: (at, el) => ui.colorMenu(el || at, { mode: 'fill', current: M.colorHex(wb(), curStyle().fill?.fg) }, (c) => { if (c.none) A.applyFill(null); else if (typeof c === 'string') { A.lastFill = c; A.applyFill(c); } ui.refresh(); }),
+    fontColor: (at, el) => ui.colorMenu(el || at, { mode: 'font', current: M.colorHex(wb(), curStyle().font?.color) }, (c) => { if (c.auto) A.applyFontColor(null); else if (typeof c === 'string') { A.lastFontColor = c; A.applyFontColor(c); } ui.refresh(); }),
     borders: (at, el) => borderPalette(el),
     draw: (at) => ui.openMenu([{ label: '&Bring to Front', run: () => L.drawing.order('front') }, { label: '&Send to Back', run: () => L.drawing.order('back') }], at),
   };
@@ -617,7 +618,7 @@
   function borderColorItems() {
     const c = A.borderPen.color;
     const current = c && c.rgb ? '#' + String(c.rgb).slice(-6) : null;
-    return ui.colorItems({ mode: 'plain', automatic: true, grid: true, scheme: false, current }, (v) => {
+    return ui.colorPalette({ mode: 'plain', automatic: true, current }, (v) => {
       if (v && v.auto) A.borderPen.color = null;
       else if (typeof v === 'string' && v.charAt(0) === '#') A.borderPen.color = M.rgb(v);
     });
@@ -636,7 +637,7 @@
       item('topThickBottom', 'bordersTopThickBottom', 'Top and Th&ick Bottom Border'), item('topDoubleBottom', 'bordersTopDoubleBottom', 'Top and Do&uble Bottom Border'),
       '-',
       { heading: 'Draw Borders' },
-      { icon: 'lineColor', label: 'Line &Color', sub: { cls: 'color-menu', items: borderColorItems } },
+      { icon: 'lineColor', label: 'Line &Color', sub: borderColorItems() },
       { icon: 'lineStyle', label: 'Line &Style', sub: borderStyleItems },
       { label: 'Mor&e Borders...', run: () => L.dlg.formatCells(3) },
     ], { left: r.left, bottom: r.bottom });

@@ -74,7 +74,7 @@
       },
       {
         label: 'F&ormat', items: () => ['fontDlg', 'paragraphDlg', 'bulletsDlg', 'bordersDlg', 'columnsDlg', 'tabsDlg', 'dropCap', 'textDirection', 'changeCase', '-',
-          { label: '&Background', sub: () => backgroundMenu() }, 'themeDlg', 'autoFormat', '-', { label: 'Styles', icon: 'stylesPane', sub: A.styleMenu }, 'revealFormatting', '-', 'formatObject'],
+          { label: '&Background', sub: backgroundMenu() }, 'themeDlg', 'autoFormat', '-', { label: 'Styles', icon: 'stylesPane', sub: A.styleMenu }, 'revealFormatting', '-', 'formatObject'],
       },
       {
         label: '&Tools', items: () => ['spelling', 'research', { label: '&Language', sub: ['setLanguage', 'thesaurus', 'hyphenation'] }, 'wordCount', 'autoSummarize', '-',
@@ -95,12 +95,9 @@
     row.appendChild(ui.searchBox());
   }
   function backgroundMenu() {
-    return [
-      { label: '&No Fill', run: () => A.setBackground(null) },
-      { custom: (close) => { const g = h('div', { class: 'color-panel' }); const grid = h('div', { class: 'cp-grid' }); for (const c of L.color.STANDARD) grid.appendChild(h('button', { class: 'cp-sw', type: 'button', style: `background:${c}`, 'aria-label': ui.colorName(c), 'data-tip': ui.colorName(c), onclick: () => { close(); A.setBackground(c.replace('#', '')); } })); g.appendChild(grid); return g; } },
-      { label: '&More Colors...', run: () => ui.moreColors(doc().bg ? '#' + doc().bg : null, (c) => { if (c) A.setBackground(c.replace('#', '')); }) },
-      'printedWatermark',
-    ];
+    const palette = ui.colorPalette({ mode: 'fill', current: doc()?.bg ? '#' + doc().bg : null }, (c) => A.setBackground(c.none ? null : c.slice(1)));
+    palette.items.push('-', 'printedWatermark');
+    return palette;
   }
   A.setBackground = (c) => E.edit(L.N('Background'), () => { D.touchKey(doc(), 'bg'); doc().bg = c; return E.sel; });
 
@@ -201,13 +198,41 @@
   }
   A.applyHighlight = (n) => { if (E.collapsed()) { A.highlighter.start(true, n); return; } E.formatRun({ hl: n === 'none' ? undefined : n }, L.N('Highlight')); };
   function fontColorDD(r, anchor) {
-    ui.colorMenu(anchor || r, { mode: 'font' }, (v) => {
+    ui.colorMenu(anchor || r, { mode: 'font', current: L.R.col(E.curRun().color) }, (v) => {
       if (v && v.auto) A.applyFontColor('auto');
       else if (typeof v === 'string') { A.lastFontColor = v.replace('#', ''); A.applyFontColor(A.lastFontColor); }
       ui.refresh();
     });
   }
   A.applyFontColor = (c) => E.formatRun({ color: c === 'auto' ? undefined : c }, 'Font Color');
+  const THEME_SLOTS = ['background1', 'text1', 'background2', 'text2', 'accent1', 'accent2', 'accent3', 'accent4', 'accent5', 'accent6'];
+  ui.schemeColors = () => doc() ? THEME_SLOTS.map((ref) => ({ slot: ref, hex: D.themeShadingColor(doc(), ref) })) : [];
+  A.shadingSwatch = () => {
+    const color = A.lastShading;
+    if (!color) return 'transparent';
+    return color.themeFill ? D.themeShadingColor(doc(), color.themeFill, color.themeFillTint, color.themeFillShade) : '#' + color.fill;
+  };
+  A.applyShading = (cellsOnly) => {
+    const color = A.lastShading;
+    E.shade(color && { ...color, fill: A.shadingSwatch().slice(1) }, cellsOnly);
+  };
+  function shadingDD(r, anchor, cellsOnly) {
+    if (!ui.enabled(cellsOnly ? 'cellShadingBtn' : 'shadingBtn')) return;
+    ui.colorMenu(anchor || r, {
+      noneLabel: L.N('No Color'), current: A.lastShading ? A.shadingSwatch() : null,
+      themeSwatch: ({ slot: themeFill }, tone) => {
+        const value = { themeFill };
+        if (tone) value[tone > 0 ? 'themeFillTint' : 'themeFillShade'] = Math.round(255 * (1 - Math.abs(tone) / 100)).toString(16).padStart(2, '0').toUpperCase();
+        const hex = D.themeShadingColor(doc(), themeFill, value.themeFillTint, value.themeFillShade);
+        return { hex, value };
+      },
+    }, (value) => {
+      A.lastShading = value.none ? null : typeof value === 'string' ? { fill: value.slice(1).toUpperCase() } : value;
+      A.applyShading(cellsOnly);
+      ui.refresh();
+      E.refocus();
+    });
+  }
   const BORDER_ITEMS = [
     ['bottom', 'bordersBottom', 'Bottom Border'], ['top', 'bordersTop', 'Top Border'], ['left', 'bordersLeft', 'Left Border'], ['right', 'bordersRight', 'Right Border'],
     ['none', 'bordersNone', 'No Border'], ['all', 'bordersAll', 'All Borders'], ['outside', 'bordersOut', 'Outside Border'], ['inside', 'bordersIn', 'Inside Border'],
@@ -288,7 +313,7 @@
     ], { left: r.left, bottom: r.bottom }, { selectFirst: !at });
   };
   /* the toolbars' boxes and menus, also used by the ribbon (js/ribbon.js): each call makes a new box */
-  A.menus = { tableGrid: (r, more) => tableGridPicker(r, more), columns: (r, more) => columnsPicker(r, more), lineSpacing: (r) => lineSpacingMenu(r), borders: (r, b) => bordersDD(r, b), highlight: (r, b) => highlightDD(r, b), fontColor: (r, b) => fontColorDD(r, b) };
+  A.menus = { tableGrid: (r, more) => tableGridPicker(r, more), columns: (r, more) => columnsPicker(r, more), lineSpacing: (r) => lineSpacingMenu(r), borders: (r, b) => bordersDD(r, b), highlight: (r, b) => highlightDD(r, b), fontColor: (r, b) => fontColorDD(r, b), shading: shadingDD };
   A.parts = {
     style: (o) => ui.combo(Object.assign({
       id: 'tb-style', width: 118, tip: 'Style', openPopup: openStyleMenu,
@@ -309,9 +334,9 @@
         ui.tbSplit('undo', (r) => A.historyMenu(r, 'undo')), ui.tbSplit('redo', (r) => A.historyMenu(r, 'redo')), '|', 'hyperlink', ui.tbButton('tb_tables', { icon: 'tablesBorders' }),
         ui.tbDrop('', 'table', (r) => tableGridPicker(r), 'Insert Table'), 'insertExcel', ui.tbDrop('', 'columns', (r) => columnsPicker(r), 'Columns'), ui.tbButton('tb_drawing', { icon: 'drawing' }), 'docMap', 'showMarks', zoomCombo, 'help', ui.tbButton('viewReading', { label: 'Read', icon: 'read' })]),
       formatting: ui.toolbar('formatting', 'Formatting', ['stylesPane', styleCombo, fontCombo, sizeCombo, 'bold', 'italic', 'underline', 'strike', 'subscript', 'superscript', 'growFont', 'shrinkFont', 'changeCase', clearBtn, '|', 'alignLeft', 'alignCenter', 'alignRight', 'justify', '|',
-        ui.tbDrop('', 'lineSpacing', lineSpacingMenu, 'Line Spacing'), '|', 'numbering', 'bullets', 'decIndent', 'incIndent', '|', ui.tbSplit('borderBtn', bordersDD), ui.tbSplit('highlightBtn', highlightDD), ui.tbSplit('fontColorBtn', fontColorDD)]),
+        ui.tbDrop('', 'lineSpacing', lineSpacingMenu, 'Line Spacing'), '|', 'numbering', 'bullets', 'decIndent', 'incIndent', '|', ui.tbSplit('shadingBtn', shadingDD), ui.tbSplit('borderBtn', bordersDD), ui.tbSplit('highlightBtn', highlightDD), ui.tbSplit('fontColorBtn', fontColorDD)]),
       tables: ui.toolbar('tables', 'Tables and Borders', ['drawTable', 'eraser', '|', ui.tbDrop('', 'dashStyle', (r) => A.borderStyleMenu(r), 'Line Style'), ui.tbDrop('', 'lineStyle', (r) => A.borderWeightMenu(r), 'Line Weight'), ui.tbDrop('', 'lineColor', (r, b) => ui.colorMenu(b, { mode: 'plain', automatic: true }, (v) => { A.borderPen.color = v && v.auto ? 'auto' : typeof v === 'string' ? v.replace('#', '') : A.borderPen.color; }), 'Border Color'),
-        ui.tbSplit('borderBtn', bordersDD), ui.tbDrop('', 'fillColor', (r, b) => ui.colorMenu(b, { mode: 'fill' }, (v) => { if (L.tables) L.tables.shade(v && v.none ? null : typeof v === 'string' ? v.replace('#', '') : null); }), 'Shading Color'), '|',
+        ui.tbSplit('borderBtn', bordersDD), ui.tbSplit('cellShadingBtn', (r, b) => shadingDD(r, b, true)), '|',
         ui.tbDrop('', 'table', (r) => ui.openMenu(['insertTable', '-', 'colLeft', 'colRight', 'rowAbove', 'rowBelow', 'insertCells', '-', 'autofitContents', 'autofitWindow', 'fixedWidth'], r), 'Insert Table'), 'mergeCells', 'splitCells', '|',
         ui.tbDrop('', 'alignTop', (r) => ui.openMenu(['cellTop', 'cellMiddle', 'cellBottom'], r), 'Align'), 'distRows', 'distCols', '|', 'tableAutoFormat', 'textDirection', '|', 'sortAsc', 'sortDesc', 'autoSum']),
       reviewing: ui.toolbar('reviewing', 'Reviewing', [ui.tbDrop('Final Showing Markup', null, (r) => ui.openMenu(['markupFinalMarkup', 'markupFinal', 'markupOriginalMarkup', 'markupOriginal'], r), 'Display for Review'),
@@ -1587,7 +1612,8 @@
       clear.setAttribute('data-tip', 'Clear Formatting');
       clear.setAttribute('aria-label', L.t('Clear Formatting'));
       return [
-        row(A.parts.font({ width: 132, id: 'mb-font' }), A.parts.size({ width: 48, id: 'mb-size' }), ui.tbButton('growFont'), ui.tbButton('shrinkFont'), clear, ui.tbButton('highlightBtn'), ui.tbSplit('fontColorBtn', (r, b) => A.menus.fontColor(r, b))),
+        row(A.parts.font({ width: 132, id: 'mb-font' }), A.parts.size({ width: 48, id: 'mb-size' }), ui.tbButton('growFont'), ui.tbButton('shrinkFont'), clear,
+          ui.tbButton('highlightBtn'), ui.tbSplit('fontColorBtn', (r, b) => A.menus.fontColor(r, b)), ui.tbSplit('shadingBtn', A.menus.shading)),
         row(ui.tbButton('bold'), ui.tbButton('italic'), ui.tbButton('underline'), ui.tbButton('strike'), ui.tbButton('subscript'), ui.tbButton('superscript'), ui.tbSplit('highlightBtn', (r, b) => A.menus.highlight(r, b)), ui.tbSplit('fontColorBtn', (r, b) => A.menus.fontColor(r, b)), ui.tbSplit('bullets', (r) => ui.openMenu(['bulletsDlg'], r)), ui.tbSplit('numbering', (r) => ui.openMenu(['bulletsDlg'], r)), h('span', { class: 'tb-sep' }), A.parts.style({ width: 128, id: 'mb-style' })),
       ];
     });

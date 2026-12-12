@@ -495,7 +495,7 @@
         const data = src.bar || suggested?.bar;
         let color = data?.color || M.rgb(barColors[0][1]);
         const style = addSelect(N('Fill:'), [['1', N('Gradient Fill')], ['0', N('Solid Fill')]], data?.gradient === false ? '0' : '1');
-        fields.append(ui.field('Color:', ui.colorButton(M.colorHex(wb, color), { mode: 'fill', grid: true, onChange: (hex) => { if (hex && hex !== 'auto') color = M.rgb(hex); } })));
+        fields.append(ui.field('Color:', ui.colorButton(M.colorHex(wb, color), { mode: 'plain', onChange: (hex) => { color = M.rgb(hex); } })));
         read = () => ({ type: kind, bar: { ...makeBar(0, true).bar, ...data, color, gradient: style.value === '1' } });
       } else if (kind === 'colorScale') {
         const preset = suggested?.scale;

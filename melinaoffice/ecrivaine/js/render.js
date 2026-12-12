@@ -221,10 +221,10 @@
   R.isDark = (hex) => { if (!hex || hex === 'auto') return false; const [r, g, b] = L.color.hexToRgb('#' + String(hex).replace('#', '')); return (r * 299 + g * 587 + b * 114) / 1000 <= 156; };
   /** 'pct25' style shading over a colour: that share of the pattern colour over the fill (pct12 is 12.5%) */
   R.shadeCSS = function (shd) {
-    if (!shd) return '';
+    if (!shd || shd.val === 'nil') return '';
     const fill = shd.fill && shd.fill !== 'auto' ? '#' + shd.fill : null;
     const v = shd.val || 'clear';
-    if (v === 'clear' || v === 'nil') return fill || '';
+    if (v === 'clear') return fill || '';
     const fg = shd.color && shd.color !== 'auto' ? '#' + shd.color : '#000000';
     if (v === 'solid') return fg;
     const m = /^pct(\d+)$/.exec(v);
