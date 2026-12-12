@@ -414,6 +414,98 @@
 .vb-script-name { order: -1; display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
 .vb-script-name input { flex: 1 1 auto; min-width: 0; }
 
+/* Home > Styles galleries. The samples show workbook colours; the controls follow the look. */
+.ms-cell-strip {
+  align-self: center;
+  display: flex;
+  width: 184px;
+  height: 54px;
+  margin-inline: 3px;
+  border: 1px solid var(--box-line);
+  border-radius: 3px;
+  background: var(--surface);
+  color: var(--ink);
+}
+.ms-cell-strip-tiles {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  padding: 2px;
+  grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr));
+  gap: 2px;
+}
+.ms-cell-strip-controls { display: grid; width: 17px; border-inline-start: 1px solid var(--box-line); }
+.ms-cell-strip-controls button {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.ms-cell-strip-controls button + button { border-top: 1px solid var(--box-line); }
+.ms-cell-strip-controls button:disabled { opacity: .45; cursor: default; }
+.ms-cell-strip-controls button:hover:not(:disabled), .ms-tile:hover { background: var(--menu-hot); }
+.ms-cell-strip-controls button:focus-visible, .ms-tile:focus-visible { outline: 2px solid var(--hot-border); outline-offset: -2px; }
+[data-layout="bars"] .menu.ms-styles-menu { background: var(--menu-face); }
+.menu.ms-styles-menu { max-width: calc(100vw - 8px); min-width: 0; }
+.ms-gallery { display: grid; gap: 4px; padding: 2px 6px 7px; box-sizing: border-box; }
+.ms-gallery + .m-head { border-top: 1px solid var(--box-line); }
+.ms-table-gallery { width: min(546px, calc(100vw - 22px)); grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.ms-cell-gallery { width: min(680px, calc(100vw - 22px)); grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.ms-tile {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  padding: 2px;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  color: inherit;
+  background: transparent;
+  text-align: start;
+  font: inherit;
+  cursor: pointer;
+}
+.ms-tile:hover, .ms-tile[aria-pressed='true'] { border-color: var(--hot-border); }
+.ms-cell-strip .ms-tile { padding: 0; }
+.ms-cell-preview {
+  display: block;
+  box-sizing: border-box;
+  padding: 2px 4px;
+  color: var(--ink);
+  background: var(--surface);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ms-table-preview {
+  display: grid;
+  grid-template: repeat(5, 1fr) / repeat(5, 1fr);
+  aspect-ratio: 5 / 3;
+  background: #fff;
+  color: #222;
+}
+.ms-table-preview > span { display: grid; place-items: center; box-sizing: border-box; min-width: 0; min-height: 0; }
+.ms-table-preview > span::before { content: ''; width: 62%; height: 1px; background: currentColor; opacity: .72; }
+.ms-editor-preview { width: 140px; margin: 3px auto; }
+.ms-range { display: flex; gap: 5px; }
+.ms-range input { flex: 1; min-width: 5em; }
+.ms-style-format { display: flex; justify-content: flex-end; }
+.ms-includes { gap: 9px; }
+.ms-rule-fields input[type='text'] { width: 100%; }
+.ms-rule-swatch { width: 17px; height: 11px; border: 1px solid var(--box-line); }
+.ms-format-preview { min-width: 56px; text-align: center; }
+.ms-rule-tools { flex-wrap: wrap; }
+.ms-rule-list { max-height: 42vh; min-height: 90px; overflow: auto; border: 1px solid var(--box-line); padding: 2px; }
+.ms-rule-row {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+  width: 100%; padding: 4px; text-align: start; font: inherit; color: inherit;
+  border: 1px solid transparent; background: transparent; cursor: pointer;
+}
+.ms-rule-row[aria-pressed='true'] { border-color: var(--hot-border); background: var(--menu-hot); }
+
 </style>
 <div id="app" class="app" aria-label="Matheuse spreadsheet">
   <div class="cmdbars">
@@ -516,6 +608,7 @@
 <script src="../common/scout/assistant.js"></script>
 <script src="../common/search.js"></script>
 <script src="../common/ribbon.js"></script>
+<script src="js/ribbon-styles.js"></script>
 <script src="js/ribbon.js"></script>
 <script src="js/app.js"></script>
 <script src="js/dom.js"></script>

@@ -151,9 +151,15 @@
   cmd('sheetUnhide', { label: '&Unhide...', enabled: () => wb().sheets.some((s) => s.state === 'hidden'), run: run(() => D().unhideSheet()) });
   cmd('sheetBackground', { get label() { return sh().background ? 'Delete Bac&kground' : '&Background...'; }, run: run(() => A().sheetBackground()) });
   cmd('tabColor', { label: '&Tab Color...', icon: 'tabColor', run: run(() => D().tabColor()) });
-  cmd('autoFormat', { label: '&AutoFormat...', icon: 'tableAutoFormat', run: run(() => { if (guard('formatCells')) return; D().autoFormat(); }) });
-  cmd('conditionalFormat', { label: 'Con&ditional Formatting...', run: run(() => { if (guard('formatCells')) return; D().conditionalFormat(); }) });
-  cmd('styleDlg', { label: '&Style...', run: run(() => { if (guard('formatCells')) return; D().style(); }) });
+  const openStyles = (menu) => (_, event) => {
+    if (!wb()) return;
+    const anchor = event?.currentTarget || ui.searchInput?.() || L.$('#menurow');
+    const at = anchor.getBoundingClientRect();
+    L.ribbonStyles[menu](at);
+  };
+  cmd('autoFormat', { label: 'Format as Table', icon: 'tableAutoFormat', run: openStyles('tableMenu') });
+  cmd('conditionalFormat', { label: 'Conditional Formatting', icon: 'condFormat', run: openStyles('conditionalMenu') });
+  cmd('styleDlg', { label: 'Cell Styles', icon: 'stylesPane', run: openStyles('cellMenu') });
   cmd('formatObject', { label: 'Selected &Object...', enabled: () => !!G().selectedObject(), run: run(() => L.drawing.format(G().selectedObject())) });
 
   /* formatting toolbar */

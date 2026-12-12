@@ -164,7 +164,8 @@
       return id;
     };
     intern(borders, borderIdx, borderXml(null));
-    const xfOf = (st, xfId) => {
+    const styleFlags = M.STYLE_APPLY;
+    const xfOf = (st, xfId, includes, parent) => {
       const fontId = intern(fonts, fontIdx, cellFontXml(st.font, wb.styles.get(0).font));
       const fx = fillXml(st.fill);
       const fillId = intern(fills, fillIdx, fx);
@@ -173,6 +174,10 @@
       const al = alignXml(st.align), pr = protXml(st.prot);
       const a = { numFmtId, fontId, fillId, borderId };
       if (xfId != null) { a.xfId = xfId; if (numFmtId) a.applyNumberFormat = '1'; if (fontId) a.applyFont = '1'; if (fillId) a.applyFill = '1'; if (borderId) a.applyBorder = '1'; if (al) a.applyAlignment = '1'; if (pr) a.applyProtection = '1'; }
+      if (includes && xfId == null) for (const k of Object.keys(styleFlags)) a[styleFlags[k]] = includes.includes(k) ? '1' : '0';
+      if (includes && parent) for (const k of Object.keys(styleFlags)) {
+        a[styleFlags[k]] = includes.includes(k) && JSON.stringify(st[k] ?? null) === JSON.stringify(parent[k] ?? null) ? undefined : '1';
+      }
       return `<xf${attrs(a)}` + (al || pr ? '>' + al + pr + '</xf>' : '/>');
     };
     /* named styles: Normal first */
@@ -181,10 +186,14 @@
     named = named.slice().sort((a, b) => (a.builtinId === 0 ? -1 : b.builtinId === 0 ? 1 : 0));
     const seenNames = new Set();
     named = named.filter((c) => { const k = c.name.toLowerCase(); if (seenNames.has(k)) return false; seenNames.add(k); return true; });
-    const csXfs = named.map((c, i) => xfOf(i === 0 ? wb.styles.get(0) : wb.styles.get(c.style || 0), null));
+    const csXfs = named.map((c, i) => xfOf(i === 0 ? wb.styles.get(0) : wb.styles.get(c.style || 0), null, c.includes));
     const nameIdx = new Map(named.map((c, i) => [c.name, i]));
     /* cell formats: one per style-table entry, so a cell's style index is its xf index */
-    const cellXfs = wb.styles.list.map((st) => xfOf(st, (st.xs && nameIdx.get(st.xs)) || 0));
+    const cellXfs = wb.styles.list.map((st) => {
+      const xfId = (st.xs && nameIdx.get(st.xs)) || 0;
+      const parent = named[xfId];
+      return xfOf(st, xfId, parent?.includes, parent?.includes ? wb.styles.get(parent.style || 0) : null);
+    });
     /* differential formats */
     const dxfs = (wb.dxfs || []).map((d) => {
       d = d || {};

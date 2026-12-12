@@ -74,7 +74,7 @@
       },
       {
         label: 'F&ormat', items: () => ['fontDlg', 'paragraphDlg', 'bulletsDlg', 'bordersDlg', 'columnsDlg', 'tabsDlg', 'dropCap', 'textDirection', 'changeCase', '-',
-          { label: '&Background', sub: () => backgroundMenu() }, 'themeDlg', 'autoFormat', '-', 'stylesPane', 'revealFormatting', '-', 'formatObject'],
+          { label: '&Background', sub: () => backgroundMenu() }, 'themeDlg', 'autoFormat', '-', { label: 'Styles', icon: 'stylesPane', sub: A.styleMenu }, 'revealFormatting', '-', 'formatObject'],
       },
       {
         label: '&Tools', items: () => ['spelling', 'research', { label: '&Language', sub: ['setLanguage', 'thesaurus', 'hyphenation'] }, 'wordCount', 'autoSummarize', '-',
@@ -291,10 +291,8 @@
   A.menus = { tableGrid: (r, more) => tableGridPicker(r, more), columns: (r, more) => columnsPicker(r, more), lineSpacing: (r) => lineSpacingMenu(r), borders: (r, b) => bordersDD(r, b), highlight: (r, b) => highlightDD(r, b), fontColor: (r, b) => fontColorDD(r, b) };
   A.parts = {
     style: (o) => ui.combo(Object.assign({
-      id: 'tb-style', width: 118, tip: 'Style', listCls: 'styles',
-      options: () => A.styleOptions().map((s) => s.label),
-      preview: (v) => { const s = A.styleOptions().find((x) => x.label === v); return s ? s.css : ''; },
-      value: () => (E.sel ? styleState() : ''), onChange: (v) => A.applyStyleByName(v),
+      id: 'tb-style', width: 118, tip: 'Style', openPopup: openStyleMenu,
+      value: styleState, onChange: (v) => A.applyStyleByName(v),
     }, o)),
     font: (o) => ui.combo(Object.assign({ id: 'tb-font', width: 136, tip: 'Font', options: () => A.fontOptions(), complete: L.fontComplete, preview: (v) => `font-family:${L.fontStack(v)};font-size:13px`, note: L.fontNote, listCls: 'fonts', value: () => A.fontBoxValue(), onChange: (v) => A.setFont(v) }, o)),
     size: (o) => ui.combo(Object.assign({ id: 'tb-size', width: 48, tip: 'Font Size', options: () => L.SIZE_LIST, value: () => { const v = E.uniformRun('sz'); return v ? String(L.round(v, 1)) : ''; }, onChange: (v) => A.setFontSize(parseFloat(v)) }, o)),
@@ -405,18 +403,6 @@
     return name;
   }
   A.styleState = styleState;
-  A.styleOptions = function () {
-    const d = doc();
-    const used = D.usedStyles(d);
-    const ids = Object.keys(d.styles).filter((k) => { const s = d.styles[k]; return (s.type === 'paragraph' || s.type === 'character') && (used.has(k) || s.q || /^Heading[1-3]$/.test(k) || /^heading [1-3]$/i.test(s.name || '') || k === 'Normal') && !s.hidden && !s.sameAs; });
-    return ids.map((k) => {
-      const s = d.styles[k];
-      const r = s.type === 'paragraph' ? D.styleProps(d, k).rPr : D.mergeRPr(d.defaults.rPr, D.charStyleProps(d, k));
-      const sz = Math.min(16, r.sz || 12);
-      const css = `font-family:${L.fontStack(r.font)};font-size:${Math.round(sz * 1.2)}px;${r.b ? 'font-weight:bold;' : ''}${r.i ? 'font-style:italic;' : ''}${r.color && r.color !== 'auto' ? `color:#${r.color};` : ''}`;
-      return { id: k, label: D.styleDisplayName(s), css, type: s.type };
-    }).sort((a, b) => a.label.localeCompare(b.label));
-  };
   A.applyStyleByName = function (name) {
     const d = doc();
     if (!name || !E.sel) return;
@@ -442,94 +428,106 @@
     E.edit(L.N('Style'), () => { O.applyStyle(a, b, s.id); return E.sel; });
     E.refocus();
   };
-  /* Home ▸ Styles: the sample fills the button, and the style's name is its label. The arrow opens the colour menu. */
+  function currentStyleId() {
+    const d = doc();
+    if (!E.sel || !d) return '';
+    let ch = '';
+    if (E.collapsed()) { const st = E.curRun().style; if (st && st !== 'DefaultParagraphFont') ch = st; }
+    else {
+      const it = D.itemBefore(E.sel.f.p, E.sel.f.o) || D.itemAfter(E.sel.f.p, E.sel.f.o);
+      if (it && it.rPr && it.rPr.style && it.rPr.style !== 'DefaultParagraphFont') ch = it.rPr.style;
+    }
+    if (ch && d.styles[ch] && d.styles[ch].q) return ch;
+    const sid = E.sel.f.p.pPr.style || 'Normal';
+    return d.styles[sid] ? sid : 'Normal';
+  }
+  function stylePreviewCSS(d, id) {
+    const s = d.styles[id];
+    const r = s.type === 'paragraph' ? D.styleProps(d, id).rPr : D.mergeRPr(d.defaults.rPr, D.charStyleProps(d, id));
+    const sz = Math.min(13, Math.max(10, r.sz || 12));
+    const color = r.color && r.color !== 'auto' && typeof r.color === 'string' ? 'color:#' + r.color.replace('#', '') + ';' : '';
+    return `font-family:${L.fontStack(r.font)};font-size:${Math.round(sz)}px;line-height:1.1;${r.b ? 'font-weight:bold;' : ''}${r.i ? 'font-style:italic;' : ''}${color}`;
+  }
+  function styleCard(d, id) {
+    const name = D.styleDisplayName(d.styles[id]);
+    const btn = h('button', { type: 'button', class: 'tb-btn rb-large with-label', translate: 'no', 'data-style': id, 'aria-label': name });
+    const face = h('span', { class: 'sg-sample', style: stylePreviewCSS(d, id), translate: 'no' });
+    face.appendChild(document.createTextNode('AaBbCcDdEe'));
+    const lbl = document.createElement('span');
+    lbl.className = 'tb-lbl';
+    lbl.appendChild(document.createTextNode(name));
+    btn.append(face, lbl);
+    btn.addEventListener('pointerdown', (e) => { if (e.button === 0 || e.button === 2) e.preventDefault(); });
+    btn.addEventListener('click', () => { ui.closeMenus(); if (!E.sel || !ui.enabled('styleNormal')) return; A.applyStyle(id); E.refocus(); });
+    btn.addEventListener('contextmenu', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      /* a right-click inside the gallery keeps that popup; the shortcut menu opens over it */
+      if (!ui.enabled('styleNormal')) return;
+      const popup = e.currentTarget.closest('.sg-menu');
+      if (!popup) ui.closeMenus();
+      const depth = popup ? Number(popup.dataset.styleMenuDepth) + 1 : 0;
+      L.panes?.galleryMenu(id, { x: e.clientX, y: e.clientY }, depth);
+    });
+    return btn;
+  }
+  A.styleMenu = {
+    cls: 'color-menu sg-menu',
+    items: () => [{
+      custom() {
+        const d = doc();
+        const cur = currentStyleId();
+        const grid = h('div', { class: 'sg-grid' });
+        for (const id of D.galleryStyles(d)) {
+          const b = styleCard(d, id);
+          if (id === cur) b.classList.add('on');
+          grid.appendChild(b);
+        }
+        return h('div', { class: 'color-panel' }, grid);
+      },
+    }, '-', { label: 'New Style...', enabled: () => ui.enabled('styleNormal'), run: () => L.dlg.style(null) },
+    { cmd: 'clearFormats', label: 'Clear Formatting' }, 'stylesPane'],
+    onOpen(menu, depth) {
+      menu.dataset.styleMenuDepth = depth;
+      ui.galleryKeys(menu, '.sg-grid', '.sg-grid [data-style]');
+    },
+  };
+  function openStyleMenu(rect) {
+    return ui.openMenu(A.styleMenu.items, rect, A.styleMenu);
+  }
+  /* Home ▸ Styles uses the same popup as the classic toolbar and the formatting bar. */
   A.styleGallery = function () {
     const VISIBLE = 5;
-    const SAMPLE = 'AaBbCcDdEe';
     const root = h('div', { class: 'sg' });
     const strip = h('div', { class: 'sg-strip' });
     const more = h('button', { type: 'button', class: 'tb-dd', 'aria-label': 'More', 'data-tip': 'More', 'aria-haspopup': 'true' }, h('span', { class: 'dd-arrow' }));
     root.append(strip, more);
     let sig = '', start = 0;
-    const currentId = () => {
-      const d = doc();
-      if (!E.sel || !d) return '';
-      let ch = '';
-      if (E.collapsed()) { const st = E.curRun().style; if (st && st !== 'DefaultParagraphFont') ch = st; }
-      else {
-        const it = D.itemBefore(E.sel.f.p, E.sel.f.o) || D.itemAfter(E.sel.f.p, E.sel.f.o);
-        if (it && it.rPr && it.rPr.style && it.rPr.style !== 'DefaultParagraphFont') ch = it.rPr.style;
-      }
-      if (ch && d.styles[ch] && d.styles[ch].q) return ch;
-      const sid = E.sel.f.p.pPr.style || 'Normal';
-      return d.styles[sid] ? sid : 'Normal';
+    const openPop = () => {
+      const rect = more.getBoundingClientRect(), menu = openStyleMenu(rect);
+      if (!menu) return;
+      const host = menu.parentElement?.classList.contains('gg-menu-glass') ? menu.parentElement : menu;
+      host.style.left = Math.max(2, rect.right - host.getBoundingClientRect().width) + 'px';
     };
-    const previewCSS = (d, id) => {
-      const s = d.styles[id];
-      const r = s.type === 'paragraph' ? D.styleProps(d, id).rPr : D.mergeRPr(d.defaults.rPr, D.charStyleProps(d, id));
-      const sz = Math.min(13, Math.max(10, r.sz || 12));
-      const color = r.color && r.color !== 'auto' && typeof r.color === 'string' ? 'color:#' + r.color.replace('#', '') + ';' : '';
-      return `font-family:${L.fontStack(r.font)};font-size:${Math.round(sz)}px;line-height:1.1;${r.b ? 'font-weight:bold;' : ''}${r.i ? 'font-style:italic;' : ''}${color}`;
-    };
-    const card = (d, id) => {
-      const name = D.styleDisplayName(d.styles[id]);
-      const btn = h('button', { type: 'button', class: 'tb-btn rb-large with-label', translate: 'no', 'data-style': id, 'aria-label': name });
-      const face = h('span', { class: 'sg-sample', style: previewCSS(d, id), translate: 'no' });
-      face.appendChild(document.createTextNode(SAMPLE));
-      const lbl = document.createElement('span');
-      lbl.className = 'tb-lbl';
-      lbl.appendChild(document.createTextNode(name));
-      btn.append(face, lbl);
-      btn.addEventListener('pointerdown', (e) => { if (e.button === 0 || e.button === 2) e.preventDefault(); });
-      btn.addEventListener('click', () => { ui.closeMenus(); if (!E.sel) return; A.applyStyle(id); E.refocus(); });
-      btn.addEventListener('contextmenu', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        /* a right-click inside the gallery keeps that popup; the shortcut menu opens over it */
-        const inPop = !!e.currentTarget.closest('.sg-menu');
-        if (!inPop) ui.closeMenus();
-        if (L.panes && L.panes.galleryMenu) L.panes.galleryMenu(id, { x: e.clientX, y: e.clientY }, inPop ? 1 : 0);
-      });
-      return btn;
-    };
-    function openPop() {
-      const r = more.getBoundingClientRect();
-      const menu = ui.openMenu([{ custom(close) {
-        const d = doc();
-        const cur = currentId();
-        const el = h('div', { class: 'color-panel' });
-        const grid = h('div', { class: 'sg-grid' });
-        for (const id of D.galleryStyles(d)) { const b = card(d, id); if (id === cur) b.classList.add('on'); grid.appendChild(b); }
-        const clear = h('button', { class: 'cp-wide', type: 'button', text: 'Clear Formatting' });
-        clear.addEventListener('click', () => { close(); ui.exec('clearFormats'); E.refocus(); });
-        el.append(grid, h('div', { class: 'cp-sep' }), clear);
-        return el;
-      } }], { left: r.left, bottom: r.bottom }, { cls: 'color-menu sg-menu' });
-      /* the popup's right edge lines up with the dropdown button */
-      const host = menu.parentElement && menu.parentElement.classList.contains('gg-menu-glass') ? menu.parentElement : menu;
-      const w = host.getBoundingClientRect().width;
-      host.style.left = Math.max(2, r.right - w) + 'px';
-      host.style.top = r.bottom + 'px';
-    }
     function paint() {
       const d = doc();
       if (!d || !d.styles) return;
       const ids = D.galleryStyles(d);
-      const cur = currentId();
+      const cur = currentStyleId();
       const nextSig = (D.styleVer || 0) + '\0' + ids.join('\0');
       let nextStart = start;
       const i = ids.indexOf(cur);
       if (i >= 0 && (i < start || i >= start + VISIBLE)) nextStart = Math.max(0, Math.min(i, Math.max(0, ids.length - VISIBLE)));
       if (nextStart > Math.max(0, ids.length - VISIBLE)) nextStart = Math.max(0, ids.length - VISIBLE);
       if (nextSig !== sig || nextStart !== start) {
-        if (nextSig !== sig && document.querySelector('.menu.color-menu')) ui.closeMenus();
+        if (nextSig !== sig && document.querySelector('.menu.sg-menu')) ui.closeMenus();
         sig = nextSig;
         start = nextStart;
         L.clear(strip);
-        for (const id of ids.slice(start, start + VISIBLE)) strip.appendChild(card(d, id));
+        for (const id of ids.slice(start, start + VISIBLE)) strip.appendChild(styleCard(d, id));
       }
       for (const b of strip.querySelectorAll('[data-style]')) b.classList.toggle('on', b.dataset.style === cur);
-      const menu = document.querySelector('.menu.color-menu');
+      const menu = document.querySelector('.menu.sg-menu');
       if (menu) for (const b of menu.querySelectorAll('[data-style]')) b.classList.toggle('on', b.dataset.style === cur);
     }
     more.addEventListener('pointerdown', (e) => e.preventDefault());

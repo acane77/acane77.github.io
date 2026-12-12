@@ -294,7 +294,7 @@
       let o = cache.get(sid);
       if (o == null) {
         const d = typeof delta === 'function' ? delta(wb.styles.get(sid), sid) : delta;
-        o = d ? wb.styles.derive(sid, d) : sid;
+        o = typeof d === 'number' ? d : d ? wb.styles.derive(sid, d) : sid;
         cache.set(sid, o);
       }
       return o;
@@ -484,6 +484,102 @@
     });
   };
 
+  /* ------------------------------------------------------------ worksheet tables */
+  O.addTable = function (sh, rg, styleName, generatedHeaders) {
+    const wb = sh.wb;
+    let n = 1;
+    while (wb.findTable('Table' + n) || wb.findName('Table' + n)) n++;
+    const id = Math.max(0, ...wb.tables.map((t) => t.id || 0)) + 1;
+    const used = new Set(), columns = [];
+    for (let c = rg.c1; c <= rg.c2; c++) {
+      const colId = c - rg.c1 + 1;
+      const value = sh.val(rg.r1, c);
+      const base = generatedHeaders || value == null || value === '' ? 'Column' + colId : L.csv.cellText(sh, rg.r1, c);
+      let name = base, suffix = 2;
+      while (used.has(name.toLowerCase())) name = base + suffix++;
+      used.add(name.toLowerCase());
+      columns.push({ id: colId, name });
+      if (value !== name) {
+        const cell = { ...sh.get(rg.r1, c), v: name, f: undefined };
+        if (generatedHeaders && inStruct.has(sh)) sh.put(rg.r1, c, cell);
+        else O.put(sh, rg.r1, c, cell);
+      }
+    }
+    const t = { id, name: 'Table' + n, sheet: sh, ref: Object.assign({}, rg), header: true, totals: false, columns,
+      style: { name: styleName || wb.tableStyles?.def || 'TableStyleMedium2', rowStripes: true, colStripes: false, first: false, last: false }, autoFilter: true, filter: { cols: [] } };
+    wb.tables.push(t);
+    wb.undo.op(() => { wb.tables = wb.tables.filter((x) => x !== t); }, () => { if (!wb.tables.includes(t)) wb.tables.push(t); });
+    O.markStructural();
+    return t;
+  };
+
+  O.createTable = function (sh, rg, hasHeaders, styleName) {
+    const wb = sh.wb;
+    const fail = (message) => { throw new Error(message); };
+    const valid = (r) => r.r1 >= 0 && r.c1 >= 0 && r.r2 < MAXR && r.c2 < MAXC && r.r1 <= r.r2 && r.c1 <= r.c2 &&
+      !(r.r1 === 0 && r.r2 === MAXR - 1) && !(r.c1 === 0 && r.c2 === MAXC - 1);
+    if (!valid(rg)) fail(N('Select a rectangular range of cells for the table.'));
+    if (sh.protection) fail(N('A table cannot be created on a protected sheet.'));
+    const hasContent = (cell) => cell && (cell.f != null || cell.v != null && cell.v !== '');
+    let move = false;
+    if (!hasHeaders) {
+      sh.each(rg.r1, rg.c1, rg.r1, rg.c2, (cell) => { if (hasContent(cell)) move = true; });
+      for (const comment of sh.comments.values()) if (comment.r === rg.r1 && M.rangeContains(rg, comment.r, comment.c)) move = true;
+    }
+    const ref = Object.assign({}, rg, { r2: Math.max(rg.r1 + 1, rg.r2 + Number(move)) });
+    if (!valid(ref)) fail(N('There is no room for a table header and its data.'));
+    const hits = (r) => M.rangesOverlap(r, ref);
+    if (wb.tables.some((t) => t.sheet === sh && hits(t.ref))) fail(N('A table cannot overlap another table.'));
+    if (sh.autoFilter && hits(sh.autoFilter.ref)) fail(N('The table range overlaps an existing filter.'));
+    if (sh.merges.some(hits)) fail(N('Unmerge the cells in the table range before creating a table.'));
+    let arrayHeader = false;
+    sh.each(rg.r1, rg.c1, rg.r1, rg.c2, (cell, r, c) => {
+      if (O.arrayAt(sh, r, c)) { arrayHeader = true; return false; }
+    });
+    if ((!move && arrayHeader) || O.cutsArray(sh, [rg])) fail(N('The table range would change part of an array.'));
+    if (ref.r2 > rg.r2) {
+      const below = { ...ref, r1: ref.r2 };
+      let occupied = false;
+      sh.each(below.r1, below.c1, below.r2, below.c2, () => { occupied = true; });
+      for (const cm of sh.comments.values()) if (M.rangeContains(below, cm.r, cm.c)) occupied = true;
+      if (occupied) fail(N('Clear space below the selection to make room for the table.'));
+    }
+    if (move && (sh.links.some((link) => hits(link.ref)) || [sh.dv, sh.cf].some((list) => list.some((item) => item.ranges.some(hits))))) {
+      fail(N('The data has links, validation or conditional formatting. Add a header row before creating the table.'));
+    }
+    const add = () => O.addTable(sh, ref, styleName, !hasHeaders);
+    if (!move) return O.tx(wb, N('Create Table'), add);
+    return O.structural(sh, N('Create Table'), () => {
+      sh.each(rg.r1, rg.c1, rg.r2, rg.c2, (cell, r, c) => {
+        if (cell.s != null) return;
+        const style = LY.styleIdOf(sh, r, c, cell);
+        if (style !== LY.styleIdOf(sh, r + 1, c, null)) cell.s = style;
+      });
+      O.moveBlock(sh, rg, 1, 0);
+      for (const name of wb.names) {
+        const home = name.scope == null ? null : wb.sheets[name.scope]?.name;
+        const before = String(name.ref).replace(/^=/, '');
+        try {
+          const adjusted = F.adjustMove(F.parse(F.display(before)), { ...rg, sheet: sh.name }, 1, 0, home, null);
+          if (adjusted.changed) { name.ref = F.toText(adjusted.ast, { store: true }); delete name._ast; }
+        } catch (_) { /* keep formulas the engine cannot edit */ }
+      }
+      sh.recalcBounds();
+      LY.invalidate(sh);
+      return add();
+    });
+  };
+
+  O.setTableStyle = function (t, name) {
+    const old = t.style;
+    if (old?.name === name) return;
+    const style = { rowStripes: true, ...old, name };
+    O.tx(t.sheet.wb, N('Format as Table'), () => {
+      t.style = style;
+      t.sheet.wb.undo.op(() => { t.style = old; }, () => { t.style = style; });
+    });
+  };
+
   /* ------------------------------------------------------------ simple sheet properties with undo */
   const prop = (label, get, set) => (sh, v) => { const old = get(sh); set(sh, v); sh.wb.undo.op(() => set(sh, old), () => set(sh, v)); };
   O.setMerges = prop('Merge', (sh) => sh.merges.slice(), (sh, v) => { sh.merges = v.slice(); LY.touchMerges(sh); });
@@ -501,6 +597,23 @@
     if (a.c2 > b.c2) out.push({ r1, c1: b.c2 + 1, r2, c2: a.c2 });
     return out;
   };
+  /** Clear only the selected portions; relative rules still use the same cells after rebasing. */
+  O.clearConditionalRanges = function (sh, cuts) {
+    const out = sh.cf.flatMap((block) => {
+      if (!block.ranges.some((r) => cuts.some((cut) => M.rangesOverlap(r, cut)))) return [block];
+      const ranges = cuts.reduce((left, cut) => left.flatMap((r) => O.subtractRange(r, cut)), block.ranges);
+      if (!ranges.length) return [];
+      const dr = ranges[0].r1 - block.ranges[0].r1, dc = ranges[0].c1 - block.ranges[0].c1;
+      const translate = (formula) => F.toStore(F.translate(F.display(formula), dr, dc));
+      const thresholds = (obj) => obj?.cfvo ? { ...obj, cfvo: obj.cfvo.map((v) => v.type === 'formula' && v.val != null ? { ...v, val: translate(v.val) } : v) } : obj;
+      const rules = dr || dc ? block.rules.map((r) => ({
+        ...r, f: r.f?.map(translate), bar: thresholds(r.bar), scale: thresholds(r.scale), icons: thresholds(r.icons),
+      })) : block.rules;
+      return [{ ...block, rules, ranges }];
+    });
+    O.setCF(sh, out);
+  };
+
   /** take a range out of the conditional formats ('cf') or validations ('dv'); pred(rule) limits which CF rules go */
   O.removeRangeRules = function (sh, rg, kind, pred) {
     const list = kind === 'dv' ? sh.dv : sh.cf;

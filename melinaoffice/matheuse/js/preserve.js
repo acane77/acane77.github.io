@@ -127,7 +127,8 @@
       groups[tag] = kids(kids(original).find(e => e.localName === tag)); appended[tag] = []; maps[tag] = new Map();
     }
     baseline.xf.forEach((model, index) => { if (!modelIds.has(model) && same(wb.styles.list[model], baseline.list[model])) modelIds.set(model, index); });
-    const generatedGroup = tag => kids(kids(fresh).find(e => e.localName === tag));
+    const generatedGroups = new Map(kids(fresh).map((e) => [e.localName, kids(e)]));
+    const generatedGroup = (tag) => generatedGroups.get(tag) || [];
     const formatIds = new Map(groups.numFmts.map(e => [e.getAttribute('formatCode'), +e.getAttribute('numFmtId')]));
     let nextFormat = Math.max(163, ...formatIds.values());
     const numberFormat = id => {
@@ -151,28 +152,61 @@
       }
       return maps[tag].get(id);
     };
-    const xf = (el, named) => {
+    const xf = (el) => {
       const changes = {};
       for (const [attr, group] of [['fontId', 'fonts'], ['fillId', 'fills'], ['borderId', 'borders']]) if (el.hasAttribute(attr)) changes[attr] = component(group, el.getAttribute(attr));
       if (el.hasAttribute('numFmtId')) changes.numFmtId = numberFormat(el.getAttribute('numFmtId'));
-      if (named && el.hasAttribute('xfId')) {
-        const id = +el.getAttribute('xfId');
-        if (!maps.cellStyleXfs.has(id)) {
-          const node = generatedGroup('cellStyleXfs')[id];
-          maps.cellStyleXfs.set(id, groups.cellStyleXfs.length + appended.cellStyleXfs.length);
-          appended.cellStyleXfs.push(node ? xf(node, false) : '<xf/>');
-        }
-        changes.xfId = maps.cellStyleXfs.get(id);
-      }
       return K.attributes(K.raw(el), changes);
     };
+    const originalNames = kids(kids(original).find(e => e.localName === 'cellStyles'));
+    const oldNames = new Map(originalNames.map((el) => [el.getAttribute('name')?.toLowerCase(), el]));
+    const generatedNames = generatedGroup('cellStyles');
+    const modelNames = new Map((wb.cellStyles || []).map((def) => [def.name.toLowerCase(), def]));
+    const baselineNames = new Map((baseline.cellStyles || wb.cellStyles || []).map((def) => [def.name.toLowerCase(), def]));
+    const nameChanges = new Map();
+    const styleXfChanges = new Map();
+    function namedXf(id) {
+      const map = maps.cellStyleXfs;
+      if (map.has(id)) return map.get(id);
+      const def = generatedNames[id], name = def?.getAttribute('name')?.toLowerCase();
+      const existing = oldNames.get(name), node = generatedGroup('cellStyleXfs')[id];
+      const changed = !!name && !same(modelNames.get(name), baselineNames.get(name));
+      if (existing) {
+        const index = +existing.getAttribute('xfId') || 0;
+        map.set(id, index);
+        if (changed && node && groups.cellStyleXfs[index]) {
+          const raw = K.raw(groups.cellStyleXfs[index]), cooked = K.parse(xf(node));
+          const attributes = {};
+          for (const attr of ['numFmtId', 'fontId', 'fillId', 'borderId', ...Object.values(L.model.STYLE_APPLY)]) {
+            attributes[attr] = cooked.getAttribute(attr);
+          }
+          const children = {};
+          for (const tag of ['alignment', 'protection']) children['{' + N.s + '}' + tag] = kids(cooked).filter((e) => e.localName === tag).map(K.raw);
+          styleXfChanges.set(index, K.mergeBag(K.attributes(raw, attributes), children));
+          const metadata = {};
+          for (const attr of ['builtinId', 'hidden', 'customBuiltin']) metadata[attr] = def.getAttribute(attr);
+          nameChanges.set(name, K.attributes(K.raw(existing), metadata));
+        }
+        return index;
+      }
+      const index = groups.cellStyleXfs.length + appended.cellStyleXfs.length;
+      map.set(id, index);
+      appended.cellStyleXfs.push(node ? xf(node) : '<xf/>');
+      if (def) nameChanges.set(name, K.attributes(K.raw(def), { xfId: index }));
+      return index;
+    }
+    // Emit workbook styles even when no cell has applied them yet.
+    generatedNames.forEach((el, i) => {
+      const name = el.getAttribute('name')?.toLowerCase();
+      if (modelNames.has(name) && !same(modelNames.get(name), baselineNames.get(name))) namedXf(i);
+    });
     return {
       id(i = 0, keep) {
         if (keep?.source === wb.pkg.id && keep.style != null && keep.modelStyle === i && same(wb.styles.list[i], baseline.list[i])) return keep.style;
         if (!modelIds.has(i)) {
           const el = generatedGroup('cellXfs')[i] || generatedGroup('cellXfs')[0];
           modelIds.set(i, groups.cellXfs.length + appended.cellXfs.length);
-          appended.cellXfs.push(xf(el, true));
+          appended.cellXfs.push(K.attributes(xf(el), { xfId: namedXf(+el.getAttribute('xfId') || 0) }));
         }
         return modelIds.get(i);
       },
@@ -187,6 +221,38 @@
           const el = kids(original).find(e => e.localName === tag);
           const raw = el ? K.raw(el) : '<' + tag + ' xmlns="' + N.s + '"/>';
           replacements['{' + N.s + '}' + tag] = K.attributes(K.mergeBag(raw, { __append: added }), { count: groups[tag].length + added.length });
+        }
+        if (styleXfChanges.size) {
+          const entries = groups.cellStyleXfs.map((el, i) => styleXfChanges.get(i) || K.raw(el)).concat(appended.cellStyleXfs);
+          const raw = K.raw(kids(original).find((el) => el.localName === 'cellStyleXfs'));
+          const list = K.mergeBag(raw, { ['{' + N.s + '}xf']: entries });
+          replacements['{' + N.s + '}cellStyleXfs'] = K.attributes(list, { count: entries.length });
+        }
+        if (nameChanges.size) {
+          const entries = new Map([...oldNames].map(([name, el]) => [name, K.raw(el)]));
+          for (const [name, xml] of nameChanges) entries.set(name, xml);
+          const group = kids(original).find((el) => el.localName === 'cellStyles');
+          const raw = group ? K.raw(group) : '<cellStyles xmlns="' + N.s + '"/>';
+          const list = K.mergeBag(raw, { ['{' + N.s + '}cellStyle']: [...entries.values()] });
+          replacements['{' + N.s + '}cellStyles'] = K.attributes(list, { count: entries.size });
+        }
+        const currentTables = wb.tableStyles ?? null;
+        if (!same(currentTables, Object.hasOwn(baseline, 'tableStyles') ? baseline.tableStyles : currentTables)) {
+          const old = kids(original).find((el) => el.localName === 'tableStyles');
+          const next = kids(fresh).find((el) => el.localName === 'tableStyles');
+          if (old && next) {
+            const entries = new Map(kids(old).filter((el) => el.localName === 'tableStyle').map((el) => [el.getAttribute('name'), K.raw(el)]));
+            const oldDefs = new Map((baseline.tableStyles?.custom || []).map((def) => [def.name, def]));
+            for (const el of kids(next)) {
+              const name = el.getAttribute('name');
+              const def = currentTables?.custom.find((item) => item.name === name);
+              if (!same(def, oldDefs.get(name)) || !entries.has(name)) entries.set(name, K.raw(el));
+            }
+            const attrs = { count: entries.size };
+            if (currentTables?.def !== baseline.tableStyles?.def) attrs.defaultTableStyle = next.getAttribute('defaultTableStyle');
+            if (currentTables?.defPivot !== baseline.tableStyles?.defPivot) attrs.defaultPivotStyle = next.getAttribute('defaultPivotStyle');
+            replacements['{' + N.s + '}tableStyles'] = K.attributes(K.mergeBag(K.raw(old), { ['{' + N.s + '}tableStyle']: [...entries.values()] }), attrs);
+          } else if (next) replacements['{' + N.s + '}tableStyles'] = K.raw(next);
         }
         // Differential formats are indexed directly by the model. Preserve the
         // raw definition unless that particular format was changed.

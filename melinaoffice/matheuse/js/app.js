@@ -537,7 +537,8 @@
       },
       {
         label: 'F&ormat', items: () => ['formatCells', { label: '&Row', sub: ['rowHeight', 'rowAutofit', 'rowHide', 'rowUnhide'] }, { label: '&Column', sub: ['colWidth', 'colAutofit', 'colHide', 'colUnhide', 'colStandard'] },
-          { label: '&Sheet', sub: ['sheetRename', 'sheetHide', 'sheetUnhide', 'sheetBackground', 'tabColor'] }, 'autoFormat', 'conditionalFormat', 'styleDlg', ...(G().selectedObject() ? ['-', 'formatObject'] : [])],
+          { label: '&Sheet', sub: ['sheetRename', 'sheetHide', 'sheetUnhide', 'sheetBackground', 'tabColor'] }, { cmd: 'autoFormat', sub: L.ribbonStyles.tableGallery },
+          { cmd: 'conditionalFormat', sub: L.ribbonStyles.conditionalItems }, { cmd: 'styleDlg', sub: L.ribbonStyles.cellGallery }, ...(G().selectedObject() ? ['-', 'formatObject'] : [])],
       },
       {
         label: '&Tools', items: () => ['spelling', 'errorChecking', '-', { label: '&Protection', sub: ['protectSheet', 'allowEditRanges', 'protectWorkbook'] }, '-', 'goalSeek', 'scenarios',
@@ -582,8 +583,13 @@
     const fillSplit = ui.tbSplit('fillColorApply', A.menus.fill);
     const fontSplit = ui.tbSplit('fontColorApply', A.menus.fontColor);
     const borderSplit = ui.tbSplit('bordersApply', A.menus.borders);
+    const styleDrop = (id, menu) => {
+      const cmd = ui.cmds[id];
+      return ui.tbDrop('', cmd.icon, L.ribbonStyles[menu], cmd.label);
+    };
     TB.standard = ui.toolbar('standard', 'Standard', ['newBook', 'open', 'save', '|', 'printQuick', 'printPreview', 'spelling', '|', 'cut', 'copy', 'paste', 'formatPainter', '|', ui.tbSplit('undo', (r) => A.historyMenu(r, 'undo')), ui.tbSplit('redo', (r) => A.historyMenu(r, 'redo')), '|', 'hyperlink', sumSplit, 'sortAsc', 'sortDesc', '|', 'chartWizard', ui.tbButton('tb_drawing', { icon: 'drawing' }), '|', zoomCombo, '|', 'help']);
-    TB.formatting = ui.toolbar('formatting', 'Formatting', [fontCombo, sizeCombo, '|', 'bold', 'italic', 'underline', 'strike', '|', 'alignLeft', 'alignCenter', 'alignRight', 'mergeCenter', '|', 'currencyStyle', 'percentStyle', 'commaStyle', 'incDecimal', 'decDecimal', '|', 'decIndent', 'incIndent', '|', borderSplit, fillSplit, fontSplit]);
+    TB.formatting = ui.toolbar('formatting', 'Formatting', [fontCombo, sizeCombo, '|', 'bold', 'italic', 'underline', 'strike', '|', 'alignLeft', 'alignCenter', 'alignRight', 'mergeCenter', '|', 'currencyStyle', 'percentStyle', 'commaStyle', 'incDecimal', 'decDecimal', '|', 'decIndent', 'incIndent', '|', borderSplit, fillSplit, fontSplit, '|',
+      styleDrop('conditionalFormat', 'conditionalMenu'), styleDrop('autoFormat', 'tableMenu'), styleDrop('styleDlg', 'cellMenu')]);
     TB.borders = ui.toolbar('borders', 'Borders', [ui.tbSplit('bordersApply', A.menus.borders), ui.tbButton('borderNone', { icon: 'bordersNone' }), ui.tbButton('borderOutline', { icon: 'bordersOut' })]);
     TB.auditing = ui.toolbar('auditing', 'Formula Auditing', ['traceError', '|', 'tracePrecedents', 'traceDependents', 'removeArrows', '|', 'insertComment', 'validation', 'circleInvalid', 'clearCircles', '|', 'watchWindow', 'evaluateFormula']);
     TB.reviewing = ui.toolbar('reviewing', 'Reviewing', ['insertComment', 'showHideComment', 'deleteComment', '|', 'showComments']);

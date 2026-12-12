@@ -27,11 +27,12 @@
   }
   D.refBox = refBox;
   /** "Sheet1!$A$1:$B$5" → {sheet, r1, c1, r2, c2} or null */
-  function parseRef(text, single) {
+  function parseRef(text, single, contiguous) {
     if (!text) return null;
     try {
       const ast = F.parse(String(text).trim().replace(/^=/, ''));
       const v = C.ev(ast, C.ctx(wb(), sh(), 0, 0));
+      if (contiguous && v instanceof C.RefList) return null;
       const a = v instanceof C.RefList ? v.list[0] : v;
       if (!(a instanceof C.Ref)) return null;
       if (single && (a.r1 !== a.r2 || a.c1 !== a.c2)) return null;
@@ -377,15 +378,7 @@
     let t;
     O.tx(w, 'Create List', () => {
       if (!header) { O.insertLines(s, 'r', rg.r1, 1); rg = Object.assign({}, rg, { r2: rg.r2 + 1 }); for (let c = rg.c1; c <= rg.c2; c++) O.put(s, rg.r1, c, { v: 'Column' + (c - rg.c1 + 1) }); }
-      let n = 1; while (w.findTable('Table' + n) || w.findName('Table' + n)) n++;
-      const id = Math.max(0, ...w.tables.map((x) => x.id || 0)) + 1;
-      const used = new Set();
-      const columns = [];
-      for (let c = rg.c1; c <= rg.c2; c++) { let name = String(s.val(rg.r1, c) == null || s.val(rg.r1, c) === '' ? 'Column' + (c - rg.c1 + 1) : textOf(s, rg.r1, c)); let k = 2; const base = name; while (used.has(name.toLowerCase())) name = base + k++; used.add(name.toLowerCase()); columns.push({ name, id: c - rg.c1 + 1 }); if (s.val(rg.r1, c) !== name) O.put(s, rg.r1, c, Object.assign({}, s.get(rg.r1, c) || {}, { v: name, f: undefined })); }
-      t = { id, name: 'Table' + n, sheet: s, ref: Object.assign({}, rg), header: true, totals: false, columns, style: { name: styleName || 'TableStyleMedium2', rowStripes: true, colStripes: false, first: false, last: false }, autoFilter: true, filter: { cols: [] } };
-      w.tables.push(t);
-      w.undo.op(() => { w.tables = w.tables.filter((x) => x !== t); }, () => { if (!w.tables.includes(t)) w.tables.push(t); });
-      O.markStructural();
+      t = O.addTable(s, rg, styleName);
     });
     return t;
   };

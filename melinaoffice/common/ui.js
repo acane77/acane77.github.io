@@ -132,7 +132,7 @@
   };
   /**
    * Open a dropdown menu. items: array of item specs or a function returning them.
-   * at: {x,y} or DOMRect (opens below) ; opts: {depth, onClose, fromBar, side}
+   * at: {x,y} or DOMRect (opens below) ; opts: {depth, cls, onOpen, onClose, selectFirst}
    */
   ui.openMenu = function (items, at, opts) {
     opts = opts || {};
@@ -183,10 +183,11 @@
     function setActive(r) { if (active) active.classList.remove('act'); active = r; if (r) r.classList.add('act'); }
     function openSub(row) {
       const r = row.getBoundingClientRect();
-      /* a submenu is an item list, or { items, cls } when the flyout is a colour menu or another special panel */
+      /* a submenu is an item list, or { items, cls, onOpen } for a special panel */
       const sub = row._it.sub;
       const box = sub && !Array.isArray(sub) && sub.items ? sub : null;
-      ui.openMenu(box ? box.items : sub, { x: r.right - 3, y: r.top - 3, side: r.left }, { depth: depth + 1, cls: box ? box.cls : undefined });
+      ui.openMenu(box ? box.items : sub, { x: r.right - 3, y: r.top - 3, side: r.left },
+        { depth: depth + 1, cls: box?.cls, onOpen: box?.onOpen });
     }
     function activate(row) {
       const it = row._it;
@@ -225,8 +226,52 @@
     host.style.top = Math.max(2, y) + 'px';
     const entry = { el, shell, opts, first: () => setActive(rows.find((r2) => !r2.classList.contains('dis'))) };
     openStack.push(entry);
+    if (opts.onOpen) opts.onOpen(el, depth);
     if (opts.selectFirst) entry.first();
     return el;
+  };
+  /** Let a popup's grid and its command rows share keyboard focus. */
+  ui.galleryKeys = (menu, grid, tile) => {
+    const controls = [...menu.querySelectorAll(tile + ', .m-item:not(.dis)')];
+    const menuKeys = menu._keys;
+    if (!controls.length) return;
+    const entry = openStack.find((item) => item.el === menu);
+    if (entry) entry.first = () => controls[0].focus();
+    for (const item of controls) item.tabIndex = -1;
+    menu._keys = (e) => {
+      const at = controls.indexOf(document.activeElement);
+      if (e.key === 'Enter' || e.key === ' ') {
+        if (at < 0) controls[0].focus();
+        else controls[at].click();
+        return true;
+      }
+      let next = at + 1;
+      switch (e.key) {
+        case 'Home': next = 0; break;
+        case 'End': next = controls.length - 1; break;
+        case 'Tab': if (e.shiftKey) next = at - 1; break;
+        case 'ArrowLeft': next = at - 1; break;
+        case 'ArrowRight': break;
+        case 'ArrowUp': case 'ArrowDown': {
+          const row = controls[at]?.closest(grid);
+          const cols = row ? getComputedStyle(row).gridTemplateColumns.split(' ').length : 1;
+          next = at + (e.key === 'ArrowUp' ? -cols : cols);
+          break;
+        }
+        default: return menuKeys(e);
+      }
+      controls[Math.max(0, Math.min(controls.length - 1, next))].focus();
+      return true;
+    };
+    menu.addEventListener('keydown', (e) => {
+      if (openStack.at(-1)?.el !== menu) return;
+      if (e.key === 'Escape') {
+        ui.menuKey(e);
+        ui.hooks.refocus();
+      } else if (!menu._keys(e)) return;
+      e.preventDefault();
+      e.stopPropagation();
+    });
   };
   ui.contextMenu = (e, items) => { e.preventDefault(); ui.openMenu(items, { x: e.clientX, y: e.clientY }); };
   ui.pasteOptions = () => [
@@ -412,24 +457,37 @@
   /** editable combo box (font name / size / zoom); o.options() may include { heading } rows, { sep }, { value, label }
    * and { label, run } actions (the list reopens after the action);
    * o.note(v): grey text beside an option in the list, or { text, tip } with a tooltip for its row.
-   * o.complete: type-ahead. true keeps the option order; a function(names, prefix) sorts them first (preferred first). */
+   * o.complete: type-ahead. true keeps the option order; a function(names, prefix) sorts them first (preferred first).
+   * o.openPopup(rect): open a custom menu in place of the list and return the menu element. */
   ui.combo = function (o) {
     const wrap = h('div', { class: 'combo', style: `width:${o.width || 120}px`, 'data-tip': o.tip || '' });
     const inp = h('input', { type: 'text', class: 'combo-in', id: o.id, 'aria-label': o.tip || o.id, autocomplete: 'off', spellcheck: 'false' });
-    const btn = h('button', { class: 'combo-btn', type: 'button', tabindex: '-1', 'aria-label': 'Open list', html: '<span class="dd-arrow"></span>' });
+    const btn = h('button', { class: 'combo-btn', type: 'button', tabindex: '-1', 'aria-label': 'Open list', 'aria-haspopup': o.openPopup ? 'menu' : null, html: '<span class="dd-arrow"></span>' });
     wrap.append(inp, btn);
+    let popup;
     const commit = () => { o.onChange(inp.value); inp.blur(); };
     inp.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') { e.preventDefault(); commit(); ui.hooks.refocus(); }
-      if (e.key === 'Escape') { e.preventDefault(); inp.value = o.value(); inp.blur(); ui.hooks.refocus(); }
+      if (popup?.isConnected && ui.menuKey(e)) {
+        e.preventDefault();
+        if (e.key === 'Escape') ui.hooks.refocus();
+      } else if (o.openPopup && (e.key === 'F4' || e.altKey && e.key === 'ArrowDown')) {
+        e.preventDefault();
+        openList();
+      } else if (e.key === 'Enter') { e.preventDefault(); commit(); ui.hooks.refocus(); }
+      else if (e.key === 'Escape') { e.preventDefault(); inp.value = o.value(); inp.blur(); ui.hooks.refocus(); }
       e.stopPropagation();
     });
     inp.addEventListener('focus', () => { inp.select(); wrap.classList.add('focus'); ui.hooks.commitEdit(); });
-    inp.addEventListener('blur', () => wrap.classList.remove('focus'));
+    inp.addEventListener('blur', () => {
+      wrap.classList.remove('focus');
+      if (o.openPopup) inp.value = o.value();
+    });
     btn.addEventListener('pointerdown', (e) => e.preventDefault());
-    btn.addEventListener('click', () => {
+    btn.addEventListener('click', openList);
+    function openList() {
       ui.hooks.commitEdit();
       const r = wrap.getBoundingClientRect();
+      if (o.openPopup) { popup = o.openPopup(r); return; }
       // options: strings, { heading } section rows, or { value, label }
       ui.openMenu(o.options().map((x) => {
         if (x && x.heading) return { heading: x.heading };
@@ -453,7 +511,7 @@
       }
       const m = document.querySelector('.menu.combo-list .m-item.chk');
       if (m) m.scrollIntoView({ block: 'nearest' });
-    });
+    }
     if (o.complete) {
       const names = () => {
         const out = [];

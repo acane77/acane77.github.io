@@ -28,7 +28,11 @@
         { label: 'Number', launcher: 'formatCells', items: [
           { row: [{ drop: 'Number Format', icon: 'formatCells', size: 'medium', menu: open(['fmtGeneral', 'fmtNumber', 'fmtCurrency', 'fmtDate', 'fmtTime', 'fmtExp', '-', 'formatCells']) }] },
           { row: ['currencyStyle', 'percentStyle', 'commaStyle', '|', 'incDecimal', 'decDecimal'] }] },
-        { label: 'Styles', items: [{ cmd: 'conditionalFormat', size: 'large', label: 'Conditional Formatting' }, { cmd: 'autoFormat', size: 'large', label: 'Format as Table' }, { cmd: 'styleDlg', size: 'large', label: 'Cell Styles' }] },
+        { label: 'Styles', items: [
+          { cmd: 'conditionalFormat', drop: 'Conditional Formatting', icon: 'condFormat', size: 'large', menu: L.ribbonStyles.conditionalMenu },
+          { cmd: 'autoFormat', drop: 'Format as Table', icon: 'tableAutoFormat', size: 'large', menu: L.ribbonStyles.tableMenu },
+          { cmd: 'styleDlg', make: L.ribbonStyles.cellStrip, size: 'large' },
+        ] },
         { label: 'Cells', items: [
           { drop: 'Insert', icon: 'insertCells', size: 'large', menu: open(['insertCells', 'insertRows', 'insertCols', 'insertSheet']) },
           { drop: 'Delete', icon: 'deleteSheet', size: 'large', menu: open(['deleteCells', 'deleteSheet']) },

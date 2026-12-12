@@ -62,6 +62,10 @@
   M.rgb = (hex) => ({ rgb: 'FF' + String(hex).replace('#', '').toUpperCase() });
 
   /* --------------------------------------------------------------- styles */
+  M.STYLE_APPLY = Object.freeze({
+    nf: 'applyNumberFormat', align: 'applyAlignment', font: 'applyFont',
+    border: 'applyBorder', fill: 'applyFill', prot: 'applyProtection',
+  });
   /**
    * A style: {font:{name,sz,b,i,u,strike,color,vert,family,scheme}, fill:{pattern,fg,bg}|{gradient}, border:{l,r,t,b,d,du,dd},
    *   align:{h,v,wrap,indent,rot,shrink,rtl}, nf: code, prot:{locked,hidden}, xs: named cell style}

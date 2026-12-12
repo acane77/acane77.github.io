@@ -263,6 +263,7 @@
       return st;
     };
     const named = csXfs.map((x) => styleOf(x, null));
+    const styleFlags = M.STYLE_APPLY;
     const csNames = {};
     for (const cs of kids(kid(el, 'cellStyles'), 'cellStyle')) {
       const xid = num(cs, 'xfId', 0);
@@ -270,6 +271,10 @@
       if (at(cs, 'builtinId') != null) o.builtinId = num(cs, 'builtinId', 0);
       if (bool(cs, 'customBuiltin', false)) o.customBuiltin = true;
       if (bool(cs, 'hidden', false)) o.hidden = true;
+      const xf = csXfs[xid];
+      if (xf && Object.values(styleFlags).some((flag) => at(xf, flag) != null)) {
+        o.includes = Object.keys(styleFlags).filter((k) => bool(xf, styleFlags[k], true));
+      }
       out.cellStyles.push(o);
       if (csNames[xid] == null) csNames[xid] = o.name;
     }
@@ -290,7 +295,7 @@
       if (xfId && csNames[xfId] && csNames[xfId] !== 'Normal') st.xs = csNames[xfId];
       return i === 0 && base ? 0 : wb.styles.add(st);
     });
-    out.namedStyles = out.cellStyles.map((cs) => ({ name: cs.name, builtinId: cs.builtinId, hidden: cs.hidden, customBuiltin: cs.customBuiltin, style: named[cs.xfId] ? wb.styles.add(named[cs.xfId]) : 0 }));
+    out.namedStyles = out.cellStyles.map((cs) => ({ name: cs.name, builtinId: cs.builtinId, hidden: cs.hidden, customBuiltin: cs.customBuiltin, includes: cs.includes, style: named[cs.xfId] ? wb.styles.add(named[cs.xfId]) : 0 }));
     /* differential formats (conditional formatting, tables) */
     for (const d of kids(kid(el, 'dxfs'), 'dxf')) {
       const o = {};
@@ -1344,7 +1349,8 @@
     L.pivots.read(wb);
     L.slicers.read(wb);
     L.tableKeep.readWorkbook(wb);
-    wb.extra.styleBaseline = { xf: st.xf.slice(), list: JSON.parse(JSON.stringify(wb.styles.list)), dxfs: JSON.parse(JSON.stringify(wb.dxfs)) };
+    wb.extra.styleBaseline = { xf: st.xf.slice(), list: JSON.parse(JSON.stringify(wb.styles.list)), dxfs: JSON.parse(JSON.stringify(wb.dxfs)),
+      cellStyles: JSON.parse(JSON.stringify(wb.cellStyles)), tableStyles: JSON.parse(JSON.stringify(wb.tableStyles ?? null)) };
     for (const sh of wb.sheets) if (sh.kind === 'macrosheet' || sh.kind === 'dialogsheet') sh.extra.opaqueBaseline = L.preserve.sheetContent(sh);
     return wb;
   };
