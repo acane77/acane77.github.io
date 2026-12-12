@@ -2153,6 +2153,11 @@
    "oratrice/js/commands.js:87"
   ]
  },
+ "&Ligatures:": {
+  "where": [
+   "ecrivaine/js/dialogs.js:245"
+  ]
+ },
  "&Limit consecutive hyphens to:": {
   "where": [
    "ecrivaine/js/dialogs3.js:394"
@@ -6082,6 +6087,11 @@
    "ecrivaine/js/panes.js:739"
   ]
  },
+ "Ad&vanced": {
+  "where": [
+   "ecrivaine/js/dialogs.js:254"
+  ]
+ },
  "Ad&vanced...": {
   "where": [
    "ecrivaine/js/dialogs3.js:56"
@@ -9550,11 +9560,6 @@
    "ecrivaine/js/commands.js:327"
   ]
  },
- "Cha&racter Spacing": {
-  "where": [
-   "ecrivaine/js/dialogs.js:221"
-  ]
- },
  "Change &Layout...": {
   "where": [
    "oratrice/js/diagram.js:638"
@@ -9711,6 +9716,11 @@
    "ecrivaine/js/dialogs.js:975",
    "ecrivaine/js/dialogs3.js:61",
    "ecrivaine/js/dialogs3.js:711"
+  ]
+ },
+ "Character Spacing": {
+  "where": [
+   "ecrivaine/js/dialogs.js:218"
   ]
  },
  "Character formatting could not be read": {
@@ -11390,6 +11400,26 @@
  "Context": {
   "where": [
    "matheuse/js/dialogs.js:174"
+  ]
+ },
+ "Contextual Only": {
+  "where": [
+   "ecrivaine/js/dialogs.js:229"
+  ]
+ },
+ "Contextual and Discretionary": {
+  "where": [
+   "ecrivaine/js/dialogs.js:233"
+  ]
+ },
+ "Contextual and Historical": {
+  "where": [
+   "ecrivaine/js/dialogs.js:232"
+  ]
+ },
+ "Contextual, Historical, and Discretionary": {
+  "where": [
+   "ecrivaine/js/dialogs.js:237"
   ]
  },
  "Continue": {
@@ -13757,6 +13787,11 @@
  "Discard the unsaved changes to “{0}”? The saved version stays in the list.": {
   "where": [
    "index.html:485"
+  ]
+ },
+ "Discretionary Only": {
+  "where": [
+   "ecrivaine/js/dialogs.js:230"
   ]
  },
  "Display and package parts, with no editor.": {
@@ -18710,6 +18745,16 @@
    "ecrivaine/js/find.js:351"
   ]
  },
+ "Historical Only": {
+  "where": [
+   "ecrivaine/js/dialogs.js:230"
+  ]
+ },
+ "Historical and Discretionary": {
+  "where": [
+   "ecrivaine/js/dialogs.js:233"
+  ]
+ },
  "History is a reserved name.": {
   "where": [
    "matheuse/js/ops.js:1186"
@@ -21320,6 +21365,11 @@
  "Line|position": {
   "where": [
    "ecrivaine/js/app.js:557"
+  ]
+ },
+ "Lining": {
+  "where": [
+   "ecrivaine/js/dialogs.js:247"
   ]
  },
  "Link to": {
@@ -24108,6 +24158,11 @@
    "ecrivaine/js/dialogs2.js:97"
   ]
  },
+ "Number &forms:": {
+  "where": [
+   "ecrivaine/js/dialogs.js:247"
+  ]
+ },
  "Number Error": {
   "where": [
    "matheuse/js/dialogs3.js:328"
@@ -24170,6 +24225,11 @@
  "Number position": {
   "where": [
    "ecrivaine/js/dialogs.js:655"
+  ]
+ },
+ "Number spac&ing:": {
+  "where": [
+   "ecrivaine/js/dialogs.js:246"
   ]
  },
  "Number stored as &text": {
@@ -24404,6 +24464,11 @@
  "Offset:": {
   "where": [
    "oratrice/js/dialogs.js:158"
+  ]
+ },
+ "Old-style": {
+  "where": [
+   "ecrivaine/js/dialogs.js:247"
   ]
  },
  "Olive Green": {
@@ -24692,6 +24757,11 @@
  "Open, Close": {
   "where": [
    "matheuse/js/vb-dom-ref.js:67"
+  ]
+ },
+ "OpenType Features": {
+  "where": [
+   "ecrivaine/js/dialogs.js:244"
   ]
  },
  "Opened a template. Save keeps its template format.": {
@@ -26863,6 +26933,11 @@
  "Property vector is too large or nested": {
   "where": [
    "common/legacy/properties.js:47"
+  ]
+ },
+ "Proportional": {
+  "where": [
+   "ecrivaine/js/dialogs.js:246"
   ]
  },
  "Protect": {
@@ -33430,10 +33505,30 @@
    "common/ui.js:2201"
   ]
  },
+ "Standard Only": {
+  "where": [
+   "ecrivaine/js/dialogs.js:229"
+  ]
+ },
  "Standard Width": {
   "where": [
    "matheuse/js/dialogs.js:353",
    "matheuse/js/dialogs.js:355"
+  ]
+ },
+ "Standard and Contextual": {
+  "where": [
+   "ecrivaine/js/dialogs.js:231"
+  ]
+ },
+ "Standard and Discretionary": {
+  "where": [
+   "ecrivaine/js/dialogs.js:232"
+  ]
+ },
+ "Standard and Historical": {
+  "where": [
+   "ecrivaine/js/dialogs.js:231"
   ]
  },
  "Standard fon&t:": {
@@ -33447,6 +33542,21 @@
    "ecrivaine/js/bibliography-data.js:71",
    "ecrivaine/js/bibliography-data.js:102",
    "ecrivaine/js/bibliography-data.js:133"
+  ]
+ },
+ "Standard, Contextual, and Discretionary": {
+  "where": [
+   "ecrivaine/js/dialogs.js:235"
+  ]
+ },
+ "Standard, Contextual, and Historical": {
+  "where": [
+   "ecrivaine/js/dialogs.js:234"
+  ]
+ },
+ "Standard, Historical, and Discretionary": {
+  "where": [
+   "ecrivaine/js/dialogs.js:236"
   ]
  },
  "Star": {
@@ -33913,6 +34023,11 @@
    "ecrivaine/js/commands.js:325",
    "ecrivaine/js/panes.js:76",
    "ecrivaine/js/panes.js:326"
+  ]
+ },
+ "Stylistic se&ts:": {
+  "where": [
+   "ecrivaine/js/dialogs.js:248"
   ]
  },
  "Su&bject:": {
@@ -34481,6 +34596,11 @@
  "Tabs, leaders and fields": {
   "where": [
    "ecrivaine/js/app.js:1658"
+  ]
+ },
+ "Tabular": {
+  "where": [
+   "ecrivaine/js/dialogs.js:246"
   ]
  },
  "Tab|key": {
@@ -38830,6 +38950,11 @@
  "Use CTRL + Click to &follow hyperlink": {
   "where": [
    "ecrivaine/js/dialogs3.js:596"
+  ]
+ },
+ "Use Contextual &Alternates": {
+  "where": [
+   "ecrivaine/js/dialogs.js:242"
   ]
  },
  "Use Ctrl+V to paste from other programs.": {

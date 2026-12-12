@@ -365,6 +365,22 @@
     if (bg) s.push(`background-color:${bg}`);
     if (r.caps) s.push('text-transform:uppercase');
     if (r.smallCaps) s.push('font-variant:small-caps');
+    if (r.ligatures != null || r.numForm != null || r.numSpacing != null || r.stylisticSets || r.cntxtAlts != null) {
+      const features = [];
+      if (r.ligatures != null) {
+        const type = r.ligatures.toLowerCase();
+        for (const [name, tag] of [['standard', 'liga'], ['contextual', 'clig'], ['historical', 'hlig'], ['discretional', 'dlig']]) {
+          features.push(`"${tag}" ${Number(type === 'all' || type.includes(name))}`);
+        }
+      }
+      if (r.numForm === 'lining') features.push('"lnum"');
+      if (r.numForm === 'oldStyle') features.push('"onum"');
+      if (r.numSpacing === 'proportional') features.push('"pnum"');
+      if (r.numSpacing === 'tabular') features.push('"tnum"');
+      for (const id of r.stylisticSets || []) features.push(`"ss${String(id).padStart(2, '0')}"`);
+      if (r.cntxtAlts != null) features.push(`"calt" ${Number(r.cntxtAlts)}`);
+      s.push('font-feature-settings:' + (features.length ? features.join(', ') : 'normal'));
+    }
     if (r.spacing) s.push(`letter-spacing:${L.round(r.spacing * PX, 2)}px`);
     if (vert === 'superscript') s.push('vertical-align:super');
     else if (vert === 'subscript') s.push('vertical-align:sub');

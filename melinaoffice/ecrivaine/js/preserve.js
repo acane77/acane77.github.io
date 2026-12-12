@@ -97,7 +97,7 @@
     const selfClosing = original[root.openEnd - 2] === '/';
     const end = selfClosing ? root.openEnd - 2 : root.end - tree.nodeName.length - 3;
     const W = L.docx, inserts = new Map();
-    const rank = key => W.compatOrder.indexOf(D.layoutCompatSettings.has(key) || key === 'compatibilityMode' ? 'compatSetting' : key);
+    const rank = key => W.compatOrder.indexOf(D.layoutCompatSettings.has(key) || key === 'compatibilityMode' || key === 'enableOpenTypeFeatures' ? 'compatSetting' : key);
     for (const [key, value] of Object.entries(changes).sort(([a], [b]) => rank(a) - rank(b))) {
       const current = children.filter(el => wordNS(el.namespaceURI) && W.compatKey(el) === key);
       const entry = W.compatEntry(key, value).replace(/^<w:(\w+)/, `<w:$1 xmlns:w="${tree.namespaceURI}"`);
@@ -134,6 +134,7 @@
         if (value !== undefined && value !== D.layoutValue(before, key)) changes[key] = value;
       }
       if (settings.compat !== before.compat) changes.compatibilityMode = settings.compat || 12;
+      if (writer.enableOpenTypeFeatures && !settings.enableOpenTypeFeatures) changes.enableOpenTypeFeatures = true;
       if (Object.keys(changes).length || settings.compatXML !== before.compatXML) {
         const existing = kids(K.parse(xml)).find(e => wordNS(e.namespaceURI) && e.localName === 'compat');
         if (existing && settings.compatXML === before.compatXML) {
@@ -197,7 +198,13 @@
   });
   const numberTypes = { numbering: 'w:CT_Numbering', abstractNum: 'w:CT_AbstractNum', num: 'w:CT_Num', lvlOverride: 'w:CT_NumLvl', lvl: 'w:CT_Lvl' };
   const ownedChildren = { pPr: ['rPr', 'sectPr'], trPr: ['ins', 'del'], numbering: ['numPicBullet', 'abstractNum', 'num'], abstractNum: ['lvl'], num: ['abstractNumId', 'lvlOverride'], lvlOverride: ['lvl'], lvl: ['pPr', 'rPr', 'lvlPicBulletId'] };
-  const propertyKeys = (kind, el) => wordNS(el.namespaceURI) ? P.propertyFields[kind][el.localName] : kind === 'rPr' && /word\/2010\/wordml$/.test(el.namespaceURI || '') ? ({ shadow: ['shadow'], textFill: ['color'], textOutline: ['outline'] }[el.localName]) : undefined;
+  const word14RunFields = {
+    shadow: ['shadow'], textFill: ['color'], textOutline: ['outline'],
+    ligatures: ['ligatures'], numForm: ['numForm'], numSpacing: ['numSpacing'],
+    stylisticSets: ['stylisticSets'], cntxtAlts: ['cntxtAlts'],
+  };
+  const propertyKeys = (kind, el) => wordNS(el.namespaceURI) ? P.propertyFields[kind][el.localName]
+    : kind === 'rPr' && el.namespaceURI === 'http://schemas.microsoft.com/office/word/2010/wordml' ? word14RunFields[el.localName] : undefined;
   const field = (model, path) => path.split('.').reduce((v, k) => v?.[k], model);
   const propertyValues = (model, keys) => JSON.stringify(keys.map(k => field(model, k) ?? null), (k, v) => k === 'x' && v?.fragment ? undefined : v);
   const sectionAttributes = {

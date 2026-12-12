@@ -378,7 +378,7 @@
     gotoIn.addEventListener('input', () => { gotoBtn.innerHTML = ui.ampHTML(gotoIn.value ? 'Go &To' : 'Nex&t'); });
     const prevBtn = ui.button('Pre&vious', () => FD.goto(gotoKind.get(), '', -1));
     const findBody = h('div', { class: 'col' }, h('div', { class: 'row', style: 'align-items:center;flex-wrap:nowrap' }, h('label', { for: 'fr-find', html: ui.ampHTML('Fi&nd what:'), style: 'width:80px' }), findIn), fmtNote);
-    const findTabBody = h('div', { class: 'col' });
+    const findTabBody = h('div', { class: 'col' }, h('div', { class: 'row', style: 'align-items:center' }, hlChk, scope));
     const replTabBody = h('div', { class: 'col' });
     const gotoTabBody = h('div', { class: 'row' }, h('div', { class: 'col', style: 'width:140px' }, h('label', { html: ui.ampHTML('G&o to what:') }), gotoKind), h('div', { class: 'col', style: 'flex:1;min-width:150px' }, gotoLbl, gotoIn, h('div', { class: 'tp-note', text: 'Enter + and − to move relative to the current location. Example: +4 will move forward four items.' })));
     const replRow = h('div', { class: 'col' }, h('div', { class: 'row', style: 'align-items:center;flex-wrap:nowrap' }, h('label', { for: 'fr-repl', html: ui.ampHTML('Re&place with:'), style: 'width:80px' }), replIn), rfmtNote);
@@ -396,7 +396,7 @@
       more.hidden = t === 2 || !state.more;
     }
     const tabs = ui.tabs([
-      { label: 'Fin&d', body: findTabBody, onShow: () => { findTabBody.append(findBody, h('div', { class: 'row', style: 'align-items:center' }, hlChk, scope)); setButtons(0); curTab = 0; setTimeout(() => findIn.focus(), 0); } },
+      { label: 'Fin&d', body: findTabBody, onShow: () => { findTabBody.prepend(findBody); setButtons(0); curTab = 0; setTimeout(() => findIn.focus(), 0); } },
       { label: 'Re&place', body: replTabBody, onShow: () => { replTabBody.append(findBody, replRow); setButtons(1); curTab = 1; setTimeout(() => findIn.focus(), 0); } },
       { label: '&Go To', body: gotoTabBody, onShow: () => { setButtons(2); curTab = 2; setTimeout(() => gotoIn.focus(), 0); } },
     ], mode === 'replace' ? 1 : mode === 'goto' ? 2 : 0);

@@ -8,6 +8,7 @@
   'use strict';
   const L = window.L, D = L.D, X = L.dml;
   const { kid, kids, at, num, rid, desc, descAll } = X;
+  const W14 = 'http://schemas.microsoft.com/office/word/2010/wordml';
   const bool = (el, d) => { if (!el) return d; const v = at(el, 'val'); return v == null ? true : !(v === '0' || v === 'false' || v === 'off'); };
   /** twips (or universal measure) → points */
   const tw = (v) => {
@@ -256,7 +257,7 @@
     /* ---- run properties ---- */
     /** Word 2010's text effects (w14): fill, outline, shadow and glow; own: the properties each stands in place of
         (a saved w14 effect belongs to them, docs/LOSSLESS_SAVE.md), so an edit of the colour drops the fill */
-    const W14FX = 'http://schemas.microsoft.com/office/word/2010/wordml', fxCtx = { get theme() { return doc.theme; }, alphaIsTransparency: true };
+    const fxCtx = { get theme() { return doc.theme; }, alphaIsTransparency: true };
     const emuPt = (v) => (+v || 0) / 12700;
     function textEffect(r, c) {
       const fx = r.fx = r.fx || {};
@@ -276,7 +277,25 @@
       const r = {};
       if (!el) return r;
       for (const c of el.children) {
-        if (c.namespaceURI === W14FX) { textEffect(r, c); continue; }
+        if (c.namespaceURI === W14) {
+          switch (c.localName) {
+            case 'ligatures': case 'numForm': case 'numSpacing': {
+              const value = c.getAttributeNS(W14, 'val');
+              if (value) r[c.localName] = value;
+              break;
+            }
+            case 'stylisticSets': {
+              const ids = kids(c, 'styleSet').filter(set => set.namespaceURI === W14 && bool(set))
+                .map(set => Number(set.getAttributeNS(W14, 'id')))
+                .filter(id => Number.isInteger(id) && id >= 1 && id <= 20);
+              r.stylisticSets = [...new Set(ids)].sort((a, b) => a - b);
+              break;
+            }
+            case 'cntxtAlts': r.cntxtAlts = bool(c); break;
+            default: textEffect(r, c); break;
+          }
+          continue;
+        }
         if (![L.opc.NS.w, 'http://purl.oclc.org/ooxml/wordprocessingml/main'].includes(c.namespaceURI)) continue;
         switch (c.localName) {
           case 'rStyle': r.style = at(c, 'val'); break;
@@ -750,6 +769,7 @@
             }
             for (const cs of kids(c, 'compatSetting')) {
               if (cs.getAttributeNS(c.namespaceURI, 'uri') === D.wordCompatURI && at(cs, 'name') === 'compatibilityMode') s.compat = +at(cs, 'val') || 12;
+              if (cs.getAttributeNS(c.namespaceURI, 'uri') === D.wordCompatURI && at(cs, 'name') === 'enableOpenTypeFeatures') s.enableOpenTypeFeatures = X.bool(at(cs, 'val'));
               if (at(cs, 'name') === 'overrideTableStyleFontSizeAndJustification' && X.bool(at(cs, 'val'))) s.tblFsJcOverride = true;
             }
             /* keep legacy layout options (they change how Word and LibreOffice lay the document out) */
@@ -828,7 +848,6 @@
 
     /* a paragraph's, run's or row's editing-session ids (w:rsid*) and paragraph ids (w14:paraId, w14:textId): kept as
        they were, as Word 2016 places text per rsid run and Compare, Combine and comments use them */
-    const W14 = 'http://schemas.microsoft.com/office/word/2010/wordml';
     const elementIds = (el) => {
       let o = null;
       for (const a of el.attributes) {

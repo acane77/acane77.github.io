@@ -21,6 +21,7 @@
     w14: 'http://schemas.microsoft.com/office/word/2010/wordml', w15: 'http://schemas.microsoft.com/office/word/2012/wordml', wp14: 'http://schemas.microsoft.com/office/word/2010/wordprocessingDrawing',
   };
   const NSDECL = `xmlns:wpc="http://schemas.microsoft.com/office/word/2010/wordprocessingCanvas" xmlns:mc="${NS.mc}" xmlns:o="${NS.o}" xmlns:r="${NS.r}" xmlns:m="${NS.m}" xmlns:v="${NS.v}" xmlns:wp14="${NS.wp14}" xmlns:wp="${NS.wp}" xmlns:w10="${NS.w10}" xmlns:w="${NS.w}" xmlns:w14="${NS.w14}" xmlns:w15="${NS.w15}" xmlns:wpg="${NS.wpg}" xmlns:wps="${NS.wps}" mc:Ignorable="w14 w15 wp14"`;
+  const W14DECL = `xmlns:w14="${NS.w14}" xmlns:mc="${NS.mc}" mc:Ignorable="w14"`;
   const RT = (n) => 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/' + n;
   const CT = {
     doc: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml',
@@ -68,6 +69,24 @@
       .filter((k) => s[k] != null).map((k) => ` w:${k}="${X(s[k])}"`).join('');
     return `<w:shd w:val="${s.val || 'clear'}" w:color="${hex(s.color || 'auto')}" w:fill="${hex(s.fill || 'auto')}"${theme}/>`;
   }
+  function openTypeXML(r, ctx) {
+    let xml = '';
+    for (const name of ['ligatures', 'numForm', 'numSpacing', 'stylisticSets', 'cntxtAlts']) {
+      const value = r[name];
+      if (value == null) continue;
+      if (ctx?.writer && !ctx.writer.enableOpenTypeFeatures && r.x?.values?.['{' + NS.w14 + '}' + name] !== JSON.stringify([value])) {
+        ctx.writer.enableOpenTypeFeatures = true;
+      }
+      if (name === 'stylisticSets') {
+        const sets = value.map(id => `<w14:styleSet w14:id="${X(id)}"/>`).join('');
+        xml += sets ? `<w14:stylisticSets ${W14DECL}>${sets}</w14:stylisticSets>` : `<w14:stylisticSets ${W14DECL}/>`;
+      } else {
+        const val = typeof value === 'boolean' ? Number(value) : value;
+        xml += `<w14:${name} ${W14DECL} w14:val="${X(val)}"/>`;
+      }
+    }
+    return xml;
+  }
   /** run properties; mark: paragraph-mark revision info, its paragraph's in moved (a tracked move's mark, preserve.js prepareMoves) */
   function rPrXML(r, mark, ctx, moved) {
     r = r || {};
@@ -109,6 +128,9 @@
     if (r.em) x += `<w:em w:val="${r.em}"/>`;
     if (r.lang || r.langEA) x += `<w:lang${r.lang ? ` w:val="${X(r.lang)}"` : ''}${r.langEA ? ` w:eastAsia="${X(r.langEA)}"` : ''}/>`;
     tog('specVanish', 'specVanish');
+    if (r.ligatures != null || r.numForm != null || r.numSpacing != null || r.stylisticSets || r.cntxtAlts != null) {
+      x += openTypeXML(r, ctx);
+    }
     if (r.chg && ctx) { const old = { ...r.chg.old }; delete old.chg; x += `<w:rPrChange w:id="${ctx.rev()}" w:author="${X(r.chg.author || 'Unknown')}" ${DT(r.chg.date)}>${rPrXML(old, null, ctx) || '<w:rPr/>'}</w:rPrChange>`; }
     return L.preserve.propertyXML('rPr', r, x, ctx);
   }
@@ -990,12 +1012,12 @@
     return attr('uri') === D.wordCompatURI ? attr('name') : null;
   };
   W.compatEntry = function (key, value) {
-    if (D.layoutCompatSettings.has(key) || key === 'compatibilityMode') {
+    if (D.layoutCompatSettings.has(key) || key === 'compatibilityMode' || key === 'enableOpenTypeFeatures') {
       return `<w:compatSetting w:name="${key}" w:uri="${D.wordCompatURI}" w:val="${Number(value)}"/>`;
     }
     return `<w:${key}${ON(value)}/>`;
   };
-  W.compatXML = function (s) {
+  W.compatXML = function (s, enableOpenTypeFeatures) {
     const legacy = s.compatXML || '';
     const flags = new Map();
     for (const match of legacy.matchAll(/<w:(\w+)\b[^<>]*\/>/g)) {
@@ -1007,9 +1029,11 @@
     }
     const special = (legacy.match(/<w:compatSetting\b[^<>]*\/>/g) || []).filter(tag => {
       const key = tag.match(/\bw:name="([^"]+)"/)?.[1];
-      return key !== 'compatibilityMode' && !(tag.includes(`w:uri="${D.wordCompatURI}"`) && D.layoutCompatSettings.has(key) && Object.hasOwn(s.layout || {}, key));
+      return key !== 'compatibilityMode' && !(tag.includes(`w:uri="${D.wordCompatURI}"`) &&
+        (D.layoutCompatSettings.has(key) && Object.hasOwn(s.layout || {}, key) || key === 'enableOpenTypeFeatures' && enableOpenTypeFeatures));
     });
     for (const key of D.layoutCompatSettings) if (Object.hasOwn(s.layout || {}, key)) special.push(W.compatEntry(key, s.layout[key]));
+    if (enableOpenTypeFeatures) special.push(W.compatEntry('enableOpenTypeFeatures', true));
     return '<w:compat>' + W.compatOrder.map(key => flags.get(key) || '').join('') + W.compatEntry('compatibilityMode', s.compat || 12) + special.join('') + '</w:compat>';
   };
 
@@ -1036,7 +1060,7 @@
     if (s.updateFields || (opts && opts.updateFields)) x += '<w:updateFields w:val="true"/>';
     if (opts && opts.hasFn) x += notePrXML('footnotePr', s.fnPr || {}, true);
     if (opts && opts.hasEn) x += notePrXML('endnotePr', s.enPr || {}, true);
-    x += W.compatXML(s);
+    x += W.compatXML(s, opts?.enableOpenTypeFeatures);
     if (s.docVars && s.docVars.length) x += `<w:docVars>${s.docVars.map((v) => `<w:docVar w:name="${X(v.name)}" w:val="${X(v.val)}"/>`).join('')}</w:docVars>`;
     const tl = s.themeLang || { val: 'en-US' };
     x += `<w:themeFontLang${['val', 'eastAsia', 'bidi'].filter((k) => tl[k]).map((k) => ` w:${k}="${X(tl[k])}"`).join('')}/>`;
@@ -1384,7 +1408,8 @@
       docRels.add(RT('numbering'), 'numbering.xml');
       overrides.push(['word/numbering.xml', CT.numbering]);
     }
-    add('word/settings.xml', settingsXML(doc, { hasFn: !!fnPart, hasEn: !!enPart }));
+    add('word/settings.xml', settingsXML(doc, { hasFn: !!fnPart, hasEn: !!enPart,
+      enableOpenTypeFeatures: pack.writer.enableOpenTypeFeatures && !doc.settings.enableOpenTypeFeatures }));
     docRels.add(RT('settings'), 'settings.xml');
     overrides.push(['word/settings.xml', CT.settings]);
     add('word/fontTable.xml', fontTableXML(doc));

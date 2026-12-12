@@ -41,6 +41,9 @@
 <style>
 /* text boxes in a field stretch to the dialog's width (as in Matheuse; Oratrice's dialogs set their own widths) */
 .field > input[type=text], .field > input:not([type]), .field > textarea { flex: 1 1 140px; min-width: 0; width: auto !important; }
+.font-advanced select { width: 10em; max-width: 100%; }
+.font-advanced fieldset + fieldset select { width: 22em; }
+.font-advanced .row { align-items: center; }
 /* The word-processor window: docked command bars, rulers around a page canvas, task pane, drawing bar and
    status bar. Chrome colours come from the look settings (../common/looks.css). */
 

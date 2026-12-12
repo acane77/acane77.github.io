@@ -104,7 +104,8 @@
     /* dialog-only: the Latin box shows "(Use Asian text font)" and stores the East Asian family in both slots */
     const USE_EA = '\u0001';
     const font0 = val('font'), ea0 = val('fontEA');
-    const st = { font: L.fontUsesEA(font0, ea0) ? USE_EA : font0, fontEA: ea0, sz: val('sz'), b: val('b'), i: val('i'), u: val('u'), uColor: val('uColor'), color: val('color'), strike: val('strike'), dstrike: val('dstrike'), vert: val('vert'), shadow: val('shadow'), outline: val('outline'), emboss: val('emboss'), imprint: val('imprint'), smallCaps: val('smallCaps'), caps: val('caps'), hidden: val('hidden'), w: val('w'), spacing: val('spacing'), position: val('position'), kern: val('kern'), effect: val('effect') };
+    const st = { font: L.fontUsesEA(font0, ea0) ? USE_EA : font0, fontEA: ea0, sz: val('sz'), b: val('b'), i: val('i'), u: val('u'), uColor: val('uColor'), color: val('color'), strike: val('strike'), dstrike: val('dstrike'), vert: val('vert'), shadow: val('shadow'), outline: val('outline'), emboss: val('emboss'), imprint: val('imprint'), smallCaps: val('smallCaps'), caps: val('caps'), hidden: val('hidden'), w: val('w'), spacing: val('spacing'), pos: val('pos'), kern: val('kern'), effect: val('effect') };
+    for (const key of ['ligatures', 'numSpacing', 'numForm', 'stylisticSets', 'cntxtAlts']) st[key] = val(key);
     const changed = new Set();
     const set = (k, v) => { st[k] = v; changed.add(k); if (k === 'fontEA' && st.font === USE_EA) changed.add('font'); upd(); };
     const latinName = () => (st.font === USE_EA ? st.fontEA : st.font) || '';
@@ -183,7 +184,7 @@
     const sample = () => { if (opts.target) return opts.sample || L.t('Sample Text'); const t = E.collapsed() ? '' : O.textRange(...E.range(), ' ').trim().slice(0, 40); return t || latinName() || 'Times New Roman'; };
     function upd() {
       const base = {};
-      for (const k in st) if (k !== 'font' && k !== 'fontEA' && st[k] !== undefined && st[k] !== false) base[k] = st[k];
+      for (const k in st) if (k !== 'font' && k !== 'fontEA' && st[k] !== undefined && (st[k] !== false || k === 'cntxtAlts')) base[k] = st[k];
       if (base.color === 'auto') delete base.color;
       if (base.u === 'none') delete base.u;
       const latin = latinName() || 'Times New Roman';
@@ -210,17 +211,51 @@
     const scale = ui.select([200, 150, 100, 90, 80, 66, 50, 33].map((x) => [x, x + '%']), st.w || 100, (v) => set('w', +v === 100 ? undefined : +v), { id: 'fd-scale' });
     const spKind = ui.select([['normal', 'Normal'], ['exp', 'Expanded'], ['cond', 'Condensed']], !st.spacing ? 'normal' : st.spacing > 0 ? 'exp' : 'cond', (v) => { if (v === 'normal') { spBy.set(0); set('spacing', undefined); } else { const n = Math.abs(spBy.get() || 1); spBy.set(n); set('spacing', v === 'exp' ? n : -n); } }, { id: 'fd-spk' });
     const spBy = ui.spin({ value: Math.abs(st.spacing || 0), step: 0.1, dec: 1, unit: ' pt', min: 0, max: 1584, id: 'fd-spby', onChange: (v) => { if (spKind.value === 'normal' && v) spKind.value = 'exp'; set('spacing', spKind.value === 'cond' ? -v : v || undefined); } });
-    const posKind = ui.select([['normal', 'Normal'], ['raised', 'Raised'], ['lowered', 'Lowered']], !st.position ? 'normal' : st.position > 0 ? 'raised' : 'lowered', (v) => { if (v === 'normal') { posBy.set(0); set('position', undefined); } else { const n = Math.abs(posBy.get() || 3); posBy.set(n); set('position', v === 'raised' ? n : -n); } }, { id: 'fd-posk' });
-    const posBy = ui.spin({ value: Math.abs(st.position || 0), step: 1, dec: 1, unit: ' pt', min: 0, max: 1584, id: 'fd-posby', onChange: (v) => { if (posKind.value === 'normal' && v) posKind.value = 'raised'; set('position', posKind.value === 'lowered' ? -v : v || undefined); } });
+    const posKind = ui.select([['normal', 'Normal'], ['raised', 'Raised'], ['lowered', 'Lowered']], !st.pos ? 'normal' : st.pos > 0 ? 'raised' : 'lowered', (v) => { if (v === 'normal') { posBy.set(0); set('pos', undefined); } else { const n = Math.abs(posBy.get() || 3); posBy.set(n); set('pos', v === 'raised' ? n : -n); } }, { id: 'fd-posk' });
+    const posBy = ui.spin({ value: Math.abs(st.pos || 0), step: 1, dec: 1, unit: ' pt', min: 0, max: 1584, id: 'fd-posby', onChange: (v) => { if (posKind.value === 'normal' && v) posKind.value = 'raised'; set('pos', posKind.value === 'lowered' ? -v : v || undefined); } });
     const kern = ui.check('&Kerning for fonts:', !!st.kern, (v) => set('kern', v ? kernAt.get() || 14 : undefined));
     const kernAt = ui.spin({ value: st.kern || 14, step: 1, dec: 1, unit: ' pt', min: 1, id: 'fd-kern', onChange: (v) => { if (kern.input.checked) set('kern', v); } });
+    const spacing = ui.group('Character Spacing',
+      G.f('S&cale:', scale, 'wide'),
+      G.row(G.f('&Spacing:', spKind, 'wide'), G.f('&By:', spBy, 'narrow')),
+      G.row(G.f('&Position:', posKind, 'wide'), G.f('B&y:', posBy, 'narrow')),
+      G.row(kern, G.f('Poi&nts and above', kernAt)));
+    const feature = (key, label, options, value, parse = v => v) => {
+      const select = ui.select(mixed.has(key) ? [['', ''], ...options] : options, mixed.has(key) ? '' : value,
+        v => { if (v !== '') set(key, parse(v)); }, { id: 'fd-' + key });
+      return G.f(label, select, 'wide');
+    };
+    const ligatures = [
+      ['none', L.N('None')], ['standard', L.N('Standard Only')], ['contextual', L.N('Contextual Only')],
+      ['historical', L.N('Historical Only')], ['discretional', L.N('Discretionary Only')],
+      ['standardContextual', L.N('Standard and Contextual')], ['standardHistorical', L.N('Standard and Historical')],
+      ['standardDiscretional', L.N('Standard and Discretionary')], ['contextualHistorical', L.N('Contextual and Historical')],
+      ['contextualDiscretional', L.N('Contextual and Discretionary')], ['historicalDiscretional', L.N('Historical and Discretionary')],
+      ['standardContextualHistorical', L.N('Standard, Contextual, and Historical')],
+      ['standardContextualDiscretional', L.N('Standard, Contextual, and Discretionary')],
+      ['standardHistoricalDiscretional', L.N('Standard, Historical, and Discretionary')],
+      ['contextualHistoricalDiscretional', L.N('Contextual, Historical, and Discretionary')], ['all', L.N('All')],
+    ];
+    const sets = [['0', L.N('Default')], ...Array.from({ length: 20 }, (_, i) => String(i + 1))];
+    const setValue = st.stylisticSets?.join(', ') || '0';
+    if (st.stylisticSets?.length > 1) sets.push(setValue);
+    const alternates = ui.check('Use Contextual &Alternates', !!st.cntxtAlts, v => set('cntxtAlts', v));
+    alternates.input.indeterminate = mixed.has('cntxtAlts');
+    const openType = ui.group('OpenType Features',
+      feature('ligatures', '&Ligatures:', ligatures, st.ligatures ?? 'none'),
+      feature('numSpacing', 'Number spac&ing:', [['default', L.N('Default')], ['proportional', L.N('Proportional')], ['tabular', L.N('Tabular')]], st.numSpacing ?? 'default'),
+      feature('numForm', 'Number &forms:', [['default', L.N('Default')], ['lining', L.N('Lining')], ['oldStyle', L.N('Old-style')]], st.numForm ?? 'default'),
+      feature('stylisticSets', 'Stylistic se&ts:', sets, setValue, v => v === '0' ? [] : v.split(', ').map(Number)),
+      alternates);
     const anim = ui.select([['', '(none)'], ['blinkBackground', 'Blinking Background'], ['lights', 'Las Vegas Lights'], ['antsBlack', 'Marching Black Ants'], ['antsRed', 'Marching Red Ants'], ['shimmer', 'Shimmer'], ['sparkle', 'Sparkle Text']], st.effect || '', (v) => set('effect', v || undefined), { id: 'fd-anim', size: 7, style: 'width:100%' });
-    const tabs = ui.tabs([
+    const pages = [
       { label: 'Fo&nt', body: h('div', null, G.row(h('div', { class: 'col', style: 'flex:2;min-width:190px' }, h('label', { for: 'fd-font-ea', html: ui.ampHTML('Asian te&xt font:') }), eaBox, h('label', { for: 'fd-font', html: ui.ampHTML('&Font:'), style: 'margin-top:6px' }), fontBox), h('div', { class: 'col', style: 'flex:1.2;min-width:100px' }, h('label', { for: 'fd-style', html: ui.ampHTML('Font st&yle:') }), styleLB), h('div', { class: 'col', style: 'flex:0.7;min-width:60px' }, h('label', { for: 'fd-size', html: ui.ampHTML('&Size:') }), sizeLB)),
         G.row(G.f('Font &color:', color), G.f('&Underline style:', ul), G.f('Underline color:', ulColor)), ui.group('Effects', fxBox)) },
-      { label: 'Cha&racter Spacing', body: h('div', { class: 'col' }, G.f('S&cale:', scale, 'wide'), G.row(G.f('&Spacing:', spKind, 'wide'), G.f('&By:', spBy, 'narrow')), G.row(G.f('&Position:', posKind, 'wide'), G.f('B&y:', posBy, 'narrow')), G.row(kern, G.f('Poi&nts and above', kernAt))) },
-      { label: 'Te&xt Effects', body: h('div', { class: 'col' }, h('label', { for: 'fd-anim', text: 'Animations:' }), anim, h('div', { class: 'tp-note', text: 'Animated text effects are kept in the file; they display as plain text, as in later versions of Word.' })) },
-    ], opts.tab || 0);
+      { label: 'Ad&vanced', body: h('div', { class: 'font-advanced' }, spacing, openType) },
+      { label: 'Te&xt Effects', hidden: true, body: h('div', { class: 'col' }, h('label', { for: 'fd-anim', text: 'Animations:' }), anim, h('div', { class: 'tp-note', text: 'Animated text effects are kept in the file; they display as plain text, as in later versions of Word.' })) },
+    ];
+    const visiblePages = pages.filter(page => !page.hidden);
+    const tabs = ui.tabs(visiblePages, Math.max(0, visiblePages.indexOf(pages[opts.tab])));
     const body = h('div', null, tabs, h('div', { class: 'cd-cap', text: 'Preview' }), pv, pvCap);
     ui.dialog({
       title: 'Font', width: 540, body,
@@ -236,7 +271,7 @@
       const use = st.font === USE_EA;
       for (const k of changed) {
         if (k === 'font' || k === 'fontEA') continue;
-        out[k] = st[k] === false ? (opts.target ? undefined : false) : st[k];
+        out[k] = st[k] === false && opts.target && k !== 'cntxtAlts' ? undefined : st[k];
       }
       if (changed.has('font') || (use && changed.has('fontEA'))) {
         const name = use ? st.fontEA : st.font;

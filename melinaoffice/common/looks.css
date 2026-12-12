@@ -368,7 +368,8 @@
 [data-look="win7"] .menu:not(.combo-list, .color-menu, .grid-menu, .cs-pop) .m-ico.on,
 [data-look="win7"] .menu:not(.combo-list, .color-menu, .grid-menu, .cs-pop) > .m-item.chk .m-ico { background: linear-gradient(#fff9, #e6ecf5cc 90%, #fffc); box-shadow: 0 0 0 1px #b3d3f9; border: 0; border-radius: 3px; width: 22px; height: 22px; }
 [data-look="win7"] .menu:not(.combo-list, .color-menu, .grid-menu, .cs-pop) .m-check { color: #0c12a1; }
-[data-look="win7"] .menu:not(.combo-list, .color-menu, .grid-menu, .cs-pop) .m-sub:not(:empty) { font-size: 0; width: 0; height: 0; border: 4px solid transparent; border-left-color: currentColor; margin-right: 4px; justify-self: end; }
+[data-look="win7"] .menu:not(.combo-list, .color-menu, .grid-menu, .cs-pop) .m-sub:not(:empty),
+[data-look="ribbon2010"] .menu .m-sub:not(:empty) { font-size: 0; width: 0; height: 0; border: 4px solid transparent; border-left-color: currentColor; margin-right: 4px; justify-self: end; }
 [data-look="win7"] .toolbars { background: #f0f0f0; padding: 1px 2px 2px; }
 [data-look="win7"] .toolbar { background: transparent; border: 0; border-radius: 0; height: 28px; }
 [data-look="win7"] .tb-sep { border-left-color: #b5b5b5; border-right-color: #fff; }
@@ -383,7 +384,7 @@
 [data-look="win7"] .readbar, [data-look="win7"] .preview-bar { background: #f0f0f0; border-bottom-color: #c8c8c8; border-radius: 0; }
 
 [data-look="win7"] .taskpane { background: #f0f0f0; }
-[data-look="win7"] .tp-head { background: var(--w7-btn); border-bottom-color: #cfcfcf; }
+/* task pane title: the Explorer command bar, shared with the other non-glass looks, at the end of this file */
 [data-look="win7"] .statusbar { height: 23px; background: #f0f0f0; border-top: 0; box-shadow: inset 0 1px 2px #808080; }
 [data-look="win7"] .sb-cell { border-right-color: rgba(208, 206, 191, .75); box-shadow: 1px 0 0 rgba(255, 255, 255, .75); }
 
@@ -518,8 +519,8 @@
 [data-look="win7"] :is(.btn, dialog form button, dialog .btn, .tab:not(.on)):hover:not(:disabled)::before { opacity: 1; }
 [data-look="win7"] :is(.btn, dialog form button, dialog .btn, .tab:not(.on)):active:not(:disabled) { transition-duration: 250ms; }
 [data-look="win7"] :is(.btn, dialog form button, dialog .btn, .tab:not(.on)):active:not(:disabled)::after { opacity: 1; }
-[data-look="win7"] :is(.shape-grid button, .style-list button, .cp-wide, .border-grid button, .dm-item, .tp-nav, .tp-title, .sf-item, .clip-it, .cb-item, .search-hit, .sb-cell, .sb-zoom-btn, .sb-zoom-pct, .floatbar .fb-title button, .rb-tab, .rb-launch, .rb-pin, .dlg-x.dlg-help, .combo) { transition: background-color 1s var(--w7-ease), border-color 1s var(--w7-ease), color 1s var(--w7-ease), box-shadow 1s var(--w7-ease); }
-[data-look="win7"] :is(.sb-zoom-btn, .tp-nav, .dlg-x.dlg-help):active { transition-duration: 250ms; }
+[data-look="win7"] :is(.shape-grid button, .style-list button, .cp-wide, .border-grid button, .dm-item, .sf-item, .clip-it, .cb-item, .search-hit, .sb-cell, .sb-zoom-btn, .sb-zoom-pct, .floatbar .fb-title button, .rb-tab, .rb-launch, .rb-pin, .dlg-x.dlg-help, .combo) { transition: background-color 1s var(--w7-ease), border-color 1s var(--w7-ease), color 1s var(--w7-ease), box-shadow 1s var(--w7-ease); }
+[data-look="win7"] :is(.sb-zoom-btn, .dlg-x.dlg-help):active { transition-duration: 250ms; }
 
 [data-look="win7"] .dlg input[type=text], [data-look="win7"] .dlg input[type=number], [data-look="win7"] .dlg input[type=password], [data-look="win7"] .dlg textarea,
 [data-look="win7"] .tp-body input[type=text] { border: 1px solid #ccc; border-top-color: #8e8f8f; border-radius: 2px; transition: border-color 1s var(--w7-ease), background-color 1s var(--w7-ease), box-shadow 1s var(--w7-ease); }
@@ -733,18 +734,6 @@
 [data-look="ribbon2010"] .mb-item:hover, [data-look="ribbon2010"] .mb-item.open { background: #3399ff; color: #fff; border-color: #3399ff; }
 [data-look="ribbon2010"] .menu { font: 11px/13.75px "Microsoft Yahei UI", "Segoe UI", system-ui, var(--ui-cjk, sans-serif); }
 [data-look="ribbon2010"] :is(.tooltip, .rf-tree, .rf-tree h5, .help-topic h4, .about .about-marks, .rb-label, .rb-ctx-name, .stab, .namebox input, .ftip, .acl, .af-panel, .lbox-i, .af-list, .pp-status, .pp-empty, .swatch-btn, .fr-table, .hl-kind, .afmt-item, .fc-preset, .revpane) { font-family: "Microsoft Yahei UI", "Segoe UI", system-ui, var(--ui-cjk, sans-serif); font-size: 11px; }
-/* 7.css menus: gray face, gutter line, blue hover. The File menu and right-click menus. Lists on the ribbon are restyled with the ribbon chrome. */
-[data-look="ribbon2010"] .menu:not(.combo-list, .color-menu, .grid-menu, .cs-pop) { background: #f0f0f0; color: #000; border: 1px solid #0006; box-shadow: 4px 4px 3px -2px #00000080; padding: 2px; }
-[data-look="ribbon2010"] .menu:not(.combo-list, .color-menu, .grid-menu, .cs-pop)::before { content: ""; pointer-events: none; position: absolute; left: 28px; top: 2px; width: 2px; height: calc(100% - 4px); box-shadow: inset 1px 0 #00000026, inset -1px 0 #fff; }
-[data-look="ribbon2010"] .menu:not(.combo-list, .color-menu, .grid-menu, .cs-pop) > .m-item { border-radius: 3px; min-height: 22px; }
-[data-look="ribbon2010"] .menu:not(.combo-list, .color-menu, .grid-menu, .cs-pop) > .m-item.act:not(.dis) { background: linear-gradient(#fff9, #e6ecf5cc 90%, #fffc); border-color: #aaddfa; }
-[data-look="ribbon2010"] .menu:not(.combo-list, .color-menu, .grid-menu, .cs-pop) > .m-item.dis { opacity: .5; color: #000; }
-[data-look="ribbon2010"] .menu:not(.combo-list, .color-menu, .grid-menu, .cs-pop) > .m-sep { height: 2px; margin: 3px 0 2px 28px; background: none; box-shadow: inset 0 1px #00000026, inset 0 -1px #fff; }
-[data-look="ribbon2010"] .menu:not(.combo-list, .color-menu, .grid-menu, .cs-pop) > .m-head { color: #000; background: transparent; border: 0; }
-[data-look="ribbon2010"] .menu:not(.combo-list, .color-menu, .grid-menu, .cs-pop) .m-ico.on,
-[data-look="ribbon2010"] .menu:not(.combo-list, .color-menu, .grid-menu, .cs-pop) > .m-item.chk .m-ico { background: linear-gradient(#fff9, #e6ecf5cc 90%, #fffc); box-shadow: 0 0 0 1px #b3d3f9; border: 0; border-radius: 3px; width: 22px; height: 22px; }
-[data-look="ribbon2010"] .menu:not(.combo-list, .color-menu, .grid-menu, .cs-pop) .m-check { color: #0c12a1; }
-[data-look="ribbon2010"] .menu:not(.combo-list, .color-menu, .grid-menu, .cs-pop) .m-sub:not(:empty) { font-size: 0; width: 0; height: 0; border: 4px solid transparent; border-left-color: currentColor; margin-right: 4px; justify-self: end; }
 [data-look="ribbon2010"] .toolbars { background: #f0f0f0; padding: 1px 2px 2px; }
 [data-look="ribbon2010"] .toolbar { background: transparent; border: 0; border-radius: 0; height: 28px; }
 [data-look="ribbon2010"] .tb-sep { border-left-color: #b5b5b5; border-right-color: #fff; }
@@ -759,7 +748,7 @@
 [data-look="ribbon2010"] .readbar, [data-look="ribbon2010"] .preview-bar { background: #f0f0f0; border-bottom-color: #c8c8c8; border-radius: 0; }
 
 [data-look="ribbon2010"] .taskpane { background: #f0f0f0; }
-[data-look="ribbon2010"] .tp-head { background: var(--w7-btn); border-bottom-color: #cfcfcf; }
+/* task pane title: the Explorer command bar, shared with the other non-glass looks, at the end of this file */
 [data-look="ribbon2010"] .statusbar { height: 23px; background: #f0f0f0; border-top: 0; box-shadow: inset 0 1px 2px #808080; }
 [data-look="ribbon2010"] .sb-cell { border-right-color: rgba(208, 206, 191, .75); box-shadow: 1px 0 0 rgba(255, 255, 255, .75); }
 
@@ -851,6 +840,12 @@
 [data-look="ribbon2010"] .tab.on:focus-visible { outline: 1px dotted #222; outline-offset: -4px; }
 [data-look="ribbon2010"] .tabs-body { margin-top: 1px; padding: 14px; background: #fff; border: 1px solid #8e8f8f; position: relative; z-index: 2; margin-bottom: 9px; }
 
+/* Continue the selected tab's fill over the top border while its side borders stop at the seam. */
+:is([data-look="win7"], [data-look="ribbon2010"]) .tabs:not(.tabs-side) > .tabs-head > .tab.on::after {
+  content: ""; position: absolute; inset: auto 0 -2px; height: 3px;
+  background-color: inherit; pointer-events: none;
+}
+
 [data-look="ribbon2010"] .btn, [data-look="ribbon2010"] dialog form button, [data-look="ribbon2010"] dialog .btn { min-height: 23px; border: 1px solid #8e8f8f; border-radius: 3px; background: var(--w7-btn); box-shadow: inset 0 0 0 1px #fffc; color: #222; }
 [data-look="ribbon2010"] .btn:hover:not(:disabled), [data-look="ribbon2010"] dialog form button:hover, [data-look="ribbon2010"] dialog .btn:hover { border-color: #3c7fb1; }
 [data-look="ribbon2010"] .btn:active:not(:disabled), [data-look="ribbon2010"] dialog form button:active, [data-look="ribbon2010"] dialog .btn:active { border-color: #6d91ab; box-shadow: inset 1px 1px 0 #0003, inset -1px 1px 0 #0001; }
@@ -869,8 +864,8 @@
 [data-look="ribbon2010"] :is(.btn, dialog form button, dialog .btn, .tab:not(.on)):hover:not(:disabled)::before { opacity: 1; }
 [data-look="ribbon2010"] :is(.btn, dialog form button, dialog .btn, .tab:not(.on)):active:not(:disabled) { transition-duration: 250ms; }
 [data-look="ribbon2010"] :is(.btn, dialog form button, dialog .btn, .tab:not(.on)):active:not(:disabled)::after { opacity: 1; }
-[data-look="ribbon2010"] :is(.shape-grid button, .style-list button, .cp-wide, .border-grid button, .dm-item, .tp-nav, .tp-title, .sf-item, .clip-it, .cb-item, .search-hit, .sb-cell, .sb-zoom-btn, .sb-zoom-pct, .floatbar .fb-title button, .rb-tab, .rb-launch, .rb-pin, .dlg-x.dlg-help, .combo) { transition: background-color 1s var(--w7-ease), border-color 1s var(--w7-ease), color 1s var(--w7-ease), box-shadow 1s var(--w7-ease); }
-[data-look="ribbon2010"] :is(.sb-zoom-btn, .tp-nav, .dlg-x.dlg-help):active { transition-duration: 250ms; }
+[data-look="ribbon2010"] :is(.shape-grid button, .style-list button, .cp-wide, .border-grid button, .dm-item, .sf-item, .clip-it, .cb-item, .search-hit, .sb-cell, .sb-zoom-btn, .sb-zoom-pct, .floatbar .fb-title button, .rb-tab, .rb-launch, .rb-pin, .dlg-x.dlg-help, .combo) { transition: background-color 1s var(--w7-ease), border-color 1s var(--w7-ease), color 1s var(--w7-ease), box-shadow 1s var(--w7-ease); }
+[data-look="ribbon2010"] :is(.sb-zoom-btn, .dlg-x.dlg-help):active { transition-duration: 250ms; }
 
 [data-look="ribbon2010"] .dlg input[type=text], [data-look="ribbon2010"] .dlg input[type=number], [data-look="ribbon2010"] .dlg input[type=password], [data-look="ribbon2010"] .dlg textarea,
 [data-look="ribbon2010"] .tp-body input[type=text] { border: 1px solid #ccc; border-top-color: #8e8f8f; border-radius: 2px; transition: border-color 1s var(--w7-ease), background-color 1s var(--w7-ease), box-shadow 1s var(--w7-ease); }
@@ -1169,27 +1164,38 @@
   box-shadow: inset 0 1px 2px rgba(140, 72, 8, .40); color: inherit;
 }
 [data-look="ribbon2010"] :is(.ribbon, .rb-pop, .sg-menu) :is(.tb-btn:not(.dis):active, .tb-split:active > .tb-btn:not(.dis), .tb-dd:active, .rb-launch:active, .rb-pin:active) { border-color: #c2762b; border-bottom-color: #c29e47; background: linear-gradient(#f3c25f, #f8cf6e 2px, #fddd81 5px, #fddd81 calc(100% - 2px), #f6ce6f); box-shadow: inset 0 1px 2px rgba(140, 72, 8, .40); transition-duration: 250ms; }
-[data-look="ribbon2010"] .rb-bar .cmd-search input { height: 21px; border-radius: 2px; border: 1px solid #8e8f8f; background: #fff; padding: 0 6px 0 22px; }
+[data-look="ribbon2010"] .rb-bar .cmd-search input {
+  height: 21px; border-radius: 2px; border: 1px solid #8e8f8f;
+  background: color-mix(in srgb, var(--surface) 30%, transparent);
+  padding: 0 6px 0 22px;
+  font-style: normal;
+}
+[data-look="ribbon2010"] .rb-bar .cmd-search input:hover { background-color: color-mix(in srgb, var(--surface) 75%, transparent); }
+[data-look="ribbon2010"] .rb-bar .cmd-search input:focus { background-color: var(--surface); }
+[data-look="ribbon2010"] .rb-bar .cmd-search input::placeholder { font-style: italic; }
 /* tabs change at once; toolbar buttons fade like the Windows 7 toolbar (1s, 250ms while pressed) */
 [data-look="ribbon2010"] .ribbon .rb-tab:not(.dis) { transition: none; }
 [data-look="ribbon2010"] :is(.ribbon, .rb-pop, .sg-menu) :is(.tb-btn, .tb-dd, .rb-launch, .rb-pin):not(.dis) { transition: background 1s var(--w7-ease), border-color 1s var(--w7-ease); }
-/* lists opened from the ribbon (font, colour, grid): Paper 2016's rounded menu, in the ribbon gray, with the gold selection */
-[data-look="ribbon2010"] .menu:is(.combo-list, .color-menu, .grid-menu, .cs-pop) {
-  background: rgba(234, 237, 241, .75); backdrop-filter: blur(5px); color: #444; border: 1px solid #b6babf; border-radius: 10px; padding: 4px;
+/* Command search, context menus, submenus and pickers share the ribbon's rounded glass and gold selection.
+   Enabled items are black. Disabled items keep --dis-ink; group labels keep their own gray. */
+[data-look="ribbon2010"] :is(.menu, .menu.grid-menu, .menu.cs-pop) {
+  background: rgba(234, 237, 241, .75); backdrop-filter: blur(5px); color: #000; border: 1px solid #b6babf; border-radius: 10px; padding: 4px;
   box-shadow: 0 6px 24px rgba(40, 44, 52, .16), 0 1px 3px rgba(40, 44, 52, .08);
 }
-[data-look="ribbon2010"] .menu:is(.combo-list, .color-menu, .grid-menu, .cs-pop) .m-item,
+[data-look="ribbon2010"] :where(.menu) > .m-item,
 [data-look="ribbon2010"] .menu.combo-list.fonts .m-item { border: 0; border-radius: 6px; min-height: 26px; }
-[data-look="ribbon2010"] .menu:is(.combo-list, .color-menu, .grid-menu, .cs-pop) .m-ico.on { border: 0; border-radius: 4px; background: transparent; }
-[data-look="ribbon2010"] .menu:is(.combo-list, .color-menu, .grid-menu, .cs-pop) .m-sep { margin: 4px 8px 4px 30px; background: #b6babf; }
-[data-look="ribbon2010"] .menu:is(.combo-list, .color-menu, .grid-menu, .cs-pop) .m-head { font-size: 10px; text-transform: uppercase; letter-spacing: .06em; padding: 8px 8px 3px; color: #5B626C; background: transparent; border: 0; }
-[data-look="ribbon2010"] .menu:is(.combo-list, .color-menu, .grid-menu, .cs-pop) > .m-item.chk:not(.dis) { background: #fdeeb3; box-shadow: inset 0 0 0 1px #f1c43f; }
-[data-look="ribbon2010"] .menu:is(.combo-list, .color-menu, .grid-menu, .cs-pop) > .m-item.act:not(.dis) { background: linear-gradient(#fdf9e8 0%, #fdeeb3 8%, #fde38a 40%, #fde48c 48%, #fdf4c6 78%, #fdfdeb 100%); box-shadow: inset 0 0 0 1px #f1ca58; }
-[data-look="ribbon2010"] .menu:is(.combo-list, .color-menu, .grid-menu, .cs-pop) .m-check { color: #444; }
-[data-look="ribbon2010"] .menu:is(.combo-list, .color-menu, .grid-menu, .cs-pop) :is(.shape-grid, .style-list, .color-panel, .border-grid, .tbl-grid-pick) { background: transparent; }
-[data-look="ribbon2010"] .menu:is(.combo-list, .color-menu, .grid-menu, .cs-pop) :is(.shape-grid button:hover, .style-list button:hover, .cp-wide:hover, .border-grid button:hover) { background: linear-gradient(#fdf9e8 0%, #fdeeb3 8%, #fde38a 40%, #fde48c 48%, #fdf4c6 78%, #fdfdeb 100%); border-color: #f1ca58; border-bottom-color: #f6d74b; border-radius: 3px; }
-[data-look="ribbon2010"] .menu:is(.combo-list, .color-menu, .grid-menu, .cs-pop) .cp-sw:hover { outline-color: #f1c43f; }
-[data-look="ribbon2010"] .menu:is(.combo-list, .color-menu, .grid-menu, .cs-pop) .tgp-cells span.on { background: #fdeeb3; border-color: #f1c43f; }
+[data-look="ribbon2010"] .menu .m-ico.on { border: 0; border-radius: 4px; background: transparent; }
+[data-look="ribbon2010"] .menu .m-sep { margin: 4px 8px 4px 30px; background: #b6babf; }
+[data-look="ribbon2010"] .menu .m-head { font-size: 10px; text-transform: uppercase; letter-spacing: .06em; padding: 8px 8px 3px; color: #5B626C; background: transparent; border: 0; }
+[data-look="ribbon2010"] .menu > .m-item.chk:not(.dis),
+html[data-look="ribbon2010"] .menu.border-menu > .m-item.chk:not(.dis) { color: inherit; background: #fdeeb3; box-shadow: inset 0 0 0 1px #f1c43f; }
+[data-look="ribbon2010"] .menu > .m-item.act:not(.dis),
+html[data-look="ribbon2010"] .menu.border-menu > .m-item.chk.act:not(.dis) { color: inherit; background: linear-gradient(#fdf9e8 0%, #fdeeb3 8%, #fde38a 40%, #fde48c 48%, #fdf4c6 78%, #fdfdeb 100%); box-shadow: inset 0 0 0 1px #f1ca58; }
+[data-look="ribbon2010"] .menu .m-check { color: #444; }
+[data-look="ribbon2010"] .menu :is(.shape-grid, .style-list, .color-panel, .border-grid, .tbl-grid-pick) { background: transparent; }
+[data-look="ribbon2010"] .menu :is(.shape-grid button:hover, .style-list button:hover, .cp-wide:hover, .border-grid button:hover) { background: linear-gradient(#fdf9e8 0%, #fdeeb3 8%, #fde38a 40%, #fde48c 48%, #fdf4c6 78%, #fdfdeb 100%); border-color: #f1ca58; border-bottom-color: #f6d74b; border-radius: 3px; }
+[data-look="ribbon2010"] .menu .cp-sw:hover { outline-color: #f1c43f; }
+[data-look="ribbon2010"] .menu .tgp-cells span.on { background: #fdeeb3; border-color: #f1c43f; }
 
 
 /* Ribbon Golden Gate. A copy of the Ribbon 2010 window, buttons, scroll bars, menus and type, under its own data-look. The Ribbon 2010 rules above are left as they are. The macOS faces are restated after this copy. */
@@ -5100,4 +5106,83 @@ body:is(.vscode-dark, .vscode-high-contrast) [data-look="vscodegg"] {
   .leftpane .lp-tab.on, .leftpane .lp-tab.on:hover, .leftpane .lp-tab.on:active
 ) {
   font-weight: 540;
+}
+
+/* Task pane title bar: the Explorer command bar (.references/win7-css gui/_commandbar.scss).
+   The strip is pale blue. Back, Forward, Home, the pane name and Close stay clear until
+   the pointer is over them; press uses the darker band. Golden Gate keeps its glass title. */
+:is([data-look="classic"], [data-look="xp"], [data-look="win7"], [data-look="win98"], [data-look="ribbon2010"]) .tp-head {
+  box-sizing: border-box;
+  align-items: center;
+  gap: 2px;
+  min-height: 26px;
+  padding: 0 3px;
+  background: linear-gradient(to bottom, #f2f7fd 21%, #e9f2fc 48%, #e3eefb 48%, #e3eefb);
+  border-bottom: 1px solid #c1d1e6;
+  color: #1e395b;
+  user-select: none;
+}
+:is([data-look="classic"], [data-look="xp"], [data-look="win7"], [data-look="win98"], [data-look="ribbon2010"]) .tp-head :is(.tp-nav, .tp-title) {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 22px;
+  margin: 0;
+  min-width: 0;
+  padding: 0 5px;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  background: transparent;
+  box-shadow: none;
+  color: #1e395b;
+  font-weight: 400;
+  cursor: default;
+  animation: none;
+  transition: none;
+  white-space: nowrap;
+}
+:is([data-look="classic"], [data-look="xp"], [data-look="win7"], [data-look="win98"], [data-look="ribbon2010"]) .tp-head .tp-nav {
+  width: 22px;
+  min-width: 22px;
+  padding: 0;
+}
+:is([data-look="classic"], [data-look="xp"], [data-look="win7"], [data-look="win98"], [data-look="ribbon2010"]) .tp-head .tp-title {
+  display: flex;
+  flex: 1 1 auto;
+  justify-content: space-between;
+  max-width: none;
+  font-weight: bold;
+}
+:is([data-look="classic"], [data-look="xp"], [data-look="win7"], [data-look="win98"], [data-look="ribbon2010"]) .tp-head .tp-title .dd-arrow {
+  flex: none;
+  margin-left: 3px;
+  border-top-color: #1e395b;
+}
+:is([data-look="classic"], [data-look="xp"], [data-look="win7"], [data-look="win98"], [data-look="ribbon2010"]) .tp-head :is(.tp-nav, .tp-title):not(:hover):not(:active) {
+  border-color: transparent;
+  background-color: transparent;
+  background-image: none;
+  box-shadow: none;
+}
+:is([data-look="classic"], [data-look="xp"], [data-look="win7"], [data-look="win98"], [data-look="ribbon2010"]) .tp-head :is(.tp-nav:not(:disabled):hover, .tp-title:hover) {
+  border-color: #7da2ce;
+  background: linear-gradient(to bottom, #f2f7fe, #d6e7fc 50%, #c5ddfc 50%, #d8e8fd);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.7);
+}
+:is([data-look="classic"], [data-look="xp"], [data-look="win7"], [data-look="win98"], [data-look="ribbon2010"]) .tp-head :is(.tp-nav:not(:disabled):active, .tp-title:active) {
+  border-color: #6f97c4;
+  background: linear-gradient(to bottom, #e3eefb, #c5daf8 50%, #b7d0f6 50%, #d0e3fa);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45);
+}
+:is([data-look="classic"], [data-look="xp"], [data-look="win7"], [data-look="win98"], [data-look="ribbon2010"]) .tp-head :is(.tp-nav, .tp-title):is(:focus, :focus-visible) {
+  animation: none;
+  outline: none;
+}
+:is([data-look="classic"], [data-look="xp"], [data-look="win7"], [data-look="win98"], [data-look="ribbon2010"]) .tp-head .tp-nav:disabled {
+  opacity: .4;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
 }
