@@ -242,6 +242,27 @@
 ) { transition: background-color 1s var(--p-ease), background-image 1s var(--p-ease), border-color 1s var(--p-ease), box-shadow 1s var(--p-ease), color 1s var(--p-ease); }
 :is([data-look="paper"], [data-look="paper2016"]) :is(.btn, dialog form button, dialog .btn, .tab, .tb-btn, .tb-dd, .dlg-x, .spin-b, .sb-zoom-btn, .rb-tab):active { transition-duration: 250ms; }
 
+/* The window may paint as soon as it opens, so its caption glyph travels with the stylesheet. */
+:is([data-look="win7"], [data-look="ribbon2010"], [data-look="goldengate"],
+    [data-look="goldengatedark"], [data-look="vscodegg"]) {
+  --w7-close: url("data:image/svg+xml,\
+    %3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='10' viewBox='0 0 20 18'%3E\
+      %3Cdefs%3E\
+        %3ClinearGradient id='close-fill' x1='0%25' y1='0%25' x2='0%25' y2='100%25'%3E\
+          %3Cstop offset='0%25' stop-color='%23f2f2f2'/%3E\
+          %3Cstop offset='45%25' stop-color='%23f2f2f2'/%3E\
+          %3Cstop offset='45%25' stop-color='%23ebebeb'/%3E\
+          %3Cstop offset='100%25' stop-color='%23cfcfcf'/%3E\
+        %3C/linearGradient%3E\
+      %3C/defs%3E\
+      %3Cpath d='M1 1.5H6.85L10 4.9L13.15 1.5H19L13.5 9L19 16.5H13.15L10 13.1L6.85 16.5H1L6.5 9Z'\
+            transform='translate(0 .2)' fill='none' stroke='%23421c17'\
+            stroke-width='1.65' stroke-linejoin='round' opacity='.6'/%3E\
+      %3Cpath d='M1 1.5H6.85L10 4.9L13.15 1.5H19L13.5 9L19 16.5H13.15L10 13.1L6.85 16.5H1L6.5 9Z'\
+            fill='url(%23close-fill)' stroke='%23754c46' stroke-width='.85' stroke-linejoin='round'/%3E\
+    %3C/svg%3E");
+}
+
 /* Windows 7: the glass chrome from the reference theme (buttons, toolbars, dialogs, status bar).
    The menu bar uses the Windows 7 menu-bar gradient. Popup menus, including right-click menus,
    follow 7.css. */
@@ -334,7 +355,6 @@
   /* hover eases for 1s; a press eases for 250ms. The face is an overlay, so the gradient crossfades. */
   --w7-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --w7-sel-1: #f2f2f2; --w7-sel-2: #ebebeb; --w7-sel-3: #cfcfcf;
-  --w7-close: url("win7-close.svg");
   /* the first radial is invisible at rest, so hover and press can fade the same four layers */
   --w7-close-face: radial-gradient(circle at 50% 170%, #0000 10% 20%, #0000 60%), radial-gradient(circle at -60% 50%, #0007 5% 10%, #0000 50%), radial-gradient(circle at 160% 50%, #0007 5% 10%, #0000 50%), linear-gradient(#e0a197e5, #cf796a 25% 50%, #d54f36 50%);
   --w7-close-face-hot: radial-gradient(circle at 50% 170%, #f4e676 10% 20%, #0000 60%), radial-gradient(circle at -60% 50%, #000a 5% 10%, #0000 50%), radial-gradient(circle at 160% 50%, #000a 5% 10%, #0000 50%), linear-gradient(#fb9d8b, #ee6d56 25% 50%, #d42809 50%);
@@ -673,7 +693,6 @@
   /* hover eases for 1s; a press eases for 250ms. The face is an overlay, so the gradient crossfades. */
   --w7-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --w7-sel-1: #f2f2f2; --w7-sel-2: #ebebeb; --w7-sel-3: #cfcfcf;
-  --w7-close: url("win7-close.svg");
   /* the first radial is invisible at rest, so hover and press can fade the same four layers */
   --w7-close-face: radial-gradient(circle at 50% 170%, #0000 10% 20%, #0000 60%), radial-gradient(circle at -60% 50%, #0007 5% 10%, #0000 50%), radial-gradient(circle at 160% 50%, #0007 5% 10%, #0000 50%), linear-gradient(#e0a197e5, #cf796a 25% 50%, #d54f36 50%);
   --w7-close-face-hot: radial-gradient(circle at 50% 170%, #f4e676 10% 20%, #0000 60%), radial-gradient(circle at -60% 50%, #000a 5% 10%, #0000 50%), radial-gradient(circle at 160% 50%, #000a 5% 10%, #0000 50%), linear-gradient(#fb9d8b, #ee6d56 25% 50%, #d42809 50%);
@@ -1264,7 +1283,6 @@ html[data-look="ribbon2010"] .menu.border-menu > .m-item.chk.act:not(.dis) { col
   /* hover eases for 1s; a press eases for 250ms. The face is an overlay, so the gradient crossfades. */
   --w7-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --w7-sel-1: #f2f2f2; --w7-sel-2: #ebebeb; --w7-sel-3: #cfcfcf;
-  --w7-close: url("win7-close.svg");
   /* the first radial is invisible at rest, so hover and press can fade the same four layers */
   --w7-close-face: radial-gradient(circle at 50% 170%, #0000 10% 20%, #0000 60%), radial-gradient(circle at -60% 50%, #0007 5% 10%, #0000 50%), radial-gradient(circle at 160% 50%, #0007 5% 10%, #0000 50%), linear-gradient(#e0a197e5, #cf796a 25% 50%, #d54f36 50%);
   --w7-close-face-hot: radial-gradient(circle at 50% 170%, #f4e676 10% 20%, #0000 60%), radial-gradient(circle at -60% 50%, #000a 5% 10%, #0000 50%), radial-gradient(circle at 160% 50%, #000a 5% 10%, #0000 50%), linear-gradient(#fb9d8b, #ee6d56 25% 50%, #d42809 50%);
@@ -2334,7 +2352,6 @@ html[data-look="ribbon2010"] .menu.border-menu > .m-item.chk.act:not(.dis) { col
   /* hover eases for 1s; a press eases for 250ms. The face is an overlay, so the gradient crossfades. */
   --w7-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --w7-sel-1: #2C2C2C; --w7-sel-2: #2C2C2C; --w7-sel-3: #363636;
-  --w7-close: url("win7-close.svg");
   /* the first radial is invisible at rest, so hover and press can fade the same four layers */
   --w7-close-face: radial-gradient(circle at 50% 170%, #0000 10% 20%, #0000 60%), radial-gradient(circle at -60% 50%, #0007 5% 10%, #0000 50%), radial-gradient(circle at 160% 50%, #0007 5% 10%, #0000 50%), linear-gradient(#e0a197e5, #cf796a 25% 50%, #d54f36 50%);
   --w7-close-face-hot: radial-gradient(circle at 50% 170%, #f4e676 10% 20%, #0000 60%), radial-gradient(circle at -60% 50%, #000a 5% 10%, #0000 50%), radial-gradient(circle at 160% 50%, #000a 5% 10%, #0000 50%), linear-gradient(#fb9d8b, #ee6d56 25% 50%, #d42809 50%);
@@ -3839,7 +3856,6 @@ html[data-look="ribbon2010"] .menu.border-menu > .m-item.chk.act:not(.dis) { col
   /* hover eases for 1s; a press eases for 250ms. The face is an overlay, so the gradient crossfades. */
   --w7-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --w7-sel-1: #f2f2f2; --w7-sel-2: #ebebeb; --w7-sel-3: #cfcfcf;
-  --w7-close: url("win7-close.svg");
   /* the first radial is invisible at rest, so hover and press can fade the same four layers */
   --w7-close-face: radial-gradient(circle at 50% 170%, #0000 10% 20%, #0000 60%), radial-gradient(circle at -60% 50%, #0007 5% 10%, #0000 50%), radial-gradient(circle at 160% 50%, #0007 5% 10%, #0000 50%), linear-gradient(#e0a197e5, #cf796a 25% 50%, #d54f36 50%);
   --w7-close-face-hot: radial-gradient(circle at 50% 170%, #f4e676 10% 20%, #0000 60%), radial-gradient(circle at -60% 50%, #000a 5% 10%, #0000 50%), radial-gradient(circle at 160% 50%, #000a 5% 10%, #0000 50%), linear-gradient(#fb9d8b, #ee6d56 25% 50%, #d42809 50%);
