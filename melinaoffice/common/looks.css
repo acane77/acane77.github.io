@@ -334,7 +334,7 @@
   /* hover eases for 1s; a press eases for 250ms. The face is an overlay, so the gradient crossfades. */
   --w7-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --w7-sel-1: #f2f2f2; --w7-sel-2: #ebebeb; --w7-sel-3: #cfcfcf;
-  --w7-close: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAsAAAAKCAYAAABi8KSDAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAACUSURBVHgBlZFNCoQwDIVbmRvOMHOAAd0K/uDGlYKiCG4VPICi9yu0oCSQoFUXFtKEl6+voZXvr7sKay1TL690FOexY+Hz87i2decOuDKQsNGVe8AGYTRJIh0Y+orBvxszCPllOymlxN06jNE26Qnwg4zdHQLrMhFaawwAqAadDPE1ijwUxhiMKCmxCZk06OMYTz5lAx3xWDeXkLNAAAAAAElFTkSuQmCC");
+  --w7-close: url("win7-close.svg");
   /* the first radial is invisible at rest, so hover and press can fade the same four layers */
   --w7-close-face: radial-gradient(circle at 50% 170%, #0000 10% 20%, #0000 60%), radial-gradient(circle at -60% 50%, #0007 5% 10%, #0000 50%), radial-gradient(circle at 160% 50%, #0007 5% 10%, #0000 50%), linear-gradient(#e0a197e5, #cf796a 25% 50%, #d54f36 50%);
   --w7-close-face-hot: radial-gradient(circle at 50% 170%, #f4e676 10% 20%, #0000 60%), radial-gradient(circle at -60% 50%, #000a 5% 10%, #0000 50%), radial-gradient(circle at 160% 50%, #000a 5% 10%, #0000 50%), linear-gradient(#fb9d8b, #ee6d56 25% 50%, #d42809 50%);
@@ -380,7 +380,7 @@
 [data-look="win7"] .combo { height: 21px; border-radius: 2px; border-color: #8e8f8f; }
 [data-look="win7"] .combo-in { height: 19px; }
 /* editable combo: the drop button is its own button, so the left edge stays (7.css .combobox button) */
-[data-look="win7"] .combo-btn, [data-look="win7"] .combo-btn:hover { width: 15px; border-left-color: #8e8f8f; background: var(--w7-btn); }
+:is([data-look="win7"], [data-look="ribbon2010"]) .combo-btn, :is([data-look="win7"], [data-look="ribbon2010"]) .combo-btn:hover { width: 15px; border-left-color: #8e8f8f; }
 [data-look="win7"] .readbar, [data-look="win7"] .preview-bar { background: #f0f0f0; border-bottom-color: #c8c8c8; border-radius: 0; }
 
 [data-look="win7"] .taskpane { background: #f0f0f0; }
@@ -497,28 +497,10 @@
 [data-look="win7"] .tab.on:focus-visible { outline: 1px dotted #222; outline-offset: -4px; }
 [data-look="win7"] .tabs-body { margin-top: 1px; padding: 14px; background: #fff; border: 1px solid #8e8f8f; position: relative; z-index: 2; margin-bottom: 9px; }
 
-[data-look="win7"] .btn, [data-look="win7"] dialog form button, [data-look="win7"] dialog .btn { min-height: 23px; border: 1px solid #8e8f8f; border-radius: 3px; background: var(--w7-btn); box-shadow: inset 0 0 0 1px #fffc; color: #222; }
-[data-look="win7"] .btn:hover:not(:disabled), [data-look="win7"] dialog form button:hover, [data-look="win7"] dialog .btn:hover { border-color: #3c7fb1; }
-[data-look="win7"] .btn:active:not(:disabled), [data-look="win7"] dialog form button:active, [data-look="win7"] dialog .btn:active { border-color: #6d91ab; box-shadow: inset 1px 1px 0 #0003, inset -1px 1px 0 #0001; }
-[data-look="win7"] .btn:disabled { color: #999; background: #f2f2f1; border-color: #cdcac3; box-shadow: none; }
-/* default button: the blue edge and the blue lower half stay on while another control has the focus */
-[data-look="win7"] .btn.primary:not(:disabled), [data-look="win7"] dialog form button { border-color: var(--w7-btn-default-line); background: var(--w7-btn-default); box-shadow: inset 0 0 1.3px 1px rgba(52, 222, 255, .867), inset 0 0 0 1px #fffc; }
-[data-look="win7"] .btn.primary:hover:not(:disabled), [data-look="win7"] dialog form button:hover { border-color: #3c7fb1; }
-[data-look="win7"] .btn.primary:active:not(:disabled), [data-look="win7"] dialog form button:active { border-color: #6d91ab; }
-[data-look="win7"] .btn.primary:focus:not(:disabled), [data-look="win7"] dialog form button:focus { animation: win7-pulse 1s ease-in-out infinite alternate; outline: 1px dotted #000; outline-offset: -4px; }
 @keyframes win7-pulse {
   from { box-shadow: inset 0 0 0 1px #fffc; }
   to { box-shadow: inset 0 0 1.3px 1px rgba(52, 222, 255, .867), inset 0 0 0 1px #fffc; }
 }
-/* faces crossfade: hover 1s, press 250ms. The resting gradient stays; the hot and pressed looks are overlays. */
-[data-look="win7"] :is(.btn, dialog form button, dialog .btn, .tab:not(.on)) { position: relative; z-index: 0; transition: border-color 1s var(--w7-ease), box-shadow 1s var(--w7-ease), color 1s var(--w7-ease); }
-[data-look="win7"] :is(.btn, dialog form button, dialog .btn, .tab:not(.on))::before,
-[data-look="win7"] :is(.btn, dialog form button, dialog .btn, .tab:not(.on))::after { content: ""; position: absolute; z-index: -1; inset: 1px; border-radius: inherit; pointer-events: none; opacity: 0; }
-[data-look="win7"] :is(.btn, dialog form button, dialog .btn, .tab:not(.on))::before { background: var(--w7-btn-hot); transition: opacity 1s var(--w7-ease); }
-[data-look="win7"] :is(.btn, dialog form button, dialog .btn, .tab:not(.on))::after { background: var(--w7-btn-down); transition: opacity 250ms var(--w7-ease); }
-[data-look="win7"] :is(.btn, dialog form button, dialog .btn, .tab:not(.on)):hover:not(:disabled)::before { opacity: 1; }
-[data-look="win7"] :is(.btn, dialog form button, dialog .btn, .tab:not(.on)):active:not(:disabled) { transition-duration: 250ms; }
-[data-look="win7"] :is(.btn, dialog form button, dialog .btn, .tab:not(.on)):active:not(:disabled)::after { opacity: 1; }
 [data-look="win7"] :is(.shape-grid button, .style-list button, .cp-wide, .border-grid button, .dm-item, .sf-item, .clip-it, .cb-item, .search-hit, .sb-cell, .sb-zoom-btn, .sb-zoom-pct, .floatbar .fb-title button, .rb-tab, .rb-launch, .rb-pin, .dlg-x.dlg-help, .combo) { transition: background-color 1s var(--w7-ease), border-color 1s var(--w7-ease), color 1s var(--w7-ease), box-shadow 1s var(--w7-ease); }
 [data-look="win7"] :is(.sb-zoom-btn, .dlg-x.dlg-help):active { transition-duration: 250ms; }
 
@@ -528,26 +510,6 @@
 [data-look="win7"] .tp-body input[type=text]:not(:read-only) { background: #fff; }
 [data-look="win7"] .dlg input[type=text]:focus, [data-look="win7"] .dlg input[type=number]:focus, [data-look="win7"] .dlg input[type=password]:focus, [data-look="win7"] .dlg textarea:focus,
 [data-look="win7"] .tp-body input[type=text]:focus { border-color: #bee6fd; border-top-color: #98d1ef; outline: none; }
-[data-look="win7"] .dlg select:not([size]), [data-look="win7"] .tp-body select:not([size]) { appearance: none; height: 21px; border: 1px solid #8e8f8f; border-radius: 3px; padding: 1px 18px 1px 4px; --w7-sel-1: #f2f2f2; --w7-sel-2: #ebebeb; --w7-sel-3: #cfcfcf; transition: --w7-sel-1 1s var(--w7-ease), --w7-sel-2 1s var(--w7-ease), --w7-sel-3 1s var(--w7-ease), border-color 1s var(--w7-ease), box-shadow 1s var(--w7-ease);
-  background: url("data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTYiIGhlaWdodD0iMTciIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHBhdGggZD0iTTExIDZINHYxaDF2MWgxdjFoMXYxaDFWOWgxVjhoMVY3aDFWNloiIGZpbGw9IiMwMDAiLz48L3N2Zz4=") right 2px center / 14px 12px no-repeat, linear-gradient(var(--w7-sel-1) 45%, var(--w7-sel-2) 45%, var(--w7-sel-3)); }
-[data-look="win7"] .dlg select:not([size]):not(:disabled):hover, [data-look="win7"] .tp-body select:not([size]):not(:disabled):hover { border-color: #3c7fb1; --w7-sel-1: #eaf6fd; --w7-sel-2: #bee6fd; --w7-sel-3: #a7d9f5; }
-[data-look="win7"] .dlg select:not([size]):not(:disabled):active, [data-look="win7"] .tp-body select:not([size]):not(:disabled):active { outline: none; border-color: #6d91ab; box-shadow: inset 1px 1px 0 #0003, inset -1px 1px 0 #0001; background-image: url("data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTYiIGhlaWdodD0iMTciIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHBhdGggZD0iTTExIDZINHYxaDF2MWgxdjFoMXYxaDFWOWgxVjhoMVY3aDFWNloiIGZpbGw9IiMwMDAiLz48L3N2Zz4="), var(--w7-btn-down); }
-/* 7.css select:disabled — flat face, grey arrow, grey type. Hover and press stay on the enabled control. */
-[data-look="win7"] .dlg select:not([size]):disabled, [data-look="win7"] .tp-body select:not([size]):disabled { opacity: 1; border-color: #adb2b5; color: #838383; -webkit-text-fill-color: #838383; box-shadow: none;
-  background: url("data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTYiIGhlaWdodD0iMTciIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHBhdGggZD0iTTExIDZINHYxaDF2MWgxdjFoMXYxaDFWOWgxVjhoMVY3aDFWNloiIGZpbGw9IiNhZmFmYWYiLz48L3N2Zz4=") right 2px center / 14px 12px no-repeat, #f4f4f4; }
-[data-look="win7"] .combo:not(.dis) .combo-btn { position: relative; z-index: 0; transition: background 1s var(--w7-ease), border-color 1s var(--w7-ease), box-shadow 1s var(--w7-ease); }
-[data-look="win7"] .combo:not(.dis) .combo-btn::before { content: ""; position: absolute; z-index: -1; inset: 1px; pointer-events: none; background: var(--w7-btn-hot); opacity: 0; transition: opacity 1s var(--w7-ease); }
-[data-look="win7"] .combo:not(.dis):hover .combo-btn { border-color: #3c7fb1; }
-[data-look="win7"] .combo:not(.dis):hover .combo-btn::before { opacity: 1; }
-[data-look="win7"] .minibar .combo:not(.dis):hover .combo-btn { border-color: transparent; }
-[data-look="win7"] .minibar .combo:not(.dis):hover .combo-btn::before { opacity: 0; }
-[data-look="win7"] .combo:not(.dis) .combo-btn:active { border-color: #6d91ab; background: var(--w7-btn-down); box-shadow: inset 1px 1px 0 #0003, inset -1px 1px 0 #0001; }
-/* disabled editable combo: the field is 7.css textbox:disabled, the button is button:disabled, and neither lights up */
-[data-look="win7"] .combo.dis, [data-look="win7"] .combo.dis:hover, [data-look="win7"] .combo.dis.focus { opacity: 1; border-color: #afafaf; background: #f0f0f0; box-shadow: inset 0 0 0 1px #fff; color: #838383; }
-[data-look="win7"] .combo.dis .combo-in { color: #838383; -webkit-text-fill-color: #838383; background: transparent; }
-[data-look="win7"] .minibar .combo.dis .combo-in { text-shadow: none !important; }
-[data-look="win7"] .combo.dis .combo-btn, [data-look="win7"] .combo.dis .combo-btn:hover, [data-look="win7"] .combo.dis .combo-btn:active { background: #f4f4f4; border-left-color: #adb2b5; box-shadow: none; color: #838383; }
-[data-look="win7"] .combo.dis .dd-arrow { border-top-color: #afafaf; }
 [data-look="win7"] .dlg fieldset, [data-look="win7"] .grp { border-color: #cdd7db; border-radius: 3px; box-shadow: inset 0 0 0 1px #fff; }
 [data-look="win7"] .dlg legend, [data-look="win7"] .grp legend { color: #000; }
 [data-look="win7"] .spin { border-radius: 2px; border-color: #8e8f8f; }
@@ -711,7 +673,7 @@
   /* hover eases for 1s; a press eases for 250ms. The face is an overlay, so the gradient crossfades. */
   --w7-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --w7-sel-1: #f2f2f2; --w7-sel-2: #ebebeb; --w7-sel-3: #cfcfcf;
-  --w7-close: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAsAAAAKCAYAAABi8KSDAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAACUSURBVHgBlZFNCoQwDIVbmRvOMHOAAd0K/uDGlYKiCG4VPICi9yu0oCSQoFUXFtKEl6+voZXvr7sKay1TL690FOexY+Hz87i2decOuDKQsNGVe8AGYTRJIh0Y+orBvxszCPllOymlxN06jNE26Qnwg4zdHQLrMhFaawwAqAadDPE1ijwUxhiMKCmxCZk06OMYTz5lAx3xWDeXkLNAAAAAAElFTkSuQmCC");
+  --w7-close: url("win7-close.svg");
   /* the first radial is invisible at rest, so hover and press can fade the same four layers */
   --w7-close-face: radial-gradient(circle at 50% 170%, #0000 10% 20%, #0000 60%), radial-gradient(circle at -60% 50%, #0007 5% 10%, #0000 50%), radial-gradient(circle at 160% 50%, #0007 5% 10%, #0000 50%), linear-gradient(#e0a197e5, #cf796a 25% 50%, #d54f36 50%);
   --w7-close-face-hot: radial-gradient(circle at 50% 170%, #f4e676 10% 20%, #0000 60%), radial-gradient(circle at -60% 50%, #000a 5% 10%, #0000 50%), radial-gradient(circle at 160% 50%, #000a 5% 10%, #0000 50%), linear-gradient(#fb9d8b, #ee6d56 25% 50%, #d42809 50%);
@@ -743,8 +705,6 @@
 [data-look="ribbon2010"] .tb-btn.on, [data-look="ribbon2010"] .tb-btn.on:hover { background: var(--w7-glass-down); border-color: #888; }
 [data-look="ribbon2010"] .combo { height: 21px; border-radius: 2px; border-color: #8e8f8f; }
 [data-look="ribbon2010"] .combo-in { height: 19px; }
-/* editable combo: the drop button is its own button, so the left edge stays (7.css .combobox button) */
-[data-look="ribbon2010"] .combo-btn, [data-look="ribbon2010"] .combo-btn:hover { width: 15px; border-left-color: #8e8f8f; background: var(--w7-btn); }
 [data-look="ribbon2010"] .readbar, [data-look="ribbon2010"] .preview-bar { background: #f0f0f0; border-bottom-color: #c8c8c8; border-radius: 0; }
 
 [data-look="ribbon2010"] .taskpane { background: #f0f0f0; }
@@ -846,24 +806,63 @@
   background-color: inherit; pointer-events: none;
 }
 
-[data-look="ribbon2010"] .btn, [data-look="ribbon2010"] dialog form button, [data-look="ribbon2010"] dialog .btn { min-height: 23px; border: 1px solid #8e8f8f; border-radius: 3px; background: var(--w7-btn); box-shadow: inset 0 0 0 1px #fffc; color: #222; }
-[data-look="ribbon2010"] .btn:hover:not(:disabled), [data-look="ribbon2010"] dialog form button:hover, [data-look="ribbon2010"] dialog .btn:hover { border-color: #3c7fb1; }
-[data-look="ribbon2010"] .btn:active:not(:disabled), [data-look="ribbon2010"] dialog form button:active, [data-look="ribbon2010"] dialog .btn:active { border-color: #6d91ab; box-shadow: inset 1px 1px 0 #0003, inset -1px 1px 0 #0001; }
-[data-look="ribbon2010"] .btn:disabled { color: #999; background: #f2f2f1; border-color: #cdcac3; box-shadow: none; }
+@property --w7-btn-hover { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
+/* Paint both faces in the same background so the split stays on the same pixel during the fade. */
+:is([data-look="win7"], [data-look="ribbon2010"]) :is(.btn, dialog form button, dialog .btn, .combo-btn:not(.minibar *), :is(.dlg, .tp-body) select:not([size])) {
+  --w7-btn-background: linear-gradient(
+    color-mix(in srgb, #eaf6fd var(--w7-btn-hover), transparent) 45%,
+    color-mix(in srgb, #bee6fd var(--w7-btn-hover), transparent) 45%,
+    color-mix(in srgb, #a7d9f5 var(--w7-btn-hover), transparent)), var(--w7-btn-face, linear-gradient(#f7f7f7, #ededed 45%, #dadada 45%, #cfcfcf));
+  /* Keep glyphs on the same compositing layer before and during the first hover. */
+  will-change: transform;
+}
+:is([data-look="win7"], [data-look="ribbon2010"]) .btn, :is([data-look="win7"], [data-look="ribbon2010"]) dialog form button, :is([data-look="win7"], [data-look="ribbon2010"]) dialog .btn {
+  min-height: 23px; border: 1px solid #8e8f8f; border-radius: 3px; background: var(--w7-btn-background); box-shadow: inset 0 0 0 1px #fffc; color: #222;
+}
+:is([data-look="win7"], [data-look="ribbon2010"]) .combo-btn:not(.minibar *) { background: var(--w7-btn-background); box-shadow: inset 0 0 0 1px #fffc; }
+:is([data-look="win7"], [data-look="ribbon2010"]) .btn:is(:hover, :active):not(:disabled) { background: var(--w7-btn-background); }
+:is([data-look="win7"], [data-look="ribbon2010"]) :is(.btn, dialog form button, dialog .btn):hover:not(:disabled) { --w7-btn-hover: 100%; }
+:is([data-look="win7"], [data-look="ribbon2010"]) .btn:hover:not(:disabled), :is([data-look="win7"], [data-look="ribbon2010"]) dialog form button:hover, :is([data-look="win7"], [data-look="ribbon2010"]) dialog .btn:hover { border-color: #3c7fb1; }
+:is([data-look="win7"], [data-look="ribbon2010"]) .btn:active:not(:disabled), :is([data-look="win7"], [data-look="ribbon2010"]) dialog form button:active, :is([data-look="win7"], [data-look="ribbon2010"]) dialog .btn:active { border-color: #6d91ab; box-shadow: inset 1px 1px 0 #0003, inset -1px 1px 0 #0001; }
+:is([data-look="win7"], [data-look="ribbon2010"]) .btn:disabled { color: #999; background: #f2f2f1; border-color: #cdcac3; box-shadow: none; }
 /* default button: the blue edge and the blue lower half stay on while another control has the focus */
-[data-look="ribbon2010"] .btn.primary:not(:disabled), [data-look="ribbon2010"] dialog form button { border-color: var(--w7-btn-default-line); background: var(--w7-btn-default); box-shadow: inset 0 0 1.3px 1px rgba(52, 222, 255, .867), inset 0 0 0 1px #fffc; }
-[data-look="ribbon2010"] .btn.primary:hover:not(:disabled), [data-look="ribbon2010"] dialog form button:hover { border-color: #3c7fb1; }
-[data-look="ribbon2010"] .btn.primary:active:not(:disabled), [data-look="ribbon2010"] dialog form button:active { border-color: #6d91ab; }
-[data-look="ribbon2010"] .btn.primary:focus:not(:disabled), [data-look="ribbon2010"] dialog form button:focus { animation: win7-pulse 1s ease-in-out infinite alternate; outline: 1px dotted #000; outline-offset: -4px; }
-/* faces crossfade: hover 1s, press 250ms. The resting gradient stays; the hot and pressed looks are overlays. */
-[data-look="ribbon2010"] :is(.btn, dialog form button, dialog .btn, .tab:not(.on)) { position: relative; z-index: 0; transition: border-color 1s var(--w7-ease), box-shadow 1s var(--w7-ease), color 1s var(--w7-ease); }
-[data-look="ribbon2010"] :is(.btn, dialog form button, dialog .btn, .tab:not(.on))::before,
-[data-look="ribbon2010"] :is(.btn, dialog form button, dialog .btn, .tab:not(.on))::after { content: ""; position: absolute; z-index: -1; inset: 1px; border-radius: inherit; pointer-events: none; opacity: 0; }
-[data-look="ribbon2010"] :is(.btn, dialog form button, dialog .btn, .tab:not(.on))::before { background: var(--w7-btn-hot); transition: opacity 1s var(--w7-ease); }
-[data-look="ribbon2010"] :is(.btn, dialog form button, dialog .btn, .tab:not(.on))::after { background: var(--w7-btn-down); transition: opacity 250ms var(--w7-ease); }
-[data-look="ribbon2010"] :is(.btn, dialog form button, dialog .btn, .tab:not(.on)):hover:not(:disabled)::before { opacity: 1; }
-[data-look="ribbon2010"] :is(.btn, dialog form button, dialog .btn, .tab:not(.on)):active:not(:disabled) { transition-duration: 250ms; }
-[data-look="ribbon2010"] :is(.btn, dialog form button, dialog .btn, .tab:not(.on)):active:not(:disabled)::after { opacity: 1; }
+:is([data-look="win7"], [data-look="ribbon2010"]) .btn.primary:not(:disabled), :is([data-look="win7"], [data-look="ribbon2010"]) dialog form button { --w7-btn-face: var(--w7-btn-default); border-color: var(--w7-btn-default-line); box-shadow: inset 0 0 1.3px 1px rgba(52, 222, 255, .867), inset 0 0 0 1px #fffc; }
+:is([data-look="win7"], [data-look="ribbon2010"]) .btn.primary:hover:not(:disabled), :is([data-look="win7"], [data-look="ribbon2010"]) dialog form button:hover { border-color: #3c7fb1; }
+:is([data-look="win7"], [data-look="ribbon2010"]) .btn.primary:active:not(:disabled), :is([data-look="win7"], [data-look="ribbon2010"]) dialog form button:active { border-color: #6d91ab; }
+:is([data-look="win7"], [data-look="ribbon2010"]) .btn.primary:focus:not(:disabled), :is([data-look="win7"], [data-look="ribbon2010"]) dialog form button:focus { animation: win7-pulse 1s ease-in-out infinite alternate; outline: 1px dotted #000; outline-offset: -4px; }
+/* Faces crossfade: hover 1s, press 250ms. Tabs keep their separate hover overlay. */
+:is([data-look="win7"], [data-look="ribbon2010"]) :is(.btn, dialog form button, dialog .btn, .tab:not(.on)) { position: relative; z-index: 0; transition: border-color 1s var(--w7-ease), box-shadow 1s var(--w7-ease), color 1s var(--w7-ease), --w7-btn-hover 1s var(--w7-ease); }
+:is([data-look="win7"], [data-look="ribbon2010"]) .tab:not(.on)::before,
+:is([data-look="win7"], [data-look="ribbon2010"]) :is(.btn, dialog form button, dialog .btn, .tab:not(.on))::after { content: ""; position: absolute; z-index: -1; inset: 1px; border-radius: inherit; pointer-events: none; opacity: 0; }
+:is([data-look="win7"], [data-look="ribbon2010"]) .tab:not(.on)::before { background: var(--w7-btn-hot); transition: opacity 1s var(--w7-ease); }
+:is([data-look="win7"], [data-look="ribbon2010"]) :is(.btn, dialog form button, dialog .btn, .tab:not(.on))::after { background: var(--w7-btn-down); transition: opacity 250ms var(--w7-ease); }
+:is([data-look="win7"], [data-look="ribbon2010"]) .tab:not(.on):hover:not(:disabled)::before { opacity: 1; }
+:is([data-look="win7"], [data-look="ribbon2010"]) :is(.btn, dialog form button, dialog .btn, .tab:not(.on)):active:not(:disabled) { transition-duration: 250ms, 250ms, 250ms, 1s; }
+:is([data-look="win7"], [data-look="ribbon2010"]) :is(.btn, dialog form button, dialog .btn, .tab:not(.on)):active:not(:disabled)::after { opacity: 1; }
+/* A native select paints its arrow over the same face and keeps the native picker. */
+:is([data-look="win7"], [data-look="ribbon2010"]) :is(.dlg, .tp-body) select:not([size]) {
+  --w7-select-arrow: url("data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTYiIGhlaWdodD0iMTciIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHBhdGggZD0iTTExIDZINHYxaDF2MWgxdjFoMXYxaDFWOWgxVjhoMVY3aDFWNloiIGZpbGw9IiMwMDAiLz48L3N2Zz4=");
+  appearance: none; height: 21px; border: 1px solid #8e8f8f; border-radius: 3px; padding: 1px 18px 1px 4px;
+  background: var(--w7-select-arrow) right 2px center / 14px 12px no-repeat, var(--w7-btn-background);
+  box-shadow: inset 0 0 0 1px #fffc;
+  transition: border-color 1s var(--w7-ease), box-shadow 1s var(--w7-ease), --w7-btn-hover 1s var(--w7-ease);
+}
+:is([data-look="win7"], [data-look="ribbon2010"]) :is(.dlg, .tp-body) select:not([size]):hover:not(:disabled) { border-color: #3c7fb1; --w7-btn-hover: 100%; }
+:is([data-look="win7"], [data-look="ribbon2010"]) :is(.dlg, .tp-body) select:not([size]):active:not(:disabled) { outline: none; border-color: #6d91ab; box-shadow: inset 1px 1px 0 #0003, inset -1px 1px 0 #0001; background-image: var(--w7-select-arrow), var(--w7-btn-down); }
+:is([data-look="win7"], [data-look="ribbon2010"]) :is(.dlg, .tp-body) select:not([size]):disabled {
+  opacity: 1; border-color: #adb2b5; color: #838383; -webkit-text-fill-color: #838383; box-shadow: none;
+  background: url("data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTYiIGhlaWdodD0iMTciIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHBhdGggZD0iTTExIDZINHYxaDF2MWgxdjFoMXYxaDFWOWgxVjhoMVY3aDFWNloiIGZpbGw9IiNhZmFmYWYiLz48L3N2Zz4=") right 2px center / 14px 12px no-repeat, #f4f4f4;
+}
+:is([data-look="win7"], [data-look="ribbon2010"]) .combo:not(.dis) .combo-btn { transition: border-color 1s var(--w7-ease), box-shadow 1s var(--w7-ease), --w7-btn-hover 1s var(--w7-ease); }
+:is([data-look="win7"], [data-look="ribbon2010"]) .combo:not(.dis, .minibar *):hover .combo-btn:not(:disabled) { border-color: #3c7fb1; --w7-btn-hover: 100%; }
+:is([data-look="win7"], [data-look="ribbon2010"]) .combo:not(.dis) .combo-btn:active { border-color: #6d91ab; background: var(--w7-btn-down); box-shadow: inset 1px 1px 0 #0003, inset -1px 1px 0 #0001; }
+/* disabled editable combo: the field is 7.css textbox:disabled, the button is button:disabled, and neither lights up */
+:is([data-look="win7"], [data-look="ribbon2010"]) .combo.dis, :is([data-look="win7"], [data-look="ribbon2010"]) .combo.dis:hover, :is([data-look="win7"], [data-look="ribbon2010"]) .combo.dis.focus { opacity: 1; border-color: #afafaf; background: #f0f0f0; box-shadow: inset 0 0 0 1px #fff; color: #838383; }
+:is([data-look="win7"], [data-look="ribbon2010"]) .combo.dis .combo-in { color: #838383; -webkit-text-fill-color: #838383; background: transparent; }
+:is([data-look="win7"], [data-look="ribbon2010"]) .minibar .combo.dis .combo-in { text-shadow: none !important; }
+:is([data-look="win7"], [data-look="ribbon2010"]) .combo.dis .combo-btn, :is([data-look="win7"], [data-look="ribbon2010"]) .combo.dis .combo-btn:hover, :is([data-look="win7"], [data-look="ribbon2010"]) .combo.dis .combo-btn:active { background: #f4f4f4; border-left-color: #adb2b5; box-shadow: none; color: #838383; }
+:is([data-look="win7"], [data-look="ribbon2010"]) .combo.dis .dd-arrow { border-top-color: #afafaf; }
+
 [data-look="ribbon2010"] :is(.shape-grid button, .style-list button, .cp-wide, .border-grid button, .dm-item, .sf-item, .clip-it, .cb-item, .search-hit, .sb-cell, .sb-zoom-btn, .sb-zoom-pct, .floatbar .fb-title button, .rb-tab, .rb-launch, .rb-pin, .dlg-x.dlg-help, .combo) { transition: background-color 1s var(--w7-ease), border-color 1s var(--w7-ease), color 1s var(--w7-ease), box-shadow 1s var(--w7-ease); }
 [data-look="ribbon2010"] :is(.sb-zoom-btn, .dlg-x.dlg-help):active { transition-duration: 250ms; }
 
@@ -873,26 +872,6 @@
 [data-look="ribbon2010"] .tp-body input[type=text]:not(:read-only) { background: #fff; }
 [data-look="ribbon2010"] .dlg input[type=text]:focus, [data-look="ribbon2010"] .dlg input[type=number]:focus, [data-look="ribbon2010"] .dlg input[type=password]:focus, [data-look="ribbon2010"] .dlg textarea:focus,
 [data-look="ribbon2010"] .tp-body input[type=text]:focus { border-color: #bee6fd; border-top-color: #98d1ef; outline: none; }
-[data-look="ribbon2010"] .dlg select:not([size]), [data-look="ribbon2010"] .tp-body select:not([size]) { appearance: none; height: 21px; border: 1px solid #8e8f8f; border-radius: 3px; padding: 1px 18px 1px 4px; --w7-sel-1: #f2f2f2; --w7-sel-2: #ebebeb; --w7-sel-3: #cfcfcf; transition: --w7-sel-1 1s var(--w7-ease), --w7-sel-2 1s var(--w7-ease), --w7-sel-3 1s var(--w7-ease), border-color 1s var(--w7-ease), box-shadow 1s var(--w7-ease);
-  background: url("data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTYiIGhlaWdodD0iMTciIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHBhdGggZD0iTTExIDZINHYxaDF2MWgxdjFoMXYxaDFWOWgxVjhoMVY3aDFWNloiIGZpbGw9IiMwMDAiLz48L3N2Zz4=") right 2px center / 14px 12px no-repeat, linear-gradient(var(--w7-sel-1) 45%, var(--w7-sel-2) 45%, var(--w7-sel-3)); }
-[data-look="ribbon2010"] .dlg select:not([size]):not(:disabled):hover, [data-look="ribbon2010"] .tp-body select:not([size]):not(:disabled):hover { border-color: #3c7fb1; --w7-sel-1: #eaf6fd; --w7-sel-2: #bee6fd; --w7-sel-3: #a7d9f5; }
-[data-look="ribbon2010"] .dlg select:not([size]):not(:disabled):active, [data-look="ribbon2010"] .tp-body select:not([size]):not(:disabled):active { outline: none; border-color: #6d91ab; box-shadow: inset 1px 1px 0 #0003, inset -1px 1px 0 #0001; background-image: url("data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTYiIGhlaWdodD0iMTciIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHBhdGggZD0iTTExIDZINHYxaDF2MWgxdjFoMXYxaDFWOWgxVjhoMVY3aDFWNloiIGZpbGw9IiMwMDAiLz48L3N2Zz4="), var(--w7-btn-down); }
-/* 7.css select:disabled — flat face, grey arrow, grey type. Hover and press stay on the enabled control. */
-[data-look="ribbon2010"] .dlg select:not([size]):disabled, [data-look="ribbon2010"] .tp-body select:not([size]):disabled { opacity: 1; border-color: #adb2b5; color: #838383; -webkit-text-fill-color: #838383; box-shadow: none;
-  background: url("data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTYiIGhlaWdodD0iMTciIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHBhdGggZD0iTTExIDZINHYxaDF2MWgxdjFoMXYxaDFWOWgxVjhoMVY3aDFWNloiIGZpbGw9IiNhZmFmYWYiLz48L3N2Zz4=") right 2px center / 14px 12px no-repeat, #f4f4f4; }
-[data-look="ribbon2010"] .combo:not(.dis) .combo-btn { position: relative; z-index: 0; transition: background 1s var(--w7-ease), border-color 1s var(--w7-ease), box-shadow 1s var(--w7-ease); }
-[data-look="ribbon2010"] .combo:not(.dis) .combo-btn::before { content: ""; position: absolute; z-index: -1; inset: 1px; pointer-events: none; background: var(--w7-btn-hot); opacity: 0; transition: opacity 1s var(--w7-ease); }
-[data-look="ribbon2010"] .combo:not(.dis):hover .combo-btn { border-color: #3c7fb1; }
-[data-look="ribbon2010"] .combo:not(.dis):hover .combo-btn::before { opacity: 1; }
-[data-look="ribbon2010"] .minibar .combo:not(.dis):hover .combo-btn { border-color: transparent; }
-[data-look="ribbon2010"] .minibar .combo:not(.dis):hover .combo-btn::before { opacity: 0; }
-[data-look="ribbon2010"] .combo:not(.dis) .combo-btn:active { border-color: #6d91ab; background: var(--w7-btn-down); box-shadow: inset 1px 1px 0 #0003, inset -1px 1px 0 #0001; }
-/* disabled editable combo: the field is 7.css textbox:disabled, the button is button:disabled, and neither lights up */
-[data-look="ribbon2010"] .combo.dis, [data-look="ribbon2010"] .combo.dis:hover, [data-look="ribbon2010"] .combo.dis.focus { opacity: 1; border-color: #afafaf; background: #f0f0f0; box-shadow: inset 0 0 0 1px #fff; color: #838383; }
-[data-look="ribbon2010"] .combo.dis .combo-in { color: #838383; -webkit-text-fill-color: #838383; background: transparent; }
-[data-look="ribbon2010"] .minibar .combo.dis .combo-in { text-shadow: none !important; }
-[data-look="ribbon2010"] .combo.dis .combo-btn, [data-look="ribbon2010"] .combo.dis .combo-btn:hover, [data-look="ribbon2010"] .combo.dis .combo-btn:active { background: #f4f4f4; border-left-color: #adb2b5; box-shadow: none; color: #838383; }
-[data-look="ribbon2010"] .combo.dis .dd-arrow { border-top-color: #afafaf; }
 [data-look="ribbon2010"] .dlg fieldset, [data-look="ribbon2010"] .grp { border-color: #cdd7db; border-radius: 3px; box-shadow: inset 0 0 0 1px #fff; }
 [data-look="ribbon2010"] .dlg legend, [data-look="ribbon2010"] .grp legend { color: #000; }
 [data-look="ribbon2010"] .spin { border-radius: 2px; border-color: #8e8f8f; }
@@ -1285,7 +1264,7 @@ html[data-look="ribbon2010"] .menu.border-menu > .m-item.chk.act:not(.dis) { col
   /* hover eases for 1s; a press eases for 250ms. The face is an overlay, so the gradient crossfades. */
   --w7-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --w7-sel-1: #f2f2f2; --w7-sel-2: #ebebeb; --w7-sel-3: #cfcfcf;
-  --w7-close: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAsAAAAKCAYAAABi8KSDAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAACUSURBVHgBlZFNCoQwDIVbmRvOMHOAAd0K/uDGlYKiCG4VPICi9yu0oCSQoFUXFtKEl6+voZXvr7sKay1TL690FOexY+Hz87i2decOuDKQsNGVe8AGYTRJIh0Y+orBvxszCPllOymlxN06jNE26Qnwg4zdHQLrMhFaawwAqAadDPE1ijwUxhiMKCmxCZk06OMYTz5lAx3xWDeXkLNAAAAAAElFTkSuQmCC");
+  --w7-close: url("win7-close.svg");
   /* the first radial is invisible at rest, so hover and press can fade the same four layers */
   --w7-close-face: radial-gradient(circle at 50% 170%, #0000 10% 20%, #0000 60%), radial-gradient(circle at -60% 50%, #0007 5% 10%, #0000 50%), radial-gradient(circle at 160% 50%, #0007 5% 10%, #0000 50%), linear-gradient(#e0a197e5, #cf796a 25% 50%, #d54f36 50%);
   --w7-close-face-hot: radial-gradient(circle at 50% 170%, #f4e676 10% 20%, #0000 60%), radial-gradient(circle at -60% 50%, #000a 5% 10%, #0000 50%), radial-gradient(circle at 160% 50%, #000a 5% 10%, #0000 50%), linear-gradient(#fb9d8b, #ee6d56 25% 50%, #d42809 50%);
@@ -2355,7 +2334,7 @@ html[data-look="ribbon2010"] .menu.border-menu > .m-item.chk.act:not(.dis) { col
   /* hover eases for 1s; a press eases for 250ms. The face is an overlay, so the gradient crossfades. */
   --w7-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --w7-sel-1: #2C2C2C; --w7-sel-2: #2C2C2C; --w7-sel-3: #363636;
-  --w7-close: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAsAAAAKCAYAAABi8KSDAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAACUSURBVHgBlZFNCoQwDIVbmRvOMHOAAd0K/uDGlYKiCG4VPICi9yu0oCSQoFUXFtKEl6+voZXvr7sKay1TL690FOexY+Hz87i2decOuDKQsNGVe8AGYTRJIh0Y+orBvxszCPllOymlxN06jNE26Qnwg4zdHQLrMhFaawwAqAadDPE1ijwUxhiMKCmxCZk06OMYTz5lAx3xWDeXkLNAAAAAAElFTkSuQmCC");
+  --w7-close: url("win7-close.svg");
   /* the first radial is invisible at rest, so hover and press can fade the same four layers */
   --w7-close-face: radial-gradient(circle at 50% 170%, #0000 10% 20%, #0000 60%), radial-gradient(circle at -60% 50%, #0007 5% 10%, #0000 50%), radial-gradient(circle at 160% 50%, #0007 5% 10%, #0000 50%), linear-gradient(#e0a197e5, #cf796a 25% 50%, #d54f36 50%);
   --w7-close-face-hot: radial-gradient(circle at 50% 170%, #f4e676 10% 20%, #0000 60%), radial-gradient(circle at -60% 50%, #000a 5% 10%, #0000 50%), radial-gradient(circle at 160% 50%, #000a 5% 10%, #0000 50%), linear-gradient(#fb9d8b, #ee6d56 25% 50%, #d42809 50%);
@@ -3860,7 +3839,7 @@ html[data-look="ribbon2010"] .menu.border-menu > .m-item.chk.act:not(.dis) { col
   /* hover eases for 1s; a press eases for 250ms. The face is an overlay, so the gradient crossfades. */
   --w7-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --w7-sel-1: #f2f2f2; --w7-sel-2: #ebebeb; --w7-sel-3: #cfcfcf;
-  --w7-close: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAsAAAAKCAYAAABi8KSDAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAACUSURBVHgBlZFNCoQwDIVbmRvOMHOAAd0K/uDGlYKiCG4VPICi9yu0oCSQoFUXFtKEl6+voZXvr7sKay1TL690FOexY+Hz87i2decOuDKQsNGVe8AGYTRJIh0Y+orBvxszCPllOymlxN06jNE26Qnwg4zdHQLrMhFaawwAqAadDPE1ijwUxhiMKCmxCZk06OMYTz5lAx3xWDeXkLNAAAAAAElFTkSuQmCC");
+  --w7-close: url("win7-close.svg");
   /* the first radial is invisible at rest, so hover and press can fade the same four layers */
   --w7-close-face: radial-gradient(circle at 50% 170%, #0000 10% 20%, #0000 60%), radial-gradient(circle at -60% 50%, #0007 5% 10%, #0000 50%), radial-gradient(circle at 160% 50%, #0007 5% 10%, #0000 50%), linear-gradient(#e0a197e5, #cf796a 25% 50%, #d54f36 50%);
   --w7-close-face-hot: radial-gradient(circle at 50% 170%, #f4e676 10% 20%, #0000 60%), radial-gradient(circle at -60% 50%, #000a 5% 10%, #0000 50%), radial-gradient(circle at 160% 50%, #000a 5% 10%, #0000 50%), linear-gradient(#fb9d8b, #ee6d56 25% 50%, #d42809 50%);
