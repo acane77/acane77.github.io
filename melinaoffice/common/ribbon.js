@@ -89,10 +89,12 @@
     closeFold();
     const r = btn.getBoundingClientRect();
     const pop = h('div', { class: 'rb-pop rb-group' });
-    pop.style.left = Math.max(2, Math.min(r.left, window.innerWidth - 320)) + 'px';
+    // Measure with room to lay out the whole group, then shift left only if it would overflow.
+    pop.style.left = '2px';
     pop.style.top = r.bottom + 'px';
     pop.append(...grp.querySelectorAll(':scope > .rb-body, :scope > .rb-label'));
     document.body.append(pop);
+    pop.style.left = Math.max(2, Math.min(r.left, window.innerWidth - pop.getBoundingClientRect().width - 2)) + 'px';
     const away = (e) => { if (!pop.contains(e.target) && !e.target.closest('.menu')) closeFold(); };
     const done = (e) => { if (e.target.closest('.tb-btn:not(.tb-drop)')) setTimeout(closeFold, 0); };
     const esc = (e) => { if (e.key === 'Escape' && !document.querySelector('.menu')) { e.stopPropagation(); closeFold(); btn.focus(); } };

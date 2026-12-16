@@ -820,21 +820,22 @@
     ui.refresh();
   };
   A.taskOpen = () => !L.$('#taskpane').hidden;
-  A.toggleDocMap = (on) => {
-    const show = on == null ? L.$('#docmap').hidden || A.opts.thumbs : on;
-    A.opts.docMap = show; A.opts.thumbs = false;
-    L.$('#docmap').hidden = !show; L.$('#split-map').hidden = !show;
-    if (show && L.panes) L.panes.docmap.render();
+  function showDocPane(mode) {
+    A.opts.docMap = mode === 'map'; A.opts.thumbs = mode === 'thumbs'; A.findPane = mode === 'find';
+    L.$('#docmap').hidden = !mode; L.$('#split-map').hidden = !mode;
+    if (mode && L.panes) L.panes.docmap.show(mode);
     LY.fitSizer();
     ui.refresh();
-  };
-  A.toggleThumbs = (on) => {
-    const show = on == null ? !A.opts.thumbs : on;
-    A.opts.thumbs = show; A.opts.docMap = false;
-    L.$('#docmap').hidden = !show; L.$('#split-map').hidden = !show;
-    if (show && L.panes) L.panes.thumbs.render();
-    LY.fitSizer();
-    ui.refresh();
+  }
+  A.closeDocPane = () => showDocPane(null);
+  A.toggleDocMap = (on) => showDocPane((on == null ? !A.opts.docMap : on) ? 'map' : null);
+  A.toggleThumbs = (on) => showDocPane((on == null ? !A.opts.thumbs : on) ? 'thumbs' : null);
+  A.toggleFind = (on) => {
+    if (on === false) { if (A.findPane) A.closeDocPane(); return; }
+    if (A.view === 'preview') A.setView(A.prevView || 'print');
+    const opening = !A.findPane;
+    showDocPane('find');
+    L.find.pane.focus(opening);
   };
 
   /* ================= document lifecycle ================= */
@@ -1564,8 +1565,9 @@
       if (LY.hfEdit) { A.closeHeaderFooter(); return; }
     }
     if (inEditor) return; /* the editor's own keydown handler calls A.shortcut */
-    if (inInput) { if (e.key === 'Escape') { tgt.blur(); E.refocus(); } return; }
+    if (inInput && !tgt.closest('.dm-search')) { if (e.key === 'Escape') { tgt.blur(); E.refocus(); } return; }
     const k = keyName(e);
+    if (inInput && k !== 'Ctrl+F' && k !== 'Ctrl+H') return;
     const cmd = A.SHORTCUTS[k];
     if (cmd && !/^(cut|copy|paste)$/.test(cmd)) { e.preventDefault(); ui.exec(cmd); }
   });
@@ -1598,7 +1600,7 @@
       const map = L.$('#docmap'), w0 = map.offsetWidth, style0 = map.style.width;
       ui.drag(e, {
         move: (ev, d) => { map.style.width = L.clamp(w0 + d.dx, 100, 480) + 'px'; },
-        up: (ev, d) => { if (d.moved) LY.fitSizer(); },
+        up: (ev, d) => { if (d.moved) { LY.fitSizer(); if (A.opts.thumbs) L.panes.thumbs.render(); } },
         cancel: () => { map.style.width = style0; },
       });
     });
@@ -1761,6 +1763,7 @@
     if (L.panes && A.opts.taskOpen) L.panes.task.show('getting-started');
     A.applyOpts();
     if (A.opts.docMap) A.toggleDocMap(true);
+    else if (A.opts.thumbs) A.toggleThumbs(true);
     ui.refresh();
     if (window.VO) VO.attach('ecrivaine', {
       adoptBlank(name) {

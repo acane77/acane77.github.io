@@ -342,10 +342,137 @@
   let open = null;
   const state = { text: '', replace: '', matchCase: false, wholeWord: false, wildcards: false, soundsLike: false, allForms: false, dir: 'all', scope: 'main', format: null, replaceFormat: null, highlight: false };
   const hist = { find: [], repl: [] };
-  G.find = function (mode) {
+  /* The navigation pane uses the same matcher and transactional replacement as the advanced dialog.
+     Its simple search has its own options; advanced formatting/wildcards never silently carry over. */
+  const FP = (FD.pane = {});
+  FP.mount = function (el) {
+    const findIn = h('input', { type: 'text', id: 'fp-find', list: 'fp-fhist', 'aria-label': 'Find what', placeholder: 'Find what', autocomplete: 'off' });
+    const replIn = h('input', { type: 'text', id: 'fp-repl', list: 'fp-rhist', 'aria-label': 'Replace with', placeholder: 'Replace with', autocomplete: 'off' });
+    const fhist = h('datalist', { id: 'fp-fhist' }), rhist = h('datalist', { id: 'fp-rhist' });
+    const opts = () => ({ text: findIn.value, replace: replIn.value, scope: 'main', dir: 'all' });
+    const visible = () => A().findPane && !L.$('#docmap').hidden;
+    const count = h('div', { class: 'fp-count', role: 'status', 'aria-live': 'polite' });
+    const results = h('div', { class: 'fp-results' });
+    let matches = [], active = -1, rows = [];
+    const fillHist = () => {
+      for (const [list, values] of [[fhist, hist.find], [rhist, hist.repl]]) {
+        L.clear(list);
+        for (const value of values) list.append(h('option', { value }));
+      }
+    };
+    const remember = () => {
+      for (const [value, values] of [[findIn.value, hist.find], [replIn.value, hist.repl]]) {
+        if (value) { const i = values.indexOf(value); if (i >= 0) values.splice(i, 1); values.unshift(value); values.length = Math.min(values.length, 12); }
+      }
+      fillHist();
+    };
+    const editable = () => !E.readOnly && A().view !== 'reading' && A().view !== 'preview';
+    const findBtn = ui.button('Find', () => next());
+    const replBtn = ui.button('Replace', () => replace(false));
+    const allBtn = ui.button('Replace All', () => replace(true));
+    const settings = h('button', { class: 'btn fp-settings', type: 'button', 'aria-label': 'Settings', 'data-tip': 'Settings', 'aria-haspopup': 'menu' }, h('span', { class: 'fp-gear', 'aria-hidden': 'true', translate: 'no', text: '⚙︎' }), h('span', { class: 'dd-arrow' }));
+    settings.addEventListener('click', () => ui.openMenu([{ label: 'Advanced Find & Replace...', run: () => { remember(); G.find('replace', opts()); } }], settings.getBoundingClientRect()));
+    el.append(h('div', { class: 'fp-controls tp-body' },
+      findIn, fhist, h('div', { class: 'fp-actions' }, settings, findBtn),
+      replIn, rhist, h('div', { class: 'fp-actions' }, allBtn, replBtn)),
+      count, results);
+    function current() {
+      if (!E.sel || E.objSel || E.collapsed() || E.story() !== doc().main) return -1;
+      const [a, b] = E.range();
+      return matches.findIndex((m) => m.a.p === a.p && m.a.o === a.o && m.b.p === b.p && m.b.o === b.o);
+    }
+    function mark(scroll) {
+      const i = current();
+      if (active >= 0 && rows[active]) { rows[active].classList.remove('on'); rows[active].setAttribute('aria-current', 'false'); }
+      active = i;
+      if (i >= 0 && rows[i]) {
+        rows[i].classList.add('on'); rows[i].setAttribute('aria-current', 'true');
+        if (scroll) rows[i].scrollIntoView({ block: 'nearest' });
+      }
+      count.textContent = i >= 0 ? L.t('Matches: Result {0} of {1}', i + 1, matches.length) : L.t('Matches: {0}', matches.length);
+      findBtn.disabled = !matches.length;
+      replBtn.disabled = allBtn.disabled = !matches.length || !editable();
+    }
+    FP.refresh = function () {
+      if (!visible() || !doc()) return;
+      matches = []; rows = []; active = -1;
+      L.clear(results);
+      let st;
+      if (findIn.value) {
+        try { ({ matches, st } = FD.all(opts())); }
+        catch (e) { count.textContent = L.t('The Find What text contains a Pattern Match expression which is not valid.'); findBtn.disabled = replBtn.disabled = allBtn.disabled = true; return; }
+      }
+      if (st) {
+        const fragment = document.createDocumentFragment();
+        for (const [i, m] of matches.entries()) {
+          const first = m.s ? st.text.lastIndexOf('\r', m.s - 1) + 1 : 0;
+          const last = st.text.indexOf('\r', m.e);
+          const start = Math.max(first, m.s - 40), end = Math.min(last < 0 ? st.text.length : last, m.e + 40);
+          const row = h('button', { type: 'button', class: 'search-hit fp-hit', translate: 'no' },
+            (start > first ? '…' : '') + st.text.slice(start, m.s),
+            h('mark', { translate: 'no', text: st.text.slice(m.s, Math.min(m.e, m.s + 160)).replace(/\r/g, '¶') + (m.e - m.s > 160 ? '…' : '') }),
+            st.text.slice(m.e, end) + (last >= 0 && end < last ? '…' : ''));
+          row.addEventListener('click', () => choose(i));
+          rows.push(row); fragment.append(row);
+        }
+        results.append(fragment);
+      }
+      mark(false);
+    };
+    function choose(i) {
+      const hit = matches[i];
+      if (!hit) return;
+      remember();
+      A().gotoPos(hit.a, hit.b, KEEP);
+      mark(true);
+    }
+    function next() {
+      if (!matches.length) return;
+      remember();
+      const hit = FD.next(opts());
+      if (hit) { A().gotoPos(hit.a, hit.b, KEEP); mark(true); }
+    }
+    function replace(all) {
+      if (!editable() || !matches.length || E.guard()) return;
+      remember();
+      const back = document.activeElement;
+      if (all) {
+        const n = FD.replaceAll(opts());
+        A().status(L.t('Ecrivaine has completed its search of the document and has made {0} replacements.', n));
+      } else if (current() < 0) next();
+      else {
+        const hit = FD.replaceOne(opts());
+        if (hit) A().gotoPos(hit.a, hit.b, KEEP);
+      }
+      FP.refresh();
+      mark(true);
+      if (el.contains(back) && !back.disabled) back.focus(); else findIn.focus();
+    }
+    FP.focus = function (opening) {
+      if (opening && E.sel && !E.objSel && !E.collapsed()) {
+        const [a, b] = E.range();
+        if (a.p === b.p && b.o - a.o < 255) {
+          findIn.value = O.textRange(a, b, '\n');
+          FP.refresh();
+        }
+      }
+      fillHist(); findIn.focus(); findIn.select();
+    };
+    findIn.addEventListener('input', FP.refresh);
+    el.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); A().closeDocPane(); E.refocus(); }
+      else if (e.key === 'Enter' && (e.target === findIn || e.target === replIn) && !e.isComposing) { e.preventDefault(); if (e.target === findIn) next(); else replace(false); }
+    });
+    L.bus.on('doc-changed', FP.refresh);
+    L.bus.on('doc-loaded', FP.refresh);
+    L.bus.on('sel', () => { if (visible()) mark(false); });
+    L.bus.on('view', () => { if (visible()) mark(false); });
+  };
+  G.find = function (mode, seed) {
     if (open) { open.select(mode); return; }
     state.jpSounds = L.jpFind ? L.jpFind.soundsOn() : false;
-    if (E.sel && !E.collapsed()) { const [a, b] = E.range(); if (a.p === b.p && b.o - a.o < 255) state.text = O.textRange(a, b, '\n'); }
+    if (seed) { state.text = seed.text; state.replace = seed.replace; }
+    else if (E.sel && !E.collapsed()) { const [a, b] = E.range(); if (a.p === b.p && b.o - a.o < 255) state.text = O.textRange(a, b, '\n'); }
     const findIn = h('input', { type: 'text', id: 'fr-find', list: 'fr-fhist', value: state.text, style: 'flex:1;min-width:0' });
     const replIn = h('input', { type: 'text', id: 'fr-repl', list: 'fr-rhist', value: state.replace, style: 'flex:1;min-width:0' });
     const fhist = h('datalist', { id: 'fr-fhist' }), rhist = h('datalist', { id: 'fr-rhist' });

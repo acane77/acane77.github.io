@@ -269,8 +269,8 @@
   C('clearFormats', { label: '&Formats', enabled: canEdit, run: () => { const [a, b] = E.range(); E.edit('Clear Formats', () => { if (!D.eqPos(a, b)) O.formatRange(a, b, (r) => { const k = {}; if (r.link) k.link = r.link; if (r.ins) k.ins = r.ins; if (r.del) k.del = r.del; return k; }); O.setParaProps(E.selectedParas(), (pPr) => { const k = {}; if (pPr.num) k.num = pPr.num; if (pPr.sect) k.sect = pPr.sect; return k; }); return E.sel; }); } });
   C('clearContents', { label: '&Contents', key: 'Del', enabled: () => canEdit() && hasSel(), run: () => E.edit(L.N('Clear'), () => E.deleteSelection()) });
   C('selectAll', { label: 'Select A&ll', key: 'Ctrl+A', icon: 'selectAll', run: () => { E.focus(); E.selectAll(); } });
-  C('find', { label: '&Find...', icon: 'find', key: 'Ctrl+F', run: dlg('find', 'find') });
-  C('replace', { label: 'R&eplace...', icon: 'replace', key: 'Ctrl+H', enabled: () => !viewing(), run: dlg('find', 'replace') });
+  C('find', { label: '&Find...', icon: 'find', key: 'Ctrl+F', run: () => A.toggleFind(true) });
+  C('replace', { label: 'R&eplace...', icon: 'replace', key: 'Ctrl+H', run: () => A.toggleFind(true) });
   C('goTo', { label: '&Go To...', key: 'Ctrl+G', run: dlg('find', 'goto') });
   C('links', { label: 'Lin&ks...', enabled: () => false, run: () => {} });
   C('editObject', { get label() { const it = L.drawing && L.drawing.selectedItem(); return it && it.t === 'chart' ? 'Chart &Object' : it && it.wordart ? 'LettersArt &Object' : '&Object'; }, enabled: () => selectedObjIs((it) => it.t === 'chart' || !!it.wordart), run: () => A.formatObject(true) });
