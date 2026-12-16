@@ -728,8 +728,12 @@
 
 [data-look="ribbon2010"] .taskpane { background: #f0f0f0; }
 /* task pane title: the Explorer command bar, shared with the other non-glass looks, at the end of this file */
-[data-look="ribbon2010"] .statusbar { height: 23px; background: #f0f0f0; border-top: 0; box-shadow: inset 0 1px 2px #808080; }
-[data-look="ribbon2010"] .sb-cell { border-right-color: rgba(208, 206, 191, .75); box-shadow: 1px 0 0 rgba(255, 255, 255, .75); }
+[data-look="ribbon2010"] .statusbar {
+  height: 23px; border-top: 0;
+  background: linear-gradient(#e6e9ec, #d6d9dd 50%, #bdc2c7);
+  box-shadow: inset 0 1px #a5a8ab, inset 0 2px #f5f6f7, inset 0 -1px #a3a8ad;
+}
+[data-look="ribbon2010"] .statusbar > .sb-cell:not(.grow) { border-right-color: #a3a8ad; box-shadow: 1px 0 0 #f2f4f6; }
 
 [data-look="ribbon2010"] :is(.floatbar, .minibar, .toast) { background: transparent; border: 1px solid #000000b3; border-radius: 6px; box-shadow: 2px 2px 10px 1px #000000b3, inset 0 0 0 1px #fffa; backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
 [data-look="ribbon2010"] :is(.floatbar, .minibar, .toast)::before { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; border-radius: 7px; opacity: .6; background: linear-gradient(transparent 20%, #ffffffb3 48%, transparent 49%), linear-gradient(to right, #ffffff66, #0000001a, #ffffff33), #4580c450; box-shadow: inset 0 0 0 1px #fffd; }
@@ -972,6 +976,7 @@
 [data-look="ribbon2010"] {
   --rb-bg: #eaedf1; --rb-panel: #fff; --rb-line: #b6babf; --rb-tab-ink: #444; --rb-tab-on-ink: #444; --rb-tab-hot: rgb(255 255 255 / 30%);
   --rb-label-ink: #5B626C; --rb-file-ink: #fff;
+  --rb-gold-inner-glow: inset 0 0 0 1px rgba(255,255,255,1), inset 0 0 4px 1px rgba(255,255,255,.65);
   /* rulers follow the ribbon gray, including the marks and indent handles */
   --ruler: #eaedf1; --ruler-off: #d5d8de; --ruler-line: #b6babf; --tabsel-line: #8b9097;
   --ruler-mark-bg: #f1f3f4; --ruler-mark-line: #8b9097;
@@ -1054,20 +1059,21 @@
 [data-look="ribbon2010"] :is(.ribbon, .rb-pop, .sg-menu) :is(.tb-btn, .tb-dd, .rb-launch, .rb-pin) { border-radius: 3px; }
 /* sample.html: hover glass with a pale top and bottom, pressed gold with an inset shadow.
    A button that stays selected uses the original ribbon hover: flat #fdeeb3, edge #F1C43F (ribbon.css .ribbon-button:hover). */
-[data-look="ribbon2010"] :is(.ribbon, .rb-pop, .sg-menu) :is(.tb-btn:not(.dis):hover, .tb-dd:hover, .tb-split:hover > .tb-btn:not(.dis), .tb-split:hover > .tb-dd, .rb-launch:hover, .rb-pin:hover) { border: 1px solid #f1ca58; border-bottom-color: #f6d74b; background: linear-gradient(#fdf9e8 0%, #fdeeb3 8%, #fde38a 40%, #fde48c 48%, #fdf4c6 78%, #fdfdeb 100%); }
-[data-look="ribbon2010"] :is(.ribbon, .rb-pop, .sg-menu) .tb-btn.on:not(.dis) { border: 1px solid #F1C43F; background: #fdeeb3; box-shadow: none; }
+[data-look="ribbon2010"] :is(.ribbon, .rb-pop, .sg-menu) :is(.tb-btn:not(.dis):hover, .tb-dd:hover, .tb-split:hover > .tb-btn:not(.dis), .tb-split:hover > .tb-dd, .rb-launch:hover, .rb-pin:hover) { border: 1px solid #f1ca58; border-bottom-color: #f6d74b; background: linear-gradient(#fdf9e8 0%, #fdeeb3 8%, #fde38a 40%, #fde48c 48%, #fdf4c6 78%, #fdfdeb 100%); --rb-gold-glow-opacity: .35; }
+[data-look="ribbon2010"] :is(.ribbon, .rb-pop, .sg-menu) .tb-btn.on:not(.dis) { border: 1px solid #F1C43F; background: #fdeeb3; box-shadow: none; --rb-gold-glow-opacity: .35; }
 /* Tools ▸ Options: the ribbon's menu glass, and the ribbon's own gold plates. */
 [data-look="ribbon2010"] .tabs.tabs-side .tabs-side-glass {
   border: 1px solid #b6babf; border-radius: 10px; padding: 4px;
   background: rgba(234, 237, 241, .75); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
   box-shadow: none;
 }
-/* Finder column. The rows are the ribbon's gold buttons: hover glass, pressed gold, a selected row stays the flat gold.
+/* Finder column. The two Aero looks share the glass shell, but not the row faces.
    The stripes are painted once, on the window. The title and the column add no fill of their own. */
-[data-look="ribbon2010"] .dlg.dlg-sidebar { background: var(--w7-stripes); }
-[data-look="ribbon2010"] .dlg.dlg-sidebar > .dlg-title,
-[data-look="ribbon2010"] .dlg-split { background: transparent; }
-[data-look="ribbon2010"] .dlg.dlg-sidebar .tabs-side-glass {
+:is([data-look="ribbon2010"], [data-look="win7"]) .dlg.dlg-sidebar { background: var(--w7-stripes); }
+[data-look="win7"] .dlg.dlg-sidebar::before { background: #4580c450; }
+:is([data-look="ribbon2010"], [data-look="win7"]) .dlg.dlg-sidebar > .dlg-title,
+:is([data-look="ribbon2010"], [data-look="win7"]) .dlg-split { background: transparent; }
+:is([data-look="ribbon2010"], [data-look="win7"]) .dlg.dlg-sidebar .tabs-side-glass {
   border: 0; border-radius: 0; padding: 8px; background: transparent; box-shadow: none;
   backdrop-filter: none; -webkit-backdrop-filter: none;
 }
@@ -1117,20 +1123,20 @@
 [data-look="ribbon2010"] .dlg-sidebar .tab:hover:not(.on):not(:disabled) {
   border: 1px solid #f1ca58; border-bottom-color: #f6d74b;
   background: linear-gradient(#fdf9e8 0%, #fdeeb3 8%, #fde38a 40%, #fde48c 48%, #fdf4c6 78%, #fdfdeb 100%);
-  box-shadow: none; color: inherit;
+  box-shadow: none; color: inherit; --rb-gold-glow-opacity: .35;
 }
 [data-look="ribbon2010"] .dlg-sidebar .tab.on,
 [data-look="ribbon2010"] .dlg-sidebar .tab.on:hover,
 [data-look="ribbon2010"] .dlg-sidebar .tab.on:focus,
 [data-look="ribbon2010"] .dlg-sidebar .tab.on:active,
 [data-look="ribbon2010"] .dlg-sidebar .tab.on:focus-visible {
-  border: 1px solid #F1C43F; background: #fdeeb3; box-shadow: none; color: inherit;
+  border: 1px solid #F1C43F; background: #fdeeb3; box-shadow: none; color: inherit; --rb-gold-glow-opacity: .35;
 }
 [data-look="ribbon2010"] .dlg-sidebar .tab:active:not(.on),
 [data-look="ribbon2010"] .dlg-sidebar .tab:active:not(.on):not(:disabled) {
   border-color: #c2762b; border-bottom-color: #c29e47;
   background: linear-gradient(#f3c25f, #f8cf6e 2px, #fddd81 5px, #fddd81 calc(100% - 2px), #f6ce6f);
-  box-shadow: inset 0 1px 2px rgba(140, 72, 8, .40); color: inherit;
+  box-shadow: inset 0 1px 2px rgba(140, 72, 8, .40); color: inherit; --rb-gold-glow-opacity: .35;
 }
 [data-look="ribbon2010"] .tabs.tabs-side .tabs-head { gap: 2px; }
 [data-look="ribbon2010"] .tabs.tabs-side .tab,
@@ -1146,22 +1152,22 @@
 [data-look="ribbon2010"] .tabs.tabs-side .tab:hover:not(.on):not(:disabled) {
   border: 1px solid #f1ca58; border-bottom-color: #f6d74b;
   background: linear-gradient(#fdf9e8 0%, #fdeeb3 8%, #fde38a 40%, #fde48c 48%, #fdf4c6 78%, #fdfdeb 100%);
-  box-shadow: none; color: inherit;
+  box-shadow: none; color: inherit; --rb-gold-glow-opacity: .35;
 }
 [data-look="ribbon2010"] .tabs.tabs-side .tab.on,
 [data-look="ribbon2010"] .tabs.tabs-side .tab.on:hover,
 [data-look="ribbon2010"] .tabs.tabs-side .tab.on:focus,
 [data-look="ribbon2010"] .tabs.tabs-side .tab.on:active,
 [data-look="ribbon2010"] .tabs.tabs-side .tab.on:focus-visible {
-  border: 1px solid #F1C43F; background: #fdeeb3; box-shadow: none; color: inherit;
+  border: 1px solid #F1C43F; background: #fdeeb3; box-shadow: none; color: inherit; --rb-gold-glow-opacity: .35;
 }
 [data-look="ribbon2010"] .tabs.tabs-side .tab:active:not(.on),
 [data-look="ribbon2010"] .tabs.tabs-side .tab:active:not(.on):not(:disabled) {
   border-color: #c2762b; border-bottom-color: #c29e47;
   background: linear-gradient(#f3c25f, #f8cf6e 2px, #fddd81 5px, #fddd81 calc(100% - 2px), #f6ce6f);
-  box-shadow: inset 0 1px 2px rgba(140, 72, 8, .40); color: inherit;
+  box-shadow: inset 0 1px 2px rgba(140, 72, 8, .40); color: inherit; --rb-gold-glow-opacity: .35;
 }
-[data-look="ribbon2010"] :is(.ribbon, .rb-pop, .sg-menu) :is(.tb-btn:not(.dis):active, .tb-split:active > .tb-btn:not(.dis), .tb-dd:active, .rb-launch:active, .rb-pin:active) { border-color: #c2762b; border-bottom-color: #c29e47; background: linear-gradient(#f3c25f, #f8cf6e 2px, #fddd81 5px, #fddd81 calc(100% - 2px), #f6ce6f); box-shadow: inset 0 1px 2px rgba(140, 72, 8, .40); transition-duration: 250ms; }
+[data-look="ribbon2010"] :is(.ribbon, .rb-pop, .sg-menu) :is(.tb-btn:not(.dis):active, .tb-split:active > .tb-btn:not(.dis), .tb-dd:active, .rb-launch:active, .rb-pin:active) { border-color: #c2762b; border-bottom-color: #c29e47; background: linear-gradient(#f3c25f, #f8cf6e 2px, #fddd81 5px, #fddd81 calc(100% - 2px), #f6ce6f); box-shadow: inset 0 1px 2px rgba(140, 72, 8, .40); transition-duration: 250ms; --rb-gold-glow-opacity: .35; }
 [data-look="ribbon2010"] .rb-bar .cmd-search input {
   height: 21px; border-radius: 2px; border: 1px solid #8e8f8f;
   background: color-mix(in srgb, var(--surface) 30%, transparent);
@@ -1186,14 +1192,43 @@
 [data-look="ribbon2010"] .menu .m-sep { margin: 4px 8px 4px 30px; background: #b6babf; }
 [data-look="ribbon2010"] .menu .m-head { font-size: 10px; text-transform: uppercase; letter-spacing: .06em; padding: 8px 8px 3px; color: #5B626C; background: transparent; border: 0; }
 [data-look="ribbon2010"] .menu > .m-item.chk:not(.dis),
-html[data-look="ribbon2010"] .menu.border-menu > .m-item.chk:not(.dis) { color: inherit; background: #fdeeb3; box-shadow: inset 0 0 0 1px #f1c43f; }
+html[data-look="ribbon2010"] .menu.border-menu > .m-item.chk:not(.dis) { color: inherit; background: #fdeeb3; box-shadow: inset 0 0 0 1px #f1c43f; --rb-gold-glow-opacity: .35; }
 [data-look="ribbon2010"] .menu > .m-item.act:not(.dis),
-html[data-look="ribbon2010"] .menu.border-menu > .m-item.chk.act:not(.dis) { color: inherit; background: linear-gradient(#fdf9e8 0%, #fdeeb3 8%, #fde38a 40%, #fde48c 48%, #fdf4c6 78%, #fdfdeb 100%); box-shadow: inset 0 0 0 1px #f1ca58; }
+html[data-look="ribbon2010"] .menu.border-menu > .m-item.chk.act:not(.dis) { color: inherit; background: linear-gradient(#fdf9e8 0%, #fdeeb3 8%, #fde38a 40%, #fde48c 48%, #fdf4c6 78%, #fdfdeb 100%); box-shadow: inset 0 0 0 1px #f1ca58; --rb-gold-glow-opacity: .35; }
 [data-look="ribbon2010"] .menu .m-check { color: #444; }
 [data-look="ribbon2010"] .menu :is(.shape-grid, .style-list, .color-panel, .border-grid, .tbl-grid-pick) { background: transparent; }
-[data-look="ribbon2010"] .menu :is(.shape-grid button:hover, .style-list button:hover, .cp-wide:hover, .border-grid button:hover) { background: linear-gradient(#fdf9e8 0%, #fdeeb3 8%, #fde38a 40%, #fde48c 48%, #fdf4c6 78%, #fdfdeb 100%); border-color: #f1ca58; border-bottom-color: #f6d74b; border-radius: 3px; }
+[data-look="ribbon2010"] .menu :is(.shape-grid button:hover, .style-list button:hover, .cp-wide:hover, .border-grid button:hover) { background: linear-gradient(#fdf9e8 0%, #fdeeb3 8%, #fde38a 40%, #fde48c 48%, #fdf4c6 78%, #fdfdeb 100%); border-color: #f1ca58; border-bottom-color: #f6d74b; border-radius: 3px; --rb-gold-glow-opacity: .35; }
+[data-look="ribbon2010"] .menu .cp-wide:focus-visible { --rb-gold-glow-opacity: .35; }
 [data-look="ribbon2010"] .menu .cp-sw:hover { outline-color: #f1c43f; }
-[data-look="ribbon2010"] .menu .tgp-cells span.on { background: #fdeeb3; border-color: #f1c43f; }
+[data-look="ribbon2010"] .menu .tgp-cells span.on { background: #fdeeb3; border-color: #f1c43f; --rb-gold-glow-opacity: .35; }
+
+/* Gold plates all share a white inner glow. The face rules above opt in to this
+   overlay; at rest the same pseudo-element is transparent, without affecting layout.
+   Menu rows paint their gold outline inside the box, so inset the glow past that rim. */
+[data-look="ribbon2010"] :where(
+  :is(.ribbon, .rb-pop, .sg-menu) :is(.tb-btn, .tb-dd, .rb-launch, .rb-pin),
+  :is(.dlg-sidebar, .tabs.tabs-side) .tabs-side-glass .tabs-head .tab,
+  .menu > .m-item, .menu :is(.shape-grid button, .style-list button, .cp-wide, .border-grid button, .tgp-cells span)
+) {
+  --rb-gold-glow-opacity: 0;
+  --rb-gold-glow-inset: 0px;
+}
+[data-look="ribbon2010"] :where(
+  :is(.ribbon, .rb-pop, .sg-menu) :is(.tb-btn, .tb-dd),
+  .menu > .m-item, .menu :is(.shape-grid button, .style-list button, .cp-wide, .border-grid button, .tgp-cells span)
+) { position: relative; }
+/* The side rows are real list items; leave top tabs and absolute ribbon launch/pin controls alone. */
+[data-look="ribbon2010"] :is(.dlg.dlg-sidebar, .tabs.tabs-side) .tabs-side-glass .tabs-head .tab { position: relative; }
+[data-look="ribbon2010"] .menu > .m-item { --rb-gold-glow-inset: 1px; }
+[data-look="ribbon2010"] :is(
+  :is(.ribbon, .rb-pop, .sg-menu) :is(.tb-btn, .tb-dd, .rb-launch, .rb-pin),
+  :is(.dlg.dlg-sidebar, .tabs.tabs-side) .tabs-side-glass .tabs-head .tab,
+  .menu > .m-item, .menu :is(.shape-grid button, .style-list button, .cp-wide, .border-grid button, .tgp-cells span)
+)::after {
+  content: ""; position: absolute; inset: var(--rb-gold-glow-inset);
+  border-radius: inherit; background: none; box-shadow: var(--rb-gold-inner-glow);
+  opacity: var(--rb-gold-glow-opacity); z-index: 1; pointer-events: none; transition: none;
+}
 
 
 /* Ribbon Golden Gate. A copy of the Ribbon 2010 window, buttons, scroll bars, menus and type, under its own data-look. The Ribbon 2010 rules above are left as they are. The macOS faces are restated after this copy. */
@@ -5053,41 +5088,102 @@ body:is(.vscode-dark, .vscode-high-contrast) [data-look="vscodegg"] {
   background: var(--gg-down); outline: none;
 }
 
-/* The cream box with a navy edge is the view button: a 6px gray plate.
-   Menus keep their own highlight; these are the lists, galleries and status buttons that still used the old box. */
-:is([data-look="goldengate"], [data-look="goldengatedark"], [data-look="vscodegg"]) :is(
+/* List and picker states, separate from the Ribbon command buttons, actual menu items,
+   native controls and document content. Derived from 7.css gui/_aerolist.scss (MIT):
+   the Aero list's blue faces and rims; Golden Gate uses the Document Map's gray plates. */
+[data-look="ribbon2010"], [data-look="win7"] {
+  --list-radius: 3px;
+  --list-hot: linear-gradient(to bottom, #fafbfd, #ebf3fd); --list-hot-line: #b8d6fb;
+  --list-on: linear-gradient(to bottom, #dcebfc, #c1dbfc); --list-on-line: rgba(125,162,206,.5);
+  --list-down: var(--list-on); --list-down-line: var(--list-on-line);
+}
+[data-look="goldengate"], [data-look="goldengatedark"], [data-look="vscodegg"] {
+  --list-radius: 6px;
+  --list-hot: var(--gg-hover); --list-hot-line: transparent;
+  --list-on: var(--gg-on); --list-on-line: transparent;
+  --list-down: var(--gg-down); --list-down-line: transparent;
+}
+/* Classic 7's Options is a list, not a horizontal tab strip. Keep Ribbon 2010's gold
+   Options rows out of this rule; no tab face overlays or size changes on hover. */
+[data-look="win7"] .dlg.dlg-sidebar .tabs-side-glass .tabs-head .tab {
+  border: 1px solid transparent; border-radius: var(--list-radius); transition: none;
+}
+[data-look="win7"] .dlg.dlg-sidebar .tabs-head .tab::before,
+[data-look="win7"] .dlg.dlg-sidebar .tabs-head .tab::after { content: none; }
+:is([data-look="ribbon2010"], [data-look="win7"], [data-look="goldengate"], [data-look="goldengatedark"], [data-look="vscodegg"]) :is(
   .dm-item, .sf-item, .clip-it, .cb-item, .search-hit, .tp-link.th-word,
-  .shape-grid button, .style-list button, .cp-wide, .border-grid button,
-  .sb-zoom-btn, .sb-zoom-pct, .sb-docstatus, .sb-cell.act,
-  .floatbar .fb-title button, .lay-it, .dsn-it, .sa-cell, .sa-cat, .scheme-it,
-  .ph-content .ph-ico, .ctype-b, .fc-preset, .fc-bb, .help-fn, .fb-btns button,
-  .vb-ide-menu-btn, .vb-ide-list li, .bd-preview .bd-btn
+  .hl-kind, .bd-setting button, .preset-grid button, .bd-preview .bd-btn,
+  .dlg.dlg-sidebar .tab:where([data-look="win7"] *),
+  :is(.shape-grid button, .style-list button, .cp-wide, .border-grid button):is(:not(.menu *), :where([data-look="win7"] *)),
+  .listbox .li, .list-box .li, .hist-list button, .vb-ide-list li,
+  .vb-ide-complete-item, .vb-ide-current, .vb-ide-menu-btn, .acl div, .af-panel .af-it, .af-item,
+  .sym-grid button, .sym-recent button, .lay-it, .dsn-it, .sa-cell, .sa-cat, .scheme-it,
+  .ph-content .ph-ico, .ctype-b, .cw-type, .cw-sub, .ct-subs button, .bd-styles button,
+  .fc-line, .fc-preset, .fc-bb, .help-fn, .fb-btns button, .namebox button,
+  .ms-tile, .ms-rule-row, .ms-cell-strip-controls button, .tb-more,
+  .floatbar .fb-title button, .sb-zoom-btn, .sb-zoom-pct, .sb-docstatus,
+  .sb-cell.act, .sb-zoom .zs-step, .sb-zoom .zs-pct, .statusbar .sb-pane,
+  .statusbar .sb-group .tb-btn, .sb-zoom .tb-btn, .viewbar .tb-btn
 ) {
-  border-radius: 6px; transition: none;
+  border-radius: var(--list-radius);
+  transition: none;
+  /* Reserve the rim on otherwise borderless Aero rows so selection does not move text. */
+  &:where([data-look="ribbon2010"] *, [data-look="win7"] *):where(
+    .tp-link.th-word, .listbox .li, .list-box .li, .hist-list button, .vb-ide-list li,
+    .vb-ide-complete-item, .vb-ide-current, .acl div, .af-panel .af-it, .af-item,
+    .cw-type, .tb-more, .ms-cell-strip-controls button
+  ) { border: 1px solid transparent; }
+  &:not(:disabled, .dis, [aria-disabled="true"], :where(.sb-zoom-pct:focus)):hover {
+    background: var(--list-hot); border-color: transparent;
+    box-shadow: none; color: var(--ink);
+    &:where([data-look="ribbon2010"] *, [data-look="win7"] *) {
+      border: 1px solid var(--list-hot-line);
+    }
+  }
+  &:not(:disabled, .dis, [aria-disabled="true"]):is(.on, [aria-selected="true"], [aria-pressed="true"], .vb-ide-current, :where(.af-it.act, .af-item.act, .tb-more.open)) {
+    background: var(--list-on); border-color: transparent;
+    box-shadow: none; color: var(--ink);
+    &:where([data-look="ribbon2010"] *, [data-look="win7"] *) {
+      border: 1px solid var(--list-on-line);
+    }
+  }
+  &:not(:disabled, .dis, [aria-disabled="true"], :where(.sb-zoom-pct:focus)):active {
+    background: var(--list-down); border-color: transparent;
+    box-shadow: none; color: var(--ink);
+    &:where([data-look="ribbon2010"] *, [data-look="win7"] *) {
+      border: 1px solid var(--list-down-line);
+    }
+  }
 }
-:is([data-look="goldengate"], [data-look="goldengatedark"], [data-look="vscodegg"]) .docmap .dm-item { margin: 1px 6px; }
-:is([data-look="goldengate"], [data-look="goldengatedark"], [data-look="vscodegg"]) :is(
-  .dm-item:hover, .sf-item:hover, .clip-it:hover, .cb-item:hover, .search-hit:hover, .tp-link.th-word:hover,
-  .shape-grid button:hover, .style-list button:hover, .cp-wide:hover, .border-grid button:hover,
-  .sb-zoom-btn:hover, .sb-zoom-pct:hover, .sb-docstatus:hover, .sb-cell.act:hover,
-  .floatbar .fb-title button:hover, .lay-it:hover, .dsn-it:hover, .sa-cell:hover, .sa-cat:hover, .scheme-it:hover,
-  .ph-content .ph-ico:hover, .ctype-b:hover, .fc-preset:hover:not(:disabled), .fc-bb:hover:not(:disabled),
-  .help-fn:hover, .fb-btns button:hover:not(:disabled), .vb-ide-menu-btn:hover
-) {
-  border-color: transparent; outline: none; background: var(--gg-hover); box-shadow: none;
+
+/* Status cells normally have only a right divider. Reserve the other three sides
+   and compensate the padding/line height so the Aero rim never moves the label. */
+:is([data-look="ribbon2010"], [data-look="win7"]) .statusbar > .sb-cell.act {
+  border-block: 1px solid transparent; border-left: 1px solid transparent;
+  padding-left: 7px; line-height: 14px;
 }
-:is([data-look="goldengate"], [data-look="goldengatedark"], [data-look="vscodegg"]) :is(
-  .dm-item.on, .dm-item.on:hover, .sf-item.on, .sf-item.on:hover,
-  .lay-it.on, .lay-it.on:hover, .dsn-it.on, .dsn-it.on:hover,
-  .bd-preview .bd-btn.on, .vb-ide-list li.on, .vb-ide-current, .vb-ide-grid tr.on td
-) {
-  border-color: transparent; outline: none; background: var(--gg-on); box-shadow: none; color: inherit;
+:is([data-look="ribbon2010"], [data-look="win7"]) .statusbar > .sb-cell.act.flag { padding-left: 4px; }
+:is([data-look="ribbon2010"], [data-look="win7"]) .sb-status-list > .sb-cell.act { border: 1px solid transparent; }
+:is([data-look="ribbon2010"], [data-look="win7"], [data-look="goldengate"], [data-look="goldengatedark"], [data-look="vscodegg"]) .docmap .dm-item { margin: 1px 6px; }
+:is([data-look="ribbon2010"], [data-look="win7"]) .leftpane .lp-close { border: 1px solid transparent; border-radius: var(--list-radius); }
+:is([data-look="ribbon2010"], [data-look="win7"]) .leftpane .lp-close:hover { background: var(--list-hot); outline: none; border-color: var(--list-hot-line); box-shadow: none; }
+:is([data-look="ribbon2010"], [data-look="win7"]) .leftpane .lp-close:active { background: var(--list-down); border-color: var(--list-down-line); box-shadow: none; }
+/* The scheme thumbnails have an old external hover outline, not a border.
+   Keep the hover inside the item; keyboard focus remains visible. */
+:is([data-look="ribbon2010"], [data-look="win7"], [data-look="goldengate"], [data-look="goldengatedark"], [data-look="vscodegg"]) .scheme-it:hover:not(:focus-visible) { outline: none; }
+:is([data-look="ribbon2010"], [data-look="win7"], [data-look="goldengate"], [data-look="goldengatedark"], [data-look="vscodegg"]) .list-box .li.on .li-num { color: var(--ink-5); }
+/* Tables paint the highlight as a continuous row, rather than restarting its rim for each cell. */
+:is([data-look="ribbon2010"], [data-look="win7"], [data-look="goldengate"], [data-look="goldengatedark"], [data-look="vscodegg"]) :is(.cz-cmds, .find-res, .fr-table, .vb-ide-grid) tr.on {
+  background: var(--list-on); box-shadow: none;
 }
-:is([data-look="goldengate"], [data-look="goldengatedark"], [data-look="vscodegg"]) :is(
-  .dm-item:active, .dm-item.on:active, .sf-item:active, .lay-it:active, .dsn-it:active
-) {
-  background: var(--gg-down); border-color: transparent; box-shadow: none;
+:is([data-look="ribbon2010"], [data-look="win7"]) :is(.cz-cmds, .find-res, .fr-table, .vb-ide-grid) tr.on {
+  border: 1px solid var(--list-on-line);
 }
+:is([data-look="ribbon2010"], [data-look="win7"], [data-look="goldengate"], [data-look="goldengatedark"], [data-look="vscodegg"]) :is(.cz-cmds, .find-res, .fr-table, .vb-ide-grid) tr.on td {
+  background: transparent; color: var(--ink);
+}
+:is([data-look="ribbon2010"], [data-look="win7"], [data-look="goldengate"], [data-look="goldengatedark"], [data-look="vscodegg"]) .citation-list option:nth-child(even):not(:checked) { background: var(--row-line); }
+
 /* Inputs and buttons stay Regular. Window titles and headings keep their own weight.
    The selected tab, and the selected page in a sidebar, are Bold. */
 :is([data-look="goldengate"], [data-look="goldengatedark"], [data-look="vscodegg"]) :is(button, input) {

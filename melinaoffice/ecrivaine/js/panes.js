@@ -586,7 +586,7 @@
       const coll = DM.collapsed.has(x.p.id);
       const tog = h('span', { class: 'dm-tog', text: hasKids ? (coll ? '+' : '−') : '' });
       /* the heading's own text, not translated */
-      const it = h('div', { class: 'dm-item', 'data-pid': x.p.id, style: `padding-left:${4 + (x.lv - 1) * 12}px`, translate: 'no' }, tog, h('span', null, document.createTextNode(D.plainText(x.p).trim() || L.t('(blank)'))));
+      const it = h('div', { class: 'dm-item', 'data-pid': x.p.id, style: `padding-left:${6 + (x.lv - 1) * 12}px`, translate: 'no' }, tog, h('span', null, document.createTextNode(D.plainText(x.p).trim() || L.t('(blank)'))));
       it.title = D.plainText(x.p);
       tog.addEventListener('click', (e) => { e.stopPropagation(); if (coll) DM.collapsed.delete(x.p.id); else DM.collapsed.add(x.p.id); DM.render(); });
       it.addEventListener('click', () => { A().gotoPos(D.pos(x.p, 0)); const f = LY.fragFor(x.p, 0); if (f) f.scrollIntoView({ block: 'start' }); });
