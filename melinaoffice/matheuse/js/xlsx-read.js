@@ -1338,12 +1338,14 @@
     if (/macroEnabled/i.test((await pkg.text('[Content_Types].xml')) || '')) wb.macroEnabled = true;
     const customXml = Array.from(zip.keys()).filter((k) => /^customXml\//.test(k));
     if (customXml.length) { wb.extra.customXml = []; for (const k of customXml) wb.extra.customXml.push({ name: k, bytes: await pkg.bytes(k) }); }
-    if (L.macros) L.macros.adopt(wb);
+    if (L.macros) await L.macros.adopt(wb);
     if (zip.repaired) wb.repaired = true;
     /* active sheet must be visible */
     if (!wb.sheets.length) wb.addSheet('Sheet1');
     if (wb.active >= wb.sheets.length || wb.active < 0) wb.active = 0;
     if (wb.sheets[wb.active].state !== 'visible') wb.active = Math.max(0, wb.sheets.findIndex((s) => s.state === 'visible'));
+    L.sheetObjects.bindControlValues(wb);
+    await L.sheetObjects.loadActiveX(wb);
     wb.extra.keepValues = L.preserve.values(wb);
     wb.extra.inUse = L.preserve.inUse(wb);
     L.pivots.read(wb);

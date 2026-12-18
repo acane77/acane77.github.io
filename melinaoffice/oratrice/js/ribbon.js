@@ -70,6 +70,10 @@
         { label: 'Zoom', items: [{ cmd: 'zoomDlg', size: 'large', label: 'Zoom' }, { cmd: 'zoomFit', size: 'large', label: 'Fit to Window' }, { make: () => A().parts.zoom({ width: 64, id: 'rb-zoom' }) }] },
         { label: 'Color/Grayscale', items: ['viewColor', 'viewGray', 'viewBW'] },
       ] },
+      { id: 'developer', label: 'Developer', groups: [
+        { label: 'Code', items: ['vbIde', 'macros', 'newUserForm', 'importFormProject', 'openFormProject'] },
+        { label: 'Controls', items: ['insertSlideActiveX', 'editActiveXControl', 'slideControlEvents', 'slideControlAction'] },
+      ] },
     ],
     contextual: [
       { id: 'master', set: 'Slide Master', open: true, when: ctx('master'), tabs: [

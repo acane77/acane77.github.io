@@ -303,6 +303,75 @@
   C('insertBreak', { label: '&Break...', enabled: canEdit, run: dlg('breakDlg') });
   C('pageNumbers', { label: 'Page N&umbers...', enabled: canEdit, run: dlg('pageNumbers') });
   C('dateTime', { label: 'Date and &Time...', icon: 'date', enabled: canEdit, run: dlg('dateTime') });
+  const canDesignFormField = () => canEdit() && !L.fields.formFillOnly();
+  C('wordControlDesignMode',{label:'Design Mode',icon:'options',enabled:canDesignFormField,
+    checked:()=>VO.vbForms.designMode(doc()),run:()=>{
+      VO.vbForms.toggleDesignMode(doc());LY.render();E.restoreDom(true);ui.refresh();
+    }});
+  for(const [type,id,label,icon] of [['text','insertFormText','Text Form Field','textBox'],['checkbox','insertFormCheck','Check Box Form Field','field'],['dropdown','insertFormList','Drop-Down Form Field','field']]){
+    C(id,{label:L.N(label),icon,enabled:canDesignFormField,run:()=>E.edit(L.N('Insert Form Control'),()=>O.insertFormField(E.deleteSelection(),type))});
+  }
+  for(const [type,id,label] of [
+    ['text','insertContentText','Plain Text Content Control'],['checkbox','insertContentCheck','Check Box Content Control'],
+    ['date','insertContentDate','Date Picker Content Control'],['dropDownList','insertContentList','Drop-Down List Content Control'],
+    ['comboBox','insertContentCombo','Combo Box Content Control'],
+  ])C(id,{label:L.N(label),icon:'field',enabled:canDesignFormField,
+    run:()=>E.edit(L.N('Insert Content Control'),()=>L.preserve.insertControl(E.deleteSelection(),type,L.t(label)))});
+  C('insertWordActiveX',{label:'Insert ActiveX Control...',icon:'field',enabled:canDesignFormField,run:()=>{
+    const owner=doc();
+    return VO.vbForms.chooseEmbedded(type=>{
+      if(doc()!==owner||!canDesignFormField())return false;
+      E.edit(L.N('Insert Form Control'),()=>{
+        const names=L.nativeMacros.controlProcedureNames(owner,owner);
+        for(const story of D.stories(owner))D.walk(story,p=>{for(const it of p.runs||[])if(it.keep?.activeX)names.push(it.keep.activeX.name);});
+        const control=L.legacy.vba.newEmbeddedControl(type,names),pos=E.deleteSelection(),p=D.touch(pos.p);
+        let index=D.splitAt(p,pos.o);
+        while(p.runs[index]?.t==='sdte')index++;
+        p.runs.splice(index,0,D.item('raw',{label:control.name,keep:{activeX:control}}));
+        return D.pos(p,pos.o+1);
+      });
+    });
+  }});
+  function chooseWordActiveX(title,action){
+    const owner=doc(),controls=[];
+    for(const story of D.stories(owner))D.walk(story,p=>{for(const item of p.runs||[])if(item.keep?.activeX)controls.push({p,item,control:item.keep.activeX});});
+    if(!controls.length)return L.ui.msg(L.t('Insert an ActiveX control first.'));
+    const select=L.h('select',{'aria-label':L.t('Control')},...controls.map(({control},i)=>L.h('option',{value:i,text:control.name,translate:'no'})));
+    return L.ui.dialog({title,body:select,buttons:[
+      {label:'OK',primary:true,onClick:()=>{
+        if(doc()!==owner||!canDesignFormField())return false;
+        queueMicrotask(()=>action(owner,controls[+select.value]));
+      }},{label:'Cancel',cancel:true},
+    ]});
+  }
+  C('wordActiveXEvents',{label:'Control Events...',icon:'macros',enabled:canDesignFormField,run:()=>
+    chooseWordActiveX(L.t('Control Events'),(owner,{control})=>L.nativeMacros.controlEvents(owner,owner,control,doc))});
+  C('wordContentControlEvents',{label:'Content Control Events...',icon:'macros',enabled:canDesignFormField,run:()=>L.nativeMacros.contentControlEvents(doc(),doc)});
+  C('wordContentControlProperties',{label:'Content Control Properties...',icon:'options',enabled:()=>canDesignFormField()&&!!doc().keep?.controls,run:()=>L.preserve.controlProperties()});
+  C('wordRemoveContentControl',{label:'Remove Content Control',icon:'delete',enabled:()=>canDesignFormField()&&!!L.preserve.controlAt(E.sel?.f),run:()=>L.preserve.removeSelectedControl()});
+  C('wordActiveXProperties',{label:'Control Properties...',icon:'options',enabled:canDesignFormField,run:()=>
+    chooseWordActiveX(L.t('Control Properties'),(owner,{p,item,control})=>VO.vbForms.editEmbedded(control,(edits,name)=>{
+      if(doc()!==owner||!canDesignFormField()||!p.runs.includes(item)||item.keep.activeX!==control)return false;
+      const fragment=item.keep.opaque?.fragment,v=L.legacy.vba;
+      if(control.created)v.validateEmbeddedControl(control,edits);
+      else if(fragment)v.patchEmbeddedControl(L.opc.package(fragment.source),fragment.part,control.relId,control.name,edits);
+      else return false;
+      const records=L.nativeMacros.renameEmbeddedControl(owner,owner,control,name);
+      const peers=L.preserve.embeddedOptionPeers(owner,p,item,edits);
+      E.edit(L.N('Edit Control'),()=>{
+        D.touch(p);
+        if(item.t==='img'){
+          if(edits.Width!=null)item.w=edits.Width/20;
+          if(edits.Height!=null)item.h=edits.Height/20;
+        }
+        item.keep={...item.keep,activeX:{...control,name,properties:{...control.properties,Name:name},edits,renamed:control.renamed||name!==control.name}};
+        L.preserve.applyEmbeddedOptionPeers(peers);
+        if(records){D.touchKey(owner,'macros');owner.macros=records;}
+        return E.sel;
+      });
+      if(records)L.nativeMacros.invalidateProject(owner);
+    },{geometry:true}))});
+  C('editFormControl',{label:'Control Editor...',icon:'options',enabled:()=>canDesignFormField()&&D.fields(doc()).some(f=>['checkbox','text','dropdown'].includes(f.it.ff?.type)),run:()=>L.fields.controlEditor()});
   C('insertField', { label: '&Field...', enabled: canEdit, run: dlg('field') });
   C('insertSymbol', { label: '&Symbol...', icon: 'symbol', enabled: canEdit, run: dlg('symbol') });
   C('insertEquation', { label: '&Equation...', icon: 'equation', tip: 'Insert Equation', enabled: canEdit, run: dlg('equation') });

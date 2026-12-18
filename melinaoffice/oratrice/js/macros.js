@@ -1,5 +1,5 @@
 /* Oratrice macros: VB6 source stored in the presentation, compiled together so they can call each other.
-   Office VBA (vbaProject.bin) is a different thing and stays unread. */
+   Native VBA projects use the shared native codec; legacy macro XML remains readable. */
 (function () {
   'use strict';
   const L = window.L;
@@ -62,6 +62,7 @@
     return identifierEnd(s, 0) === s.length;
   }
   function find(d, name) {
+    if (L.nativeMacros.native(d)) return L.nativeMacros.find(d, name);
     const t = String(name || '').toLowerCase();
     return list(d).find((m) => m.name.toLowerCase() === t) || null;
   }
@@ -121,6 +122,7 @@
   function relKind(type, kind) { return new RegExp('/' + kind + '$').test(type || ''); }
 
   function adopt(d) {
+    if (L.nativeMacros.native(d)) return L.nativeMacros.adopt(d);
     if (!d.macros) d.macros = [];
     const pkg = d.pkg;
     if (!pkg || !pkg.main) return;
@@ -162,7 +164,8 @@
     const slash = fallback.lastIndexOf('/'), dot = fallback.lastIndexOf('.');
     return writer.name(fallback.slice(0, Math.max(0, slash)), fallback.slice(slash + 1, dot).replace(/\d+$/, ''), fallback.slice(dot + 1));
   }
-  function finish(d, pack) {
+  function finish(d, pack, format) {
+    if (L.nativeMacros.native(d)) return L.nativeMacros.finish(d, pack, "ppt/presentation.xml", format);
     const writer = pack.writer;
     const macros = list(d);
     const kept = d.keep && d.keep.vibeMacros;
@@ -227,7 +230,17 @@
     if (meta && meta.store === 'all') return allCommit(name, source, meta);
     const d = pres();
     if (!d) return false;
+    if (L.nativeMacros.native(d) || !list(d).length) {
+      if (!L.nativeMacros.editable(d, name)) return false;
+      let record;
+      try { record = L.nativeMacros.record(d, name, source); } catch (e) { L.ui?.msg(e.message, {icon: 'error'}); return false; }
+      return change('Save Macro', next => {
+        const i = next.findIndex(m => m.moduleName === record.moduleName);
+        if (i >= 0) next[i] = record; else next.push(record);
+      });
+    }
     const existing = find(d, name);
+    if (!existing) return false;
     const created = (meta && meta.created) || (existing && existing.created) || today();
     const who = (meta && meta.author) || (existing && existing.author) || author();
     return change('Save Macro', (next) => {
@@ -237,17 +250,25 @@
     });
   }
   function remove(name) {
+    if (L.nativeMacros.native(pres())) return L.nativeMacros.remove(pres(), name, change);
     return change('Delete Macro', (next) => {
       const i = next.findIndex((m) => m.name.toLowerCase() === String(name).toLowerCase());
       if (i >= 0) next.splice(i, 1);
     });
   }
 
-  async function sync() {
+  async function sync(authorized = false) {
     const d = pres();
     const macros = list(d);
     const sig = d ? signature(d) : '';
-    if (d === loadedPres && sig === loadedSig) return;
+    L.nativeMacros.invalidateProject(d);
+    if (L.nativeMacros.native(d)) {
+      ++ticket; loadedPres = null; loadedSig = ''; loadError = null;
+      return; // native projects initialize only on explicit authorized Run
+    }
+    const activeHost=L.vb?.current?.();
+    if(!L.nativeMacros.parkProject(activeHost))return;
+    if (d === loadedPres && sig === loadedSig && (!macros.length || activeHost?.macroMachine)) return;
     const n = ++ticket;
     if (!macros.length) {
       const host = L.vb && L.vb.current && L.vb.current();
@@ -264,7 +285,7 @@
     try {
       const host = await L.vb.session();
       if (n !== ticket) return;
-      await host.loadMacros(macros);
+      await host.loadMacros(L.nativeMacros.native(d) ? L.nativeMacros.runtime(d) : macros);
       if (n !== ticket) return;
       loadedPres = d; loadedSig = sig; loadError = null;
     } catch (e) {
@@ -280,12 +301,16 @@
       if (!L.vb || !L.vb.runDraft) throw new Error(L.t('The VB runtime is not running'));
       return L.vb.runDraft(allList(), name);
     }
-    await sync();
+    const d = pres();
+    if (L.nativeMacros.native(d)) return L.nativeMacros.runProject(d,pres,name);
+    await sync(true);
+    if (pres() !== d) return;
     if (loadError) throw loadError;
     if (!L.vb || !L.vb.runSaved) throw new Error(L.t('The VB runtime is not running'));
     return L.vb.runSaved(name);
   }
   function draftModules(name, source, store) {
+    if (store !== 'all' && L.nativeMacros.nativeDraft(pres())) return L.nativeMacros.runtime(pres(), name, source);
     const pool = store === 'all' ? allList() : list(pres());
     const others = pool.filter((m) => m.name.toLowerCase() !== String(name).toLowerCase());
     others.push({ name: name, source: source });
@@ -293,6 +318,8 @@
   }
   async function runDraft(name, source, store) {
     if (!L.vb || !L.vb.runDraft) throw new Error(L.t('The VB runtime is not running'));
+    const d = pres();
+    if (store !== 'all' && L.nativeMacros.nativeDraft(d) && !await L.nativeMacros.authorize(d, pres)) return;
     return L.vb.runDraft(draftModules(name, source, store), name);
   }
   function openEditor(macro) {
@@ -300,6 +327,10 @@
   }
 
   L.macros = {
+    projectDocument: pres,
+    projectDocumentTitle: () => L.app?.fileName || '',
+    applyProject: (d,token,records) => L.nativeMacros.applyProject(d,token,records,pres,change),
+
     adopt: adopt,
     ownsRel: ownsRel,
     finish: finish,
@@ -317,7 +348,13 @@
   };
   L.macroHost = {
     enabled: true,
-    names: (location) => (location === 'all' ? allList() : list(pres())).map((m) => m.name),
+    canMigrate: location => location === 'document' && L.nativeMacros.canMigrate(pres()),
+    migrate: () => L.nativeMacros.migrate(pres(), pres, change),
+    status: location => location === 'all' ? '' : L.nativeMacros.status(pres()),
+    can: (action, name, location) => location === 'all' || (!L.nativeMacros.native(pres()) && action !== 'create') ||
+      (action === 'create' ? L.nativeMacros.editable(pres(), name) : action === 'edit' ? L.nativeMacros.editable(pres(), name) :
+        action === 'del' ? !!L.nativeMacros.deletion(pres(), name) : true),
+    names: (location) => (location === 'all' ? allList().map(m => m.name) : L.nativeMacros.native(pres()) ? L.nativeMacros.names(pres()) : list(pres()).map(m => m.name)),
     describe: describe,
     run: run,
     edit: (name, location) => {

@@ -309,6 +309,9 @@
     ui.openMenu([
       { label: '&Lines', icon: 'line', sub: ['drawLine', 'drawArrow', 'drawDblArrow'] },
       ...[['Basic Shapes', '&Basic Shapes', 'autoshapes'], ['Block Arrows', '&Block Arrows', 'arrowStyle'], ['Flowchart', '&Flowchart', 'diagram'], ['Stars and Banners', '&Stars and Banners', 'animation'], ['Callouts', '&Callouts', 'comment']].map(([g, label, icon]) => ({ label, icon, sub: [grid(L.geom.MENU[g])] })),
+      { label: '&Controls', icon: 'field', sub: ['insertFormText','insertFormCheck','insertFormList','editFormControl','-',
+        {label:'Content Controls',sub:['insertContentText','insertContentCheck','insertContentDate','insertContentList','insertContentCombo','wordContentControlProperties','wordContentControlEvents','wordRemoveContentControl']},
+        'insertWordActiveX','wordControlDesignMode','wordActiveXProperties','wordActiveXEvents','-','newUserForm','importFormProject','openFormProject'] },
       '-', { label: '&More AutoShapes...', icon: 'clipart', run: () => L.panes && L.panes.task.show('clipart') },
     ], { left: r.left, bottom: r.bottom }, { selectFirst: !at });
   };
@@ -902,6 +905,7 @@
     opts = opts || {};
     ui.dragCancel();
     if (opts.newWindow || A.cur < 0) { stash(); A.docs.push(null); A.cur = A.docs.length - 1; }
+    else if(D.doc!==d)L.nativeMacros?.invalidateProject(D.doc,true);
     if (LY.hfEdit) { LY.hfEdit = null; LY.root.classList.remove('hfmode'); }
     E.clearObjSel();
     D.doc = d;
@@ -954,6 +958,7 @@
   /** close the current document (asking to save); false when the user cancels */
   A.closeDocument = async function () {
     if (!(await confirmDiscard())) return false;
+    L.nativeMacros?.invalidateProject(doc(),true);
     if (A.docs.length <= 1) {
       if (window.VO && VO.host.kind === 'vscode') return 'tab';
       A.docs = []; A.cur = -1; A.untitled++; A.loadDoc(blank(), 'Document' + A.untitled); return true;
@@ -1062,7 +1067,7 @@
     return d;
   };
   A.save = async function () {
-    if (!A.saved) return A.saveAs();
+    if (!A.saved || L.nativeMacros.preferred(doc(),A.fileType,'docx') !== A.fileType) return A.saveAs();
     return A.exportAs(A.fileType || 'docx', A.fileName, undefined, { browser: true });
   };
   A.saveAs = function (download = false) {
@@ -1443,7 +1448,7 @@
       if (bib) items.push(...L.bibliography.contextMenu(bib));
     }
     const control = L.preserve.controlAt(E.sel && E.sel.f);
-    if (control && !control.control.converted && ['date', 'dropDownList', 'comboBox', 'checkbox'].includes(control.control.type)) items.push({ label: 'Content Control &Value...', run: () => L.preserve.controlDialog(control) }, '-');
+    if (L.fields.formInteraction() && L.preserve.canSetControlValue(control)) items.push({ label: 'Content Control &Value...', run: () => L.preserve.controlDialog(control) }, '-');
     if (L.review && L.review.revisionAt && L.review.revisionAt()) items.push('acceptChange', 'rejectChange', '-');
     const cm = L.review && L.review.commentAt && L.review.commentAt();
     if (cm) items.push({ label: '&Edit Comment', run: () => L.review.editComment(cm) }, { label: 'Delete Co&mment', run: () => L.review.deleteComment(cm) }, '-');
@@ -1782,10 +1787,10 @@
       /* a Markdown document's unsaved version is Markdown too, so recovering it loses nothing */
       async snapshot(d) {
         const t = winOf(d).fileType;
-        if (VO.web && t === 'md' && L.mdio?.newPictures(d)) return L.mdio.writeZip(d, winOf(d).fileName);
-        if (t === 'md' && L.mdio) return new Blob([L.mdio.write(d).text], { type: 'text/markdown' });
-        if (t === 'mdzip' && L.mdio) return L.mdio.writeZip(d, winOf(d).fileName);
-        const format = L.opc.formats[t] ? t : d.ooxmlFormat || 'docx';
+        if (!L.nativeMacros.modules(d).length && VO.web && t === 'md' && L.mdio?.newPictures(d)) return L.mdio.writeZip(d, winOf(d).fileName);
+        if (!L.nativeMacros.modules(d).length && t === 'md' && L.mdio) return new Blob([L.mdio.write(d).text], { type: 'text/markdown' });
+        if (!L.nativeMacros.modules(d).length && t === 'mdzip' && L.mdio) return L.mdio.writeZip(d, winOf(d).fileName);
+        const format = L.nativeMacros.preferred(d,L.opc.formats[t] ? t : d.ooxmlFormat || 'docx','docx');
         const blob = await L.docx.write(d, { stats: A.docStats(), format });
         return d.openPassword && L.officeCrypto ? new Blob([await L.officeCrypto.encrypt(new Uint8Array(await blob.arrayBuffer()), d.openPassword)], { type: blob.type }) : blob;
       },
@@ -1793,7 +1798,8 @@
         const w = winOf(d);
         const ext = { md: '.md', mdzip: '.zip' }[w.fileType] || '.' + (L.opc.formats[w.fileType] ? w.fileType : d.ooxmlFormat || 'docx');
         const base = w.fileName || 'Document';
-        const draftName = VO.web && w.fileType === 'md' && L.mdio?.newPictures(d) ? base + '.zip' : undefined;
+        const nativeType = L.nativeMacros.preferred(d,w.fileType,'docx');
+        const draftName = nativeType !== w.fileType ? base + '.' + nativeType : VO.web && w.fileType === 'md' && L.mdio?.newPictures(d) ? base + '.zip' : undefined;
         return { name: base + ext, draftName, lossState: L.opc.lossState(d) };
       },
       isDirty: (d) => !!(d && d.dirty),

@@ -44,6 +44,8 @@ StoryRanges get StoryRanges
 Styles get Styles
 Bookmarks get Bookmarks
 Fields get Fields
+FormFields get FormFields
+ContentControls get ContentControls
 Hyperlinks get Hyperlinks
 Comments get Comments
 Footnotes get Footnotes
@@ -771,16 +773,38 @@ Item call Range ([Index])
 # ListTemplate gap G-ENGINE
 # ListLevels gap G-ENGINE
 # ListLevel gap G-ENGINE
-# ContentControls gap G-ENGINE
+# ContentControls collection gap G-ENGINE
+Item call ContentControl ([Index])
 # ContentControl gap G-ENGINE
+ID get
+Title rw
+Tag rw
+Type get
+Range get Range
+Checked rw
+LockContents rw
+LockContentControl rw
 # XMLNodes gap G-ENGINE
 # XMLNode gap G-ENGINE
 # CustomXMLParts gap G-ENGINE
 # CustomXMLPart gap G-ENGINE
-# FormFields gap G-ENGINE
+# FormFields collection gap G-ENGINE
+Item call FormField ([Index])
 # FormField gap G-ENGINE
+Name get
+Result rw
+Enabled rw
+EntryMacro rw
+ExitMacro rw
+Type get
+CheckBox get CheckBox
+DropDown get DropDown
 # CheckBox gap G-ENGINE
+Valid get
+Value rw
 # DropDown gap G-ENGINE
+Valid get
+Value rw
 # TextInput gap G-ENGINE
 # Frames gap G-ENGINE
 # Frame gap G-ENGINE
@@ -1027,6 +1051,7 @@ SelectedItems get
       obj.Application = dom.Application;
       obj.Parent = dom.Application;
       const rec = session.intern(obj, name);
+      rec.namedGap=t.gap;
       return { ok: true, kind: 'handle', handle: rec.handle, type: name };
     };
     session.exec = function (req) {
@@ -1034,6 +1059,7 @@ SelectedItems get
       const op = req && req.op;
       const rec = byId.get(req && req.handle);
       if (!rec) return fail('handle', req && req.member, 'Unknown handle');
+      if(rec.namedGap&&!['Application','Parent','Creator'].includes(req.member))return fail(rec.namedGap,op==='item'?'Item':req.member);
       try {
         if (op === 'item') {
           const desc = describe(rec.type, 'Item');

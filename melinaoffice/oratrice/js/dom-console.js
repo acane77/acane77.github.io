@@ -825,7 +825,7 @@
       } finally { asking = false; }
     }
     function legalName(next) {
-      return !next || !!(L.macros && L.macros.vbIdentifier && L.macros.vbIdentifier(next.name));
+      return !next || !!(L.macros && L.macros.vbIdentifier && (L.macros.vbIdentifier(next.name) || (next.moduleName && /^[\w\u0080-\uffff]+\.[\w\u0080-\uffff]+$/.test(next.name))));
     }
     async function rejectName(next) {
       if (legalName(next) || rejecting) return false;

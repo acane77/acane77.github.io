@@ -120,7 +120,7 @@
       const size = type === 1 ? 0 : ed.getUint32(120, true) + (version === 4 ? ed.getUint32(124, true) * 4294967296 : 0);
       entries.push({ id, name, type, size, valid, start: ed.getUint32(116, true),
         left: ed.getUint32(68, true), right: ed.getUint32(72, true), child: ed.getUint32(76, true),
-        clsid: bytes.slice(p + 80, p + 96), created: bytes.slice(p + 100, p + 108), modified: bytes.slice(p + 108, p + 116) });
+        clsid: bytes.slice(p + 80, p + 96), stateBits: ed.getUint32(96, true), created: bytes.slice(p + 100, p + 108), modified: bytes.slice(p + 108, p + 116) });
     }
     const rootEntry = entries[0], paths = new Map(), reachable = [], seen = new Set([0]);
     const pending = [{ id: rootEntry.child, parent: '', depth: 0 }];

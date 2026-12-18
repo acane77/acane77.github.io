@@ -166,6 +166,7 @@
       dword(at + 76, entry.child);
       if (entry.type !== STREAM) {
         if (entry.clsid?.length === 16) out.set(entry.clsid, at + 80);
+        dword(at + 96, entry.stateBits || 0);
         if (entry.type !== ROOT && entry.created?.length === 8) out.set(entry.created, at + 100);
         if (entry.modified?.length === 8) out.set(entry.modified, at + 108);
       }

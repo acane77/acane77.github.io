@@ -82,6 +82,15 @@
         { label: 'Window', items: [{ cmd: 'newWindow', size: 'large', label: 'New Window' }, 'arrangeAll', 'splitWindow'] },
         { label: 'Macros', items: [{ cmd: 'macros', size: 'large', label: 'Macros' }, { cmd: 'vbIde', size: 'large', label: 'Visual Basic' }, { cmd: 'runForm', size: 'large', label: 'Run Form' }] },
       ] },
+      { id: 'developer', label: 'Developer', groups: [
+        { label: 'Code', items: ['vbIde', 'macros', 'newUserForm', 'importFormProject', 'openFormProject'] },
+        { label: 'Controls', items: [
+          { drop: 'Content Controls', icon: 'field', menu: open(['insertContentText','insertContentCheck','insertContentDate','insertContentList','insertContentCombo','wordContentControlProperties','wordContentControlEvents','wordRemoveContentControl']) },
+          'insertWordActiveX', 'wordControlDesignMode', 'wordActiveXProperties', 'wordActiveXEvents',
+          { drop: 'Legacy Tools', icon: 'field', menu: open(['insertFormText', 'insertFormCheck', 'insertFormList']) },
+          'editFormControl',
+        ] },
+      ] },
     ],
     contextual: [
       { id: 'table', set: 'Table Tools', when: ctx('table'), tabs: [

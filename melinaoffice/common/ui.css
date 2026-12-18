@@ -896,3 +896,35 @@ html:not([data-look="win7"]):not([data-look="ribbon2010"]):not([data-look="xp"])
 .vb-frame-cap { position: absolute; top: 0; left: 8px; padding: 0 3px; background: var(--dlg); }
 .vb-frame-client { position: absolute; left: 2px; right: 2px; top: 12px; bottom: 2px; }
 .vb-label { background: transparent; }
+
+
+/* Document-scoped native VBA project editor. */
+.vb-native-project .vb-ide-bar { flex-wrap: wrap; height: auto; }
+.vb-native-body { display: flex; flex: 1; min-height: 0; min-width: 0; }
+.vb-native-tree { flex: 0 0 190px; overflow: auto; border-right: 1px solid var(--pane-line); padding: 5px; }
+.vb-native-group { display: flex; flex-direction: column; gap: 2px; margin-bottom: 8px; }
+.vb-native-node, .vb-native-diagnostic { text-align: left; border: 1px solid transparent; color: var(--dlg-ink); background: none; padding: 3px 6px; }
+.vb-native-node:hover, .vb-native-node.active, .vb-native-diagnostic:hover { background: var(--menu-hot); border-color: var(--hot-border); }
+.vb-native-reference { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 3px; }
+.vb-native-source { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.vb-native-source .vb-ide-editor { flex: 1; }
+.vb-native-diagnostics { flex: 0 0 100px; border-top: 1px solid var(--pane-line); overflow: auto; padding: 4px; }
+.vb-native-diagnostic { display: block; width: 100%; overflow-wrap: anywhere; }
+.vb-native-project .vb-ide-status { height: auto; min-height: 22px; white-space: normal; }
+
+/* Portable VB6 control surface; the outer window belongs to Melina Office. */
+.melina-vb-surface { position: relative; }
+.melina-vb-surface > .melina-vb-embedded { position: relative !important; inset: auto !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; }
+.melina-vb-surface > .melina-vb-embedded > .vb-form-title,
+.melina-vb-surface > .melina-vb-embedded > .vb-form-grip { display: none !important; }
+.vb-project-design { display:flex; flex-direction:column; gap:6px; width:min(850px,82vw); }
+.vb-project-tools { display:flex; flex-wrap:wrap; gap:4px; align-items:center; }
+.vb-project-workspace { display:grid; grid-template-columns:minmax(0,1fr) 220px; height:300px; min-height:0; gap:5px; }
+.vb-project-workspace[hidden] { display:none; }
+.vb-project-workspace .melina-vb-surface { overflow:auto; border:1px solid var(--pane-line); }
+.vb-project-properties { overflow:auto; }
+.vb-project-properties label { display:grid; grid-template-columns:1fr 1fr; gap:4px; align-items:center; }
+.vb-project-properties input { min-width:0; width:100%; }
+.vb-project-property-name { font-weight:bold; padding:4px 0; }
+.vb-project-code { width:100%; min-height:160px; font-family:monospace; }
+.vb-project-status { min-height:1em; }

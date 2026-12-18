@@ -1611,6 +1611,12 @@
     const body = h('div', { class: 'msgbox' }, h('div', { class: 'msg-ico', html: icons[o.icon || 'info'] }), h('div', { class: 'msg-text' }));
     const t = body.querySelector('.msg-text');
     String(L.t ? L.t(text) : text).split('\n').forEach((line, i) => { if (i) t.appendChild(h('br')); t.appendChild(document.createTextNode(line)); });
+    if (o.checkbox) {
+      const check = ui.check(o.checkbox.label, false, o.checkbox.onChange);
+      check.style.marginTop = '12px';
+      if (o.checkbox.title) check.title = o.checkbox.title;
+      t.appendChild(check);
+    }
     const labels = o.buttons || ['OK'];
     tell('vo-message', { icon: o.icon || 'info' });
     const d = ui.dialog({ title: o.title || L.APP, body, width: o.width || 380, buttons: labels.map((l, i) => ({ label: l, primary: i === (o.def || 0), cancel: /cancel|^no$/i.test(plainAmp(l)) })) });

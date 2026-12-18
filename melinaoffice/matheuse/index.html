@@ -215,6 +215,9 @@
 .lbox:focus { box-shadow: 0 0 0 1px var(--sel) inset; }
 /* drawing objects */
 .gobj-c { position: absolute; inset: 0; overflow: hidden; }
+.worksheet-control { box-sizing: border-box; width: 100%; height: 100%; margin: 0; font: inherit; }
+label.worksheet-control { display: flex; align-items: center; gap: .25em; }
+label.worksheet-control > input { width: auto; height: auto; flex: none; }
 .gobj.shape .gobj-c, .gobj.shape { overflow: visible; }
 .gobj.chart { border: 1px solid #000; }
 .gobj.chart.sel { outline: none; }

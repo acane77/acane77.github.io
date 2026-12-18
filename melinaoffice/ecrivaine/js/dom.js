@@ -1913,6 +1913,7 @@
   }
 
   function requireActive(wrap) {
+    if (wrap?.model === D.doc && wrap !== activeWrap) activeDocument();
     if (!wrap || wrap !== activeWrap || wrap.model !== D.doc) {
       const e = new Error('Activate the document first');
       e.code = 'inactive';
@@ -1936,11 +1937,19 @@
 
   function activeDocument() {
     if (!D.doc) return null;
+    // The editor has real document windows; retain their wrapper identity
+    // across activation, even when a parked VBA VM still holds ThisDocument.
+    const windows = L.app?.docs;
+    if (Array.isArray(windows)) {
+      const open = new Set([D.doc,...windows.filter(Boolean).map(w=>w.doc)]);
+      for (let i=wraps.length-1;i>=0;i--) if(!open.has(wraps[i].model)) wraps.splice(i,1);
+      for (const w of windows) if(w?.doc) adopt(w.doc,w.fileName);
+    }
     const found = wraps.find((w) => w.model === D.doc);
-    if (found) { activeWrap = found; return found; }
-    wraps.length = 0;
+    if (found && found === activeWrap) return found;
+    if (!found && !Array.isArray(windows)) wraps.length = 0;
     caret = null;
-    activeWrap = adopt(D.doc);
+    activeWrap = found || adopt(D.doc,L.app?.fileName);
     clearPending();
     return activeWrap;
   }
@@ -2460,6 +2469,7 @@
   }
 
   function finishClose(doc) {
+    L.nativeMacros?.invalidateProject(doc.model,true);
     const i = wraps.indexOf(doc);
     if (i >= 0) wraps.splice(i, 1);
     if (activeWrap === doc) {
@@ -2497,6 +2507,8 @@
     Object.defineProperty(doc, 'Styles', { enumerable: true, get() { requireActive(doc); return stylesOf(doc); } });
     Object.defineProperty(doc, 'Sections', { enumerable: true, get() { requireActive(doc); return sectionsOf(doc); } });
     Object.defineProperty(doc, 'Fields', { enumerable: true, get() { requireActive(doc); return fieldsOf(doc, model.main); } });
+    Object.defineProperty(doc, 'FormFields', { enumerable:true,get(){requireActive(doc);return legacyFormFieldsOf(doc);} });
+    Object.defineProperty(doc, 'ContentControls', { enumerable:true,get(){requireActive(doc);return contentControlsOf(doc);} });
     Object.defineProperty(doc, 'Hyperlinks', { enumerable: true, get() { requireActive(doc); return hyperlinksOf(doc, doc); } });
     Object.defineProperty(doc, 'Comments', { enumerable: true, get() { requireActive(doc); return commentsOf(doc); } });
     Object.defineProperty(doc, 'Footnotes', { enumerable: true, get() { requireActive(doc); return notesOf(doc, 'fn'); } });
@@ -2872,6 +2884,66 @@
       if (L.fields && typeof L.fields.updateAll === 'function') L.fields.updateAll();
     };
     col.ToggleShowCodes = function () { gap('G-ENGINE', 'ToggleShowCodes'); };
+    return col;
+  }
+
+  function legacyFormFieldsOf(doc){
+    const col=stamp(i=>col.Item(i),doc),list=()=>D.fields(doc.model).filter(f=>f.it.ff);
+    Object.defineProperty(col,'Count',{enumerable:true,get(){requireActive(doc);return list().length;}});
+    col.Item=index=>{
+      requireActive(doc);
+      const f=typeof index==='string'?list().find(f=>f.it.ff.name.toLowerCase()===index.toLowerCase()):list()[(index|0)-1];
+      if(!f)missing();
+      const fid=f.it.fid,obj=stamp({},doc),current=()=>{requireActive(doc);const item=list().find(r=>r.it.fid===fid);if(!item)missing();return item;};
+      const read=()=>current().it.ff;
+      const change=(key,value)=>{
+        const f=current();if(!L.fields.formInteraction()||L.fields.formFillOnly()||f.it.lock)gap('G-ENGINE','FormField.'+key);
+        edit('Edit Form Control',()=>{D.touch(f.p);f.it.ff={...f.it.ff,[key]:value};return caret;});
+      };
+      const setValue=value=>{if(L.fields.setLegacyResult(doc.model,fid,value)===false)gap('G-ENGINE','FormField.Result');};
+      Object.defineProperties(obj,{
+        Name:{enumerable:true,get:()=>read().name},
+        Result:{enumerable:true,get:()=>{current();return L.fields.legacyResult(doc.model,fid);},set:setValue},
+        Enabled:{enumerable:true,get:()=>!read().disabled,set:v=>change('disabled',!v)},
+        EntryMacro:{enumerable:true,get:()=>read().entryMacro||'',set:v=>change('entryMacro',String(v))},
+        ExitMacro:{enumerable:true,get:()=>read().exitMacro||'',set:v=>change('exitMacro',String(v))},
+        Type:{enumerable:true,get:()=>({text:70,checkbox:71,dropdown:83})[read().type]||0},
+        CheckBox:{enumerable:true,get(){const o=stamp({},obj);Object.defineProperties(o,{Valid:{enumerable:true,get:()=>read().type==='checkbox'},Value:{enumerable:true,get(){if(read().type!=='checkbox')gap('G-ENGINE','CheckBox.Value');return !!read().checked;},set(v){if(read().type!=='checkbox')gap('G-ENGINE','CheckBox.Value');setValue(v);}}});return o;}},
+        DropDown:{enumerable:true,get(){const o=stamp({},obj);Object.defineProperties(o,{Valid:{enumerable:true,get:()=>read().type==='dropdown'},Value:{enumerable:true,get(){if(read().type!=='dropdown')gap('G-ENGINE','DropDown.Value');return (read().entries||[]).indexOf(L.fields.legacyResult(doc.model,fid))+1;},set(v){const item=read().entries?.[Number(v)-1];if(item===undefined)missing();setValue(item);}}});return o;}},
+      });
+      return obj;
+    };
+    return col;
+  }
+
+  function makeContentControl(doc,key){
+    const obj=stamp({},doc),record=()=>{
+      requireActive(doc);
+      const r=L.preserve.controls(doc.model).records.get(key);
+      if(!r?.complete)missing();return r;
+    };
+    const current=()=>record().control,meta=()=>L.preserve.controlMeta(current());
+    const setMeta=changes=>{record();if(!L.ed.edit('Content Control Properties',()=>L.preserve.setControlMeta(key,changes)))gap('G-ENGINE','ContentControl.Properties');};
+    Object.defineProperties(obj,{
+      ID:{enumerable:true,get:()=>meta().id},Title:{enumerable:true,get:()=>meta().title,set:v=>setMeta({Title:String(v)})},Tag:{enumerable:true,get:()=>meta().tag,set:v=>setMeta({Tag:String(v)})},
+      Type:{enumerable:true,get:()=>({richText:0,text:1,picture:2,comboBox:3,dropDownList:4,date:6,group:7,checkbox:8})[current().type]??0},
+      Range:{enumerable:true,get(){const r=record();return makeRange(obj,{kind:'span',a:r.start.pos,f:r.end.pos});}},
+      LockContents:{enumerable:true,get:()=>['contentLocked','sdtContentLocked'].includes(current().lock),set:v=>setMeta({LockContents:!!v})},
+      LockContentControl:{enumerable:true,get:()=>['sdtLocked','sdtContentLocked'].includes(current().lock),set:v=>setMeta({LockContentControl:!!v})},
+      Checked:{enumerable:true,get(){const c=current();if(c.type!=='checkbox')gap('G-ENGINE','ContentControl.Checked');return !!c.checked;},
+        set(value){const r=record();if(r.control.type!=='checkbox'||!L.fields.formInteraction()||!L.preserve.canSetControlValue(r))gap('G-ENGINE','ContentControl.Checked');
+          L.ed.edit('Content Control Value',()=>L.preserve.setControlValue(key,!!value),{formValue:true});}},
+    });
+    return obj;
+  }
+  function contentControlsOf(doc){
+    const col=stamp(i=>col.Item(i),doc),list=()=>doc.model.keep?.controls?[...L.preserve.controls(doc.model).records.values()].filter(r=>r.complete):[];
+    Object.defineProperty(col,'Count',{enumerable:true,get(){requireActive(doc);return list().length;}});
+    col.Item=index=>{
+      requireActive(doc);
+      const r=typeof index==='string'?list().find(r=>L.preserve.controlMeta(r.control).id===index):list()[(index|0)-1];
+      if(!r)missing();return makeContentControl(doc,r.control.key);
+    };
     return col;
   }
 
@@ -4957,6 +5029,46 @@
   };
 
   dom.Application = Application;
+  dom.projectObjects = function (model) {
+    return [{name:'ThisDocument',object:D.doc===model?activeDocument():null,type:'Document',placement:model}];
+  };
+  dom.projectContentControl=(model,key)=>D.doc===model&&L.preserve.controls(model).records.get(key)?.complete?makeContentControl(activeDocument(),key):null;
+  dom.projectControls=function(owner){
+    if(!owner)return [];
+    const sites=[];
+    for(const story of D.stories(owner))D.walk(story,p=>{
+      for(const item of p.runs||[]){
+        const control=item.keep?.activeX;
+        if(!control)continue;
+        const lookup=()=>{
+          let found;
+          for(const story of D.stories(owner)){
+            D.walk(story,para=>{
+              for(const run of para.runs||[])if(run.keep?.activeX?.name===control.name)found={para,run};
+            });
+            if(found)break;
+          }
+          return found;
+        };
+        const read=()=>lookup()?.run.keep.activeX;
+        sites.push({name:control.name,identity:item.id||control.name,read,
+          write(key,value){
+            const target=lookup();
+            if(D.doc!==owner||!L.fields.formInteraction()||!target)return false;
+            const {para,run}=target,current=run.keep.activeX,fragment=run.keep.opaque?.fragment,edits={...current.edits,[key]:value};
+            const v=L.legacy.vba;
+            if(current.created)v.validateEmbeddedControl(current,edits);
+            else if(fragment)v.patchEmbeddedControl(L.opc.package(fragment.source),fragment.part,current.relId,current.name,edits);
+            else return false;
+            const peers=L.preserve.embeddedOptionPeers(owner,para,run,edits);
+            D.tx(L.N('Change Form Control'),()=>{D.touch(para);run.keep={...run.keep,activeX:{...current,edits}};L.preserve.applyEmbeddedOptionPeers(peers);});
+            return true;
+          },
+        });
+      }
+    });
+    return sites;
+  };
   dom.gap = gap;
 
   const CONSTS = {

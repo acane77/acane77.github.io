@@ -1,7 +1,7 @@
 /* Matheuse DOM Console. Help opens a modeless window; the script runs in this page.
    Visual Basic 6 uses evalVB6. Run Script uses runVB6.
    An empty Run Script buffer opens on a sample Sub Main that writes a small sheet.
-   Office vbaProject.bin is not listed or run. A macro opened here keeps its own source.
+   Native VBA source runs only after explicit authorization. A macro opened here keeps its own source.
    The object model is js/dom.js. xterm is public/common/vendor/xterm/.
    The script editor is public/common/vendor/codemirror/. */
 (function (window) {
@@ -835,7 +835,7 @@
       } finally { asking = false; }
     }
     function legalName(next) {
-      return !next || !!(L.macros && L.macros.vbIdentifier && L.macros.vbIdentifier(next.name));
+      return !next || !!(L.macros && L.macros.vbIdentifier && (L.macros.vbIdentifier(next.name) || (next.moduleName && /^[\w\u0080-\uffff]+\.[\w\u0080-\uffff]+$/.test(next.name))));
     }
     async function rejectName(next) {
       if (legalName(next) || rejecting) return false;

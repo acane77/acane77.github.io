@@ -571,6 +571,34 @@
     L.preserve?.joinSection(pres, pres.slides, at, slides);
     pres.slides.splice(at, 0, ...slides);
   };
+  // PowerPoint's slide document-module names follow the presentation's
+  // persistent slide IDs, including gaps from deleted slides. Slide order
+  // and the editable slide name are independent of that identity.
+  M.nativeSlideIds=function(pres){
+    const ids=new Map(),used=new Set();
+    const xml=pres.pkg?.xml(pres.pkg.main);
+    if(xml)for(const el of xml.getElementsByTagName('*'))if(el.namespaceURI===L.opc.NS.p&&el.localName==='sldId')
+      used.add(+el.getAttribute('id'));
+    for(const m of pres.macros||[]){
+      const match=m.kind==='document'&&/^Slide([1-9]\d*)$/i.exec(m.moduleName);
+      if(match)used.add(255+Number(match[1]));
+    }
+    for(const slide of pres.slides){
+      const original=slide.keep?.source===pres.pkg?.id&&!slide.keep?.copy?+slide.keep?.sldId:0;
+      const id=original||slide.vbaSlideId;
+      if(Number.isInteger(id)&&id>=256&&id<=0x7fffffff){ids.set(slide,id);used.add(id);}
+    }
+    let next=Math.max(255,...used);
+    for(const slide of pres.slides)if(!ids.has(slide)){
+      do{next++;}while(used.has(next));
+      if(next>0x7fffffff)throw Error('No native slide IDs remain');
+      ids.set(slide,next);used.add(next);
+    }
+    return ids;
+  };
+  M.freezeNativeSlideIds=function(pres){
+    for(const [slide,id] of M.nativeSlideIds(pres))slide.vbaSlideId=id;
+  };
   /** a slide's design: its master's, with the slide's own colours over it where it has some (a theme override) and
       its own colour mapping (clrMapOvr) */
   M.design = (pres, slide) => {
@@ -739,9 +767,20 @@
     for (const k of g.kids) each(k);
   };
   /* Deep copy with fresh ids */
-  M.dupMany = function (shapes) {
+  M.dupMany = function (shapes,slide) {
     const copies = L.opc.duplicate(shapes);
-    const re = (x) => { x.id = L.uid('s'); if (x.kids) x.kids.forEach(re); };
+    const names=L.nativeMacros?.controlProcedureNames(L.pres,slide)||[];
+    M.walk(slide?.shapes||[],s=>{if(s.activeX)names.push(s.activeX.name);return true;});
+    const re = x => {
+      x.id = L.uid('s');
+      if(x.activeX){
+        const identity=L.legacy.vba.newEmbeddedControl(x.activeX.type,[x.activeX.name,...names]);
+        names.push(identity.name);
+        if(x.activeX.created){x.name=identity.name;delete x.link;}
+        x.activeX={...x.activeX,id:identity.id,name:identity.name,properties:{...x.activeX.properties,Name:identity.name},action:''};
+      }
+      if(x.kids)x.kids.forEach(re);
+    };
     for (const c of copies) {
       re(c);
       if (c.ph && !['dt', 'ftr', 'sldNum'].includes(c.ph.type)) delete c.ph;
@@ -751,13 +790,16 @@
   M.dup = s => M.dupMany([s])[0];
   M.dupSlide = function (slide) {
     const c = L.opc.duplicate(slide);
+    delete c.vbaSlideId;
     c.id = L.uid('sl');
     if (c.keep) c.keep.copy = c.id;
     const map = {};
     const re = (x) => {
       const n = L.uid('s'); map[x.id] = n;
       if (x.keep?.commentAnchor?.owner === x.id) x.keep.commentAnchor.owner = n;
-      x.id = n; if (x.kids) x.kids.forEach(re);
+      x.id = n;
+      if(x.activeX){x.activeX.action='';if(x.activeX.created)delete x.link;}
+      if (x.kids) x.kids.forEach(re);
     };
     c.shapes.forEach(re);
     c.anims = (c.anims || []).map((a) => Object.assign({}, a, { id: L.uid('a'), sid: map[a.sid] || a.sid }));

@@ -422,6 +422,7 @@
           for (const s of sheets) { if (copy) { const c = O.copySheet(w, s, at); at = w.sheets.indexOf(c) + 1; w.active = w.sheets.indexOf(c); } else { O.moveSheet(w, s, at); at = w.sheets.indexOf(s) + 1; } }
         } else {
           /* another open workbook: copy the cells, styles and settings across */
+          O.checkVbaSheetEdit(w);O.checkVbaSheetEdit(tw);
           for (const s of sheets) {
             const ns = O.addSheet(tw, tw.sheetByName(s.name) ? tw.nextSheetName(s.name) : s.name, before);
             const remap = new Map();
@@ -637,7 +638,7 @@
     const b = A().books[A().cur];
     const base = b.name.replace(/\.[^.]+$/, '');
     const types = [['xlsx', L.N('Microsoft Office Excel Workbook (*.xlsx)')], ['xlsm', L.N('Excel Macro-Enabled Workbook (*.xlsm)')], ['xltx', L.N('Template (*.xltx)')], ['xltm', L.N('Macro-Enabled Template (*.xltm)')], ['xmlss', L.N('XML Spreadsheet 2003 (*.xml)')], ['csv', L.N('CSV (Comma delimited) (*.csv)')], ['txt', L.N('Text (Tab delimited) (*.txt)')], ['html', L.N('Web Page (*.htm)')], ['pdf', L.N('PDF (*.pdf)')]];
-    const own = b.type === 'xls' ? b.wb.ooxmlFormat : b.type;
+    const own = L.nativeMacros.preferred(b.wb, b.type === 'xls' ? b.wb.ooxmlFormat : b.type, 'xlsx');
     let type = own === 'xlsm' || own === 'xltx' || own === 'xltm' || own === 'csv' || own === 'txt' ? own : 'xlsx';
     const name = h('input', { type: 'text', value: base, style: 'width:100%' });
     const pw = { open: b.password || '', backup: false };

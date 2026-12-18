@@ -494,18 +494,31 @@
 
   /* ---------- fields ---------- */
   /** insert a field: begin marker, result text, end marker */
-  O.insertField = function (pos, instr, resultText, rPr) {
+  O.insertField = function (pos, instr, resultText, rPr, ff) {
     const fid = D.newFid();
     const base = rPr ? L.clone(rPr) : O.inheritRPr(pos);
     delete base.ins; delete base.del;
     const p = D.touch(pos.p);
     const mk = (t, extra) => D.item(t, Object.assign({ fid }, extra || {}), L.clone(base));
-    const items = [mk('fb', { instr: ' ' + String(instr).trim() + ' ' }), mk('fs')];
+    const items = [mk('fb', { instr: ' ' + String(instr).trim() + ' ', ...(ff?{ff:L.clone(ff)}:{}) }), mk('fs')];
     if (resultText) { const r = L.clone(base); if (O.tracking()) r.ins = O.revStamp(); items.push(D.text(String(resultText), r)); }
     items.push(mk('fe'));
     /* the markers go in as one ordered run (inserting them one by one at the same offset would reverse them) */
     p.runs.splice(D.insertIndex(p, pos.o), 0, ...items);
     return D.pos(p, pos.o + (resultText ? String(resultText).length : 0));
+  };
+  // Legacy form controls have a native Word field code and ffData, not
+  // a picture, shape or private Melina object.
+  O.insertFormField = function(pos,type) {
+    const types={checkbox:['FORMCHECKBOX','CheckBox'],text:['FORMTEXT','Text'],dropdown:['FORMDROPDOWN','DropDown']};
+    const spec=types[type];if(!spec)throw new Error('Unsupported form field');
+    const used=new Set(D.fields(doc()).map(f=>f.it.ff?.name?.toLowerCase()));
+    let n=1;while(used.has((spec[1]+n).toLowerCase()))n++;
+    const ff={type,name:spec[1]+n},result=type==='text'?'     ':type==='dropdown'?'Item 1':'';
+    if(type==='checkbox')Object.assign(ff,{def:false,checked:false,size:null});
+    if(type==='text')Object.assign(ff,{def:'',textType:'regular',maxLength:0,format:''});
+    if(type==='dropdown')Object.assign(ff,{entries:['Item 1','Item 2'],result:0});
+    return O.insertField(pos,spec[0],result,O.inheritRPr(pos),ff);
   };
   /** locate field parts within a story: returns {begin:{p,i,o}, sep, end} for fid */
   O.findField = function (story, fid) {

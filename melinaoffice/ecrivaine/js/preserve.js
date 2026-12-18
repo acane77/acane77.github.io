@@ -716,7 +716,50 @@
       // The implicit dataModelExt link belongs to the destination story. A
       // private data part keeps another pasted instance/story independent.
       fragment = ctx.writer.diagram(fragment, record.related, ctx.part, ctx.objects.diagrams || (ctx.objects.diagrams = new Map()));
+      const control=object.keep?.activeX;
+      const copiedParts=new Map();
+      if(control&&fragment.copy){
+        const pkg=K.package(fragment.source),w=ctx.writer;
+        const copy=part=>{
+          if(copiedParts.has(part))return copiedParts.get(part);
+          const slash=part.lastIndexOf('/'),dot=part.lastIndexOf('.');
+          const dest=w.name(part.slice(0,slash),part.slice(slash+1,dot).replace(/\d+$/,''),part.slice(dot+1));
+          copiedParts.set(part,dest);
+          const refs=Object.fromEntries(pkg.rels(part).filter(r=>!r.external).map(r=>[r.part,copy(r.part)]));
+          return w.copyPart(pkg,part,dest,refs);
+        };
+        fragment=K.slice(fragment,fragment.xml.replace(/\u0001rel:(\d+)\u0001/g,(token,i)=>{
+          const dep=fragment.deps[+i];
+          return dep.id===control.relId&&/\/control$/.test(dep.type)?w.rels(ctx.part).add(dep.type,K.relative(ctx.part,copy(dep.part))):token;
+        }));
+      }
       let xml = ctx.writer.emit(fragment, ctx.part, group.moved ? { box: group.boxChange } : {});
+      if(control?.edits?.Width!=null||control?.edits?.Height!=null){
+        const props={...control.properties,...control.edits},tree=K.parse(xml),node=[tree,...tree.getElementsByTagName('*')].find(e=>e.localName==='object'&&e.namespaceURI===K.NS.w);
+        if(node){
+          const pos=location(node),attrs={};
+          for(const [key,value] of [['dxaOrig',props.Width],['dyaOrig',props.Height]]){
+            const a=Array.from(node.attributes).find(a=>a.localName===key&&a.namespaceURI===K.NS.w);
+            if(a)attrs[a.name]=value;
+          }
+          if(Object.keys(attrs).length){
+            const updated=location(K.parse(K.attributes(K.raw(node),attrs)));
+            xml=K.patch(xml,[{start:pos.start,end:pos.openEnd,value:updated.text.slice(updated.start,updated.openEnd)}]);
+          }
+        }
+        xml=K.setBox(xml,{w:props.Width/20,h:props.Height/20});
+      }
+      if(control&&(fragment.copy||control.renamed)){
+        const tree=K.parse(xml),node=[tree,...tree.getElementsByTagName('*')].find(e=>e.localName==='control');
+        const a=node&&location(node).attrs.find(a=>a.name==='w:name'||a.name==='name');
+        if(a)xml=K.patch(xml,[{start:a.start,end:a.end,value:L.xesc(control.name)}]);
+      }
+      if(control?.edits){
+        const pkg=K.package(fragment.source),saved=L.legacy.vba.patchEmbeddedControl(pkg,fragment.part,control.relId,control.name,control.edits);
+        const target=copiedParts.get(saved.part)||ctx.writer.target(pkg,saved.part);
+        if(ctx.writer.parts.has(target))ctx.writer.put(target,saved.bytes,pkg.type(saved.part));
+        xml=L.legacy.vba.refreshControlPreview(xml,ctx.writer,ctx.part,'word/media',control);
+      }
       if (record.drawing) xml = P.mergeDrawing(xml, object, record.drawing, ctx);
       group.emitted = true; return xml;
     } catch (error) {
@@ -749,9 +792,11 @@
     if (!content) return null;
     xml = inner(xml, content, SLOT);
     const pr = child(el, 'sdtPr'), binding = child(pr, 'dataBinding');
-    const type = ['text', 'date', 'dropDownList', 'comboBox', 'checkbox', 'picture', 'bibliography', 'citation'].find(t => child(pr, t)) || 'richText';
+    const type = ['text', 'date', 'dropDownList', 'comboBox', 'checkbox', 'picture', 'group', 'bibliography', 'citation'].find(t => child(pr, t)) || 'richText';
     const control = { key: D.nid(), shell: K.fragment(K.parse(xml), { pkg: doc.pkg, part: ctx.part }), type,
       lock: attr(child(pr, 'lock'), 'val'), name: attr(child(pr, 'alias'), 'val') || attr(child(pr, 'tag'), 'val') || 'Content control' };
+    const tp = child(pr, type);
+    if (type === 'checkbox') control.checked = /^(1|true|on)$/i.test(attr(child(tp, 'checked'), 'val') || '0');
     if (child(pr, 'placeholder')) control.related = (doc.pkg?.rels(doc.pkg.main) || []).filter(r => canonical(r.type) === RT('glossaryDocument')).map(r => ({ source: doc.pkg.id, owner: doc.pkg.main, ...r }));
     if (binding) {
       const storeID = (attr(binding, 'storeItemID') || '').toUpperCase();
@@ -763,12 +808,11 @@
         const sd = store?.ownerDocument || store;
         const node = sd?.evaluate(control.binding.xpath, sd, p => ns[p] || null, XPathResult.FIRST_ORDERED_NODE_TYPE, null).singleNodeValue;
         control.binding.complex = !node || (node.nodeType === 1 && node.children.length > 0) || (node.nodeType === 3 && node.parentNode.childNodes.length !== 1) || /^\s*<(\?xml|pkg:package|html|w:)/.test(node.textContent || '');
+        if (type === 'checkbox' && node && /^(?:0|1|true|false)$/i.test(node.textContent.trim())) control.checked = /^(1|true)$/i.test(node.textContent.trim());
       } catch (error) { control.binding.complex = true; }
     }
-    const tp = child(pr, type);
     if (type === 'dropDownList' || type === 'comboBox') control.choices = kids(tp).filter(e => e.localName === 'listItem').map(e => ({ value: attr(e, 'value') || '', text: attr(e, 'displayText') || attr(e, 'value') || '' }));
     if (type === 'date') control.dateFormat = attr(child(tp, 'dateFormat'), 'val');
-    if (type === 'checkbox') control.checked = /^(1|true|on)$/.test(attr(child(tp, 'checked'), 'val') || '0');
     doc.keep.controls = true;
     return control;
   };
@@ -777,6 +821,75 @@
     const first = objects[0][property], last = objects[objects.length - 1][property];
     (first.sdts || (first.sdts = [])).unshift(control);
     (last.sdte || (last.sdte = [])).push(control.key);
+  };
+  P.controlMeta=function(control){
+    const pr=child(K.parse(control.shell.xml),'sdtPr'),native=control.shell.ids.find(i=>i.kind==='control'&&i.definition);
+    return {id:control.nativeId||native?.literal||native?.id||attr(child(pr,'id'),'val')||'',title:control.metaEdits?.alias??attr(child(pr,'alias'),'val')??'',tag:control.metaEdits?.tag??attr(child(pr,'tag'),'val')??''};
+  };
+  P.setControlMeta=function(key,changes){
+    const record=P.controls(D.doc).records.get(key);
+    if(!record?.complete)return false;
+    const c=record.control,meta=P.controlMeta(c),next={...c.metaEdits};
+    const contents=changes.LockContents??['contentLocked','sdtContentLocked'].includes(c.lock),control=changes.LockContentControl??['sdtLocked','sdtContentLocked'].includes(c.lock);
+    const lock=contents?(control?'sdtContentLocked':'contentLocked'):control?'sdtLocked':null;
+    if(changes.Title!=null&&String(changes.Title)!==meta.title)next.alias=String(changes.Title);
+    if(changes.Tag!=null&&String(changes.Tag)!==meta.tag)next.tag=String(changes.Tag);
+    if(changes.LockContents!=null||changes.LockContentControl!=null){if(lock!==(c.lock==='unlocked'?null:c.lock??null))next.lock=lock;}
+    let choices=changes.Choices;
+    if(choices!==undefined){
+      if(!['dropDownList','comboBox'].includes(c.type)||c.converted||!Array.isArray(choices)||choices.length>1000)throw Error(L.t('Invalid content control list'));
+      choices=choices.map(item=>({text:String(item.text||''),value:String(item.value??'')}));
+      if(choices.some(item=>!item.text||item.text.length>1000||item.value.length>1000)||new Set(choices.map(item=>item.value)).size!==choices.length)throw Error(L.t('List items must have names and unique values.'));
+      if(!same(choices,c.choices||[])){
+        const former=c.value??c.choices?.find(item=>item.text===record.text)?.value,selected=choices.find(item=>item.value===former)||(c.type==='dropDownList'?choices[0]:null);
+        const display=selected?.text??(c.type==='dropDownList'?'':record.text);
+        if(display!==record.text&&!P.canSetControlValue(record))throw Error(L.t('This modification is not allowed because the content control is locked.'));
+        record.start.touch();c.choices=choices;c.choicesEdited=true;
+        if(P.canSetControlValue(record)&&(display!==record.text||selected&&c.value!==selected.value||c.type==='comboBox'&&!selected&&c.value!=null)){
+          if(selected)P.setControlValue(key,selected.value);
+          else if(c.type==='dropDownList')P.setControlValue(key,'',{emptyList:true});
+          else P.setControlValue(key,record.text);
+        }
+      }
+    }
+    if(!same(next,c.metaEdits||{})){
+      record.start.touch();c.metaEdits=next;
+      c.name=(next.alias??meta.title)||(next.tag??meta.tag)||'Content control';
+      if(Object.hasOwn(next,'lock'))c.lock=next.lock;
+    }
+    return true;
+  };
+  function allocateControlId(used){
+    const random=new Uint32Array(1);
+    let id;
+    do {globalThis.crypto.getRandomValues(random);id=String(random[0]&0x7fffffff);}while(id==='0'||used.has(id));
+    used.add(id);return id;
+  }
+  P.insertControl = function (pos, type, name) {
+    const doc=D.doc, word=K.NS.w, w14='http://schemas.microsoft.com/office/word/2010/wordml';
+    const items=['Item 1','Item 2'].map((label,i)=>'<w:listItem w:displayText="'+L.xesc(L.t(label))+'" w:value="'+(i+1)+'"/>').join('');
+    const choices={
+      text:['<w:text/>',L.t('Enter text')],
+      date:['<w:date><w:dateFormat w:val="yyyy-MM-dd"/><w:lId w:val="en-US"/><w:storeMappedDataAs w:val="dateTime"/><w:calendar w:val="gregorian"/></w:date>',L.t('Choose a date')],
+      checkbox:['<w14:checkbox><w14:checked w14:val="0"/><w14:checkedState w14:val="2612" w14:font="MS Gothic"/><w14:uncheckedState w14:val="2610" w14:font="MS Gothic"/></w14:checkbox>','\u2610'],
+      dropDownList:['<w:dropDownList w:lastValue="1">'+items+'</w:dropDownList>',L.t('Item 1')],
+      comboBox:['<w:comboBox w:lastValue="1">'+items+'</w:comboBox>',L.t('Item 1')],
+    };
+    if(!Object.hasOwn(choices,type))throw new Error('Unsupported content control');
+    const used=new Set([...P.controls(doc).records.values()].map(({control})=>P.controlMeta(control).id));
+    const id=allocateControlId(used);
+    const [body,display]=choices[type];
+    const ns=type==='checkbox'?' xmlns:w14="'+w14+'" xmlns:mc="'+K.NS.mc+'" mc:Ignorable="w14"':'';
+    const shell='<w:sdt xmlns:w="'+word+'"'+ns+'><w:sdtPr><w:alias w:val="'+L.xesc(name)+'"/><w:id w:val="'+id+'"/>'+body+'</w:sdtPr><w:sdtContent/></w:sdt>';
+    D.touchKey(doc,'keep');
+    doc.keep ||= {};
+    const control=P.control(K.parse(shell),{part:doc.pkg?.main||'word/document.xml'},doc);
+    control.nativeId=id;
+    const format=L.O.inheritRPr(pos),p=D.touch(pos.p);
+    let index=D.splitAt(p,pos.o);
+    while(p.runs[index]?.t==='sdte')index++;
+    p.runs.splice(index,0,D.item('sdts',{control}),D.text(display,format),D.item('sdte',{key:control.key}));
+    return D.pos(p,pos.o+display.length);
   };
   const properties = b => b.t === 'p' ? b.pPr : b.tblPr;
   const propertyStores = new Set(['{6C3C8BC8-F283-45AE-878A-BAB7291924A1}', '{6668398D-A668-4E3E-A5EB-62B293D839F1}']);
@@ -854,9 +967,9 @@
   };
   P.removeControl = function (scan, key) { for (const m of scan.markers) if (m.key === key) m.remove(); };
   P.beforeEdit = doc => doc?.keep?.controls ? P.controls(doc) : null;
-  P.afterEdit = function (doc, before) {
+  P.afterEdit = function (doc, before, opts={}) {
     if (!before && !doc.keep?.controls) return;
-    const after = P.controls(doc);
+    const after = P.controls(doc),bound=[];
     for (const [key, old] of before?.records || []) {
       const next = after.records.get(key), c = old.state;
       const deleted = !next?.complete;
@@ -867,6 +980,7 @@
       if (old.text === next.text && same(c.value, next.control.value)) continue;
       next.start.touch();
       next.control.edited = true;
+      if(opts.storeRefreshKey===key)continue;
       if (typed(c) && same(c.value, next.control.value)) {
         next.control.converted = true; delete next.control.binding;
         controlLoss(doc, c, 'will be saved as ordinary text, because text was typed into it.', { notify: true });
@@ -876,6 +990,7 @@
           D.touchKey(doc, 'keep');
           binding.value = typed(c) ? next.control.value : next.text;
           (doc.keep.boundUpdates || (doc.keep.boundUpdates = {}))[binding.storeID + ':' + binding.xpath] = { ...binding };
+          bound.push({key,binding:{...binding}});
         } else {
           delete next.control.binding; next.control.unbound = true;
           controlLoss(doc, c, 'has a new value that can\'t be stored with the document\'s data, so Word may show its old value.', { notify: true });
@@ -883,6 +998,31 @@
       }
     }
     for (const [key, r] of after.records) if (!r.complete) { P.removeControl(after, key); controlLoss(doc, r.control, 'an incomplete control boundary was removed.'); }
+    if(bound.length){
+      const updates=[...new Map(bound.map(item=>[item.binding.storeID+':'+item.binding.xpath,item])).values()];
+      if(L.nativeMacros?.hasContentControlEvent(doc,'BeforeStoreUpdate')||L.nativeMacros?.hasContentControlEvent(doc,'BeforeContentUpdate'))return updates;
+      for(const {key,binding} of updates)for(const peer of P.boundControlPeers(doc,key,binding))P.setControlValue(peer,binding.value,{storeValue:binding.value});
+    }
+  };
+  const sameBinding=(a,b)=>a&&b&&a.storeID===b.storeID&&a.part===b.part&&a.xpath===b.xpath&&a.mappings===b.mappings&&!a.complex;
+  P.boundControlPeers=function(doc,key,binding){
+    return [...P.controls(doc).records].filter(([id,r])=>id!==key&&sameBinding(r.control.binding,binding)&&P.canSetControlValue(r,true)).map(([id])=>id);
+  };
+  P.applyControlStoreEvent=function(doc,key,previous,value){
+    if(D.doc!==doc)return null;
+    const record=P.controls(doc).records.get(key),binding=record?.control.binding,updateKey=previous.storeID+':'+previous.xpath;
+    if(!record?.complete||!same(binding,previous)||!same(doc.keep?.boundUpdates?.[updateKey],previous))return null;
+    if(String(value)!==String(previous.value))D.tx('Content Control Binding',()=>{
+        record.start.touch();D.touchKey(doc,'keep');
+        binding.value=String(value);doc.keep.boundUpdates[updateKey]={...binding};
+      });
+    return {...binding};
+  };
+  P.applyControlContentEvent=function(doc,key,binding,display){
+    if(D.doc!==doc)return;
+    const r=P.controls(doc).records.get(key),live=doc.keep?.boundUpdates?.[binding.storeID+':'+binding.xpath];
+    if(!r||!sameBinding(r.control.binding,binding)||!same(live,binding)||!P.canSetControlValue(r,true))return;
+    D.tx('Content Control Binding',()=>P.setControlValue(key,display,{storeValue:binding.value}),{storeRefreshKey:key});
   };
   P.deleteControls = function (doc, a, b) {
     if (!doc.keep?.controls) return;
@@ -896,9 +1036,23 @@
   };
   P.duplicateControls = function (blocks) {
     const copy = K.duplicate(blocks), scan = P.controls({ main: { blocks: copy }, hf: {}, fn: {}, en: {}, comments: {} }, false), ids = new Map(), stores = new Map();
+    const activeXNames=L.nativeMacros?.controlProcedureNames(D.doc,D.doc)||[];
+    if(D.doc)for(const story of D.stories(D.doc))D.walk(story,p=>{
+      for(const it of p.runs||[])if(it.keep?.activeX)activeXNames.push(it.keep.activeX.name);
+    });
+    D.walk({blocks:copy},p=>{
+      for(const it of p.runs||[]){
+        const old=it.keep?.activeX;
+        if(!old)continue;
+        const identity=L.legacy.vba.newEmbeddedControl(old.type,[old.name,...activeXNames]);
+        activeXNames.push(identity.name);
+        it.keep.activeX={...old,id:identity.id,name:identity.name,properties:{...old.properties,Name:identity.name}};
+      }
+    });
+    const usedControlIds=new Set(D.doc?[...P.controls(D.doc).records.values()].map(r=>P.controlMeta(r.control).id):[]);
     for (const [key, r] of scan.records) {
       if (!r.complete) continue; // its markers go in the loop below, once
-      ids.set(key, D.nid()); r.control.key = ids.get(key);
+      ids.set(key, D.nid()); r.control.key = ids.get(key);r.control.nativeId=allocateControlId(usedControlIds);
       const b = r.control.binding;
       if (b && b.source !== D.doc?.pkg?.id) {
         if (!b.part || propertyStores.has(b.storeID)) {
@@ -953,6 +1107,22 @@
       return true;
     });
     return copy;
+  };
+  P.embeddedOptionPeers=function(owner,para,item,edits){
+    if(item.keep.activeX.type!=='OptionButton')return [];
+    const all=[];
+    D.walk(D.storyOf(owner,para),p=>{for(const run of p.runs||[])if(run.keep?.activeX)all.push({p,run,model:run.keep.activeX});});
+    const v=L.legacy.vba,peers=new Set(v.optionPeers(item.keep.activeX,edits,all.map(x=>x.model)));
+    return all.filter(x=>peers.has(x.model)).map(({p,run,model})=>{
+      const next={...model.edits,Value:0},fragment=run.keep.opaque?.fragment;
+      if(model.created)v.validateEmbeddedControl(model,next);
+      else if(fragment)v.patchEmbeddedControl(K.package(fragment.source),fragment.part,model.relId,model.name,next);
+      else throw new Error('The other option button cannot be edited.');
+      return {p,run,model,next};
+    });
+  };
+  P.applyEmbeddedOptionPeers=changes=>{
+    for(const {p,run,model,next} of changes){D.touch(p);run.keep={...run.keep,activeX:{...model,edits:next}};}
   };
   P.copyParagraphProperties = function (p, from, to) {
     const pr = L.clone(p.pPr);
@@ -1021,42 +1191,110 @@
     for (const r of P.controls(D.doc).records.values()) if (r.complete && r.start.pos && r.end.pos && D.storyOf(D.doc, r.start.pos.p) === D.storyOf(D.doc, pos.p) && D.cmp(D.doc, r.start.pos, pos) <= 0 && D.cmp(D.doc, pos, r.end.pos) <= 0) found = r;
     return found;
   };
-  P.setControlValue = function (key, value) {
+  P.canSetControlValue = (r,fromStore=false) => {
+    const c = r?.control;
+    if(!(r?.complete && r.start.pos && r.start.pos.p === r.end.pos?.p && (typed(c)||fromStore&&c.type==='text') && !c.converted &&
+      c.lock !== 'contentLocked' && c.lock !== 'sdtContentLocked' &&
+      (!c.binding || c.binding.part && c.binding.xpath && !c.binding.complex)))return false;
+    if(fromStore){
+      const runs=r.start.pos.p.runs,start=r.start.pr?0:runs.findIndex(it=>it.t==='sdts'&&it.control.key===c.key)+1,end=r.start.pr?runs.length:runs.findIndex(it=>it.t==='sdte'&&it.key===c.key);
+      if(!c.binding||runs.slice(start,end).some(it=>it.t==='sdts'||it.t==='sdte'))return false;
+    }
+    return true;
+  };
+  P.setControlValue = function (key, value, opts={}) {
     const r = P.controls(D.doc).records.get(key);
-    if (!r?.complete || !typed(r.control) || r.control.converted || r.start.pos?.p !== r.end.pos?.p) return false;
+    const fromStore=Object.hasOwn(opts,'storeValue');
+    if (!P.canSetControlValue(r,fromStore)) return false;
     const c = r.control, p = r.start.pos.p;
-    r.start.touch(); D.touch(p);
     let display = String(value);
     if (c.type === 'checkbox') {
-      value = value === true || value === 'true' ? 'true' : 'false'; c.checked = value === 'true';
-      const tp = child(child(K.parse(c.shell.xml), 'sdtPr'), 'checkbox'), state = child(tp, c.checked ? 'checkedState' : 'uncheckedState');
-      display = state ? String.fromCodePoint(parseInt(attr(state, 'val'), 16)) : c.checked ? '\u2612' : '\u2610';
-    } else if (c.choices) display = c.choices.find(v => v.value === value)?.text ?? String(value);
-    else if (c.type === 'date') {
+      value = value === true || /^(?:true|1)$/i.test(String(value)) ? 'true' : 'false';
+      const checked = value === 'true';
+      const tp = child(child(K.parse(c.shell.xml), 'sdtPr'), 'checkbox'), state = child(tp, checked ? 'checkedState' : 'uncheckedState');
+      const glyph = parseInt(attr(state, 'val'), 16);
+      display = Number.isInteger(glyph) && glyph >= 0 && glyph <= 0x10ffff ? String.fromCodePoint(glyph) : checked ? '\u2612' : '\u2610';
+    } else if (c.choices) {
+      const choice = c.choices.find(v => v.value === value);
+      if (!choice && c.type === 'dropDownList' && !(opts.emptyList&&!c.choices.length&&value==='')) return false;
+      display = choice?.text ?? String(value);
+    } else if (c.type === 'date') {
       const date = new Date(String(value).slice(0, 10) + 'T12:00:00');
       if (!Number.isFinite(date.getTime())) return false;
       value = String(value).slice(0, 10) + 'T00:00:00Z';
       if (c.dateFormat && L.fields?.formatDate) display = L.fields.formatDate(date, c.dateFormat);
     }
-    c.value = String(value);
+    r.start.touch(); D.touch(p);
+    if (c.type === 'checkbox') c.checked = value === 'true';
+    if(typed(c))c.value = String(value);
+    if(fromStore){c.binding.value=String(opts.storeValue);c.edited=true;}
     const from = r.start.pos.o, to = r.end.pos.o;
     D.splitAt(p, from); D.splitAt(p, to);
     let start, end;
     if (r.start.pr) { start = 0; end = p.runs.length; }
     else { start = p.runs.findIndex(it => it.t === 'sdts' && it.control.key === key) + 1; end = p.runs.findIndex(it => it.t === 'sdte' && it.key === key); }
     const format = p.runs.slice(start, end).find(it => D.ilen(it))?.rPr || {};
-    p.runs.splice(start, end - start, D.text(display, L.clone(format)));
+    const runs=String(display).split(/\r\n?|\n/).flatMap((text,i)=>[...(i?[D.item('br',{type:'line'},L.clone(format))]:[]),D.text(text,L.clone(format))]);
+    p.runs.splice(start, end - start,...runs);
     return D.pos(p, from + display.length);
   };
   P.controlDialog = function (record) {
     const c = record?.control;
-    if (!c || !typed(c) || c.converted) return;
-    const apply = value => L.ed.edit('Content Control Value', () => P.setControlValue(c.key, value));
+    if (!P.canSetControlValue(record) || !L.fields.formInteraction()) return;
+    const owner = D.doc;
+    const apply = value => {
+      if (D.doc !== owner || !L.fields.formInteraction() || P.controls(owner).records.get(c.key)?.control !== c) return false;
+      return L.ed.edit('Content Control Value', () => P.setControlValue(c.key, value), { formValue: true });
+    };
     if (c.type === 'checkbox') { apply(!c.checked); return; }
     const input = c.type === 'dropDownList' ? L.h('select', {}, ...(c.choices || []).map(v => L.h('option', { value: v.value, selected: c.value === v.value || record.text === v.text }, v.text)))
       : L.h('input', { type: c.type === 'date' ? 'date' : 'text', value: c.type === 'date' ? (c.value || attr(child(child(K.parse(c.shell.xml), 'sdtPr'), 'date'), 'fullDate') || '').slice(0, 10) : c.value ?? record.text });
-    L.ui.dialog({ title: c.name, width: 340, body: L.h('label', { class: 'col' }, 'Value:', input), buttons: [
-      { label: 'OK', primary: true, onClick: () => { if (c.type === 'date' && !input.value) { input.focus(); return false; } apply(input.value); } }, { label: 'Cancel' } ] });
+    L.ui.dialog({ title: c.name, width: 340, body: L.h('label', { class: 'col' }, L.t('Value'), input), buttons: [
+      { label: 'OK', primary: true, onClick: () => { if (c.type === 'date' && !input.value) { input.focus(); return false; } return apply(input.value); } }, { label: 'Cancel' } ] });
+  };
+  P.controlProperties=function(){
+    const owner=D.doc,records=[...P.controls(owner).records.values()].filter(r=>r.complete);
+    if(!records.length)return;
+    const selected=P.controlAt(L.ed.sel?.f)?.control?.key;
+    const picker=L.h('select',{'aria-label':L.t('Control')},...records.map(r=>L.h('option',{value:String(r.control.key),text:r.control.name,selected:r.control.key===selected,translate:'no'})));
+    const title=L.h('input',{type:'text',translate:'no'}),tag=L.h('input',{type:'text',translate:'no'});
+    const lockControl=L.h('input',{type:'checkbox'}),lockContents=L.h('input',{type:'checkbox'});
+    const list=L.h('div',{class:'col'}),rows=L.h('div',{class:'col',style:'max-height:170px;overflow:auto'}),error=L.h('div',{role:'alert'});
+    const choiceRow=(item={text:'',value:''})=>{
+      const name=L.h('input',{type:'text',value:item.text,translate:'no','aria-label':L.t('Display Name'),style:'min-width:0;flex:1'}),value=L.h('input',{type:'text',value:item.value,translate:'no','aria-label':L.t('Value'),style:'min-width:0;flex:1'});
+      const row=L.h('div',{class:'row'},name,value,L.ui.button('Remove',()=>row.remove()));
+      rows.append(row);
+    };
+    list.append(L.h('div',{class:'row'},L.h('span',{text:L.t('List Items')}),L.ui.button('Add',()=>choiceRow())),
+      L.h('div',{class:'row'},L.h('span',{text:L.t('Display Name'),style:'flex:1'}),L.h('span',{text:L.t('Value'),style:'flex:1'}),L.h('span',{style:'width:64px'})),rows);
+    const show=()=>{
+      const c=records.find(r=>String(r.control.key)===picker.value).control,meta=P.controlMeta(c);
+      title.value=meta.title;tag.value=meta.tag;
+      lockControl.checked=['sdtLocked','sdtContentLocked'].includes(c.lock);
+      lockContents.checked=['contentLocked','sdtContentLocked'].includes(c.lock);
+      list.hidden=c.converted||!['dropDownList','comboBox'].includes(c.type);rows.replaceChildren();
+      if(!list.hidden)for(const item of c.choices||[])choiceRow(item);
+      error.textContent='';
+    };
+    picker.addEventListener('change',show);show();
+    const body=L.h('div',{class:'col'},L.h('label',{class:'row'},L.t('Content Control'),picker),L.h('label',{class:'row'},L.t('Title'),title),L.h('label',{class:'row'},L.t('Tag'),tag),
+      L.h('label',{class:'row'},lockControl,L.t('Content control cannot be deleted')),L.h('label',{class:'row'},lockContents,L.t('Contents cannot be edited')),list,error);
+    return L.ui.dialog({title:L.t('Content Control Properties'),width:420,body,buttons:[{label:'OK',primary:true,onClick:()=>{
+      if(D.doc!==owner)return false;
+      const r=records.find(r=>String(r.control.key)===picker.value);
+      if(P.controls(owner).records.get(r.control.key)?.control!==r.control)return false;
+      const choices=list.hidden?undefined:[...rows.children].map(row=>{const [name,value]=row.querySelectorAll('input');return {text:name.value,value:value.value};});
+      try{return L.ed.edit('Content Control Properties',()=>P.setControlMeta(r.control.key,{Title:title.value,Tag:tag.value,LockContentControl:lockControl.checked,LockContents:lockContents.checked,Choices:choices}));}
+      catch(e){error.textContent=e.message;return false;}
+    }},{label:'Cancel',cancel:true}]});
+  };
+  P.removeSelectedControl=async function(){
+    const owner=D.doc,record=P.controlAt(L.ed.sel?.f),key=record?.control.key;
+    if(!record?.complete||['sdtLocked','sdtContentLocked'].includes(record.control.lock))return false;
+    if(!await L.fields.beforeContentControlDelete(owner,key)||D.doc!==owner)return false;
+    const scan=P.controls(owner),live=scan.records.get(key);
+    if(!live?.complete||['sdtLocked','sdtContentLocked'].includes(live.control.lock))return false;
+    return L.ed.edit('Remove Content Control',()=>P.removeControl(scan,key));
   };
   P.clipboard = function (blocks) {
     const refs = [];
@@ -1079,6 +1317,40 @@
       if (remove) { const p = location(e); changes.push({ start: p.start, end: p.end, value: '' }); }
     }
     xml = K.patch(xml, changes);
+    for(const [name,value] of Object.entries(c.metaEdits||{})){
+      const pr=child(K.parse(xml),'sdtPr'),el=child(pr,name);
+      if(el&&value){const key=Array.from(el.attributes||[]).find(a=>a.namespaceURI===K.NS.w&&a.localName==='val')?.name||el.prefix+':val';xml=setAttrs(xml,el,{[key]:value});}
+      else if(el){const p=location(el);xml=K.patch(xml,[{start:p.start,end:p.end,value:''}]);}
+      else if(value){
+        const element='<w:'+name+' xmlns:w="'+K.NS.w+'" w:val="'+L.xesc(value)+'"/>';
+        if(pr){const p=location(pr);xml=/\/>$/.test(xml.slice(p.start,p.openEnd))?inner(xml,pr,element):K.patch(xml,[{start:p.openEnd,end:p.openEnd,value:element}]);}
+        else {const p=location(K.parse(xml));xml=K.patch(xml,[{start:p.openEnd,end:p.openEnd,value:'<w:sdtPr xmlns:w="'+K.NS.w+'">'+element+'</w:sdtPr>'}]);}
+      }
+    }
+    if(c.nativeId){
+      const pr=child(K.parse(xml),'sdtPr'),id=child(pr,'id');
+      if(id)xml=setAttrs(xml,id,{[id.prefix+':val']:c.nativeId});
+      else {
+        const element='<w:id xmlns:w="'+K.NS.w+'" w:val="'+L.xesc(c.nativeId)+'"/>';
+        if(pr){
+          const p=location(pr);
+          xml=/\/>$/.test(xml.slice(p.start,p.openEnd))?inner(xml,pr,element):K.patch(xml,[{start:p.openEnd,end:p.openEnd,value:element}]);
+        }else {const p=location(K.parse(xml));xml=K.patch(xml,[{start:p.openEnd,end:p.openEnd,value:'<w:sdtPr xmlns:w="'+K.NS.w+'">'+element+'</w:sdtPr>'}]);}
+      }
+      ctx.writer.ids.reserve('document','control',c.nativeId);
+    }
+    if(c.choicesEdited){
+      const tp=child(child(K.parse(xml),'sdtPr'),c.type),items=kids(tp).filter(e=>e.localName==='listItem');
+      const previous=new Map(items.map(item=>[attr(item,'value')||'',item]));
+      const encoded=c.choices.map(item=>{
+        const old=previous.get(item.value);
+        if(old&&(attr(old,'displayText')||attr(old,'value')||'')===item.text)return K.raw(old);
+        if(old)return K.attributes(K.serialize(old),{[old.prefix+':displayText']:item.text});
+        return '<w:listItem xmlns:w="'+K.NS.w+'" w:displayText="'+L.xesc(item.text)+'" w:value="'+L.xesc(item.value)+'"/>';
+      }).join('');
+      if(items.length)xml=K.patch(xml,items.map((item,i)=>{const p=location(item);return {start:p.start,end:p.end,value:i===0?encoded:''};}));
+      else if(tp&&encoded){const p=location(tp);xml=/\/>$/.test(xml.slice(p.start,p.openEnd))?inner(xml,tp,encoded):K.patch(xml,[{start:p.openEnd,end:p.openEnd,value:encoded}]);}
+    }
     if (c.binding?.originalStoreID) {
       const binding = child(child(K.parse(xml), 'sdtPr'), 'dataBinding');
       if (binding) xml = setAttrs(xml, binding, { [binding.prefix + ':storeItemID']: c.binding.storeID });
@@ -1089,7 +1361,16 @@
       if (tp && (c.type === 'dropDownList' || c.type === 'comboBox')) xml = setAttrs(xml, tp, { [tp.prefix + ':lastValue']: c.value });
       if (tp && c.type === 'checkbox') {
         const checked = child(tp, 'checked');
-        if (checked) xml = setAttrs(xml, checked, { [checked.prefix + ':val']: c.value === 'true' ? '1' : '0' });
+        const value = c.value === 'true' ? '1' : '0';
+        const ns = 'http://schemas.microsoft.com/office/word/2010/wordml';
+        const element = '<w14:checked xmlns:w14="' + ns + '" w14:val="' + value + '"/>';
+        if (checked?.prefix) xml = setAttrs(xml, checked, { [checked.prefix + ':val']: value });
+        else {
+          const p = location(checked || tp);
+          if (checked) xml = K.patch(xml, [{ start: p.start, end: p.end, value: element }]);
+          else if (/\/>$/.test(xml.slice(p.start, p.openEnd))) xml = inner(xml, tp, element);
+          else xml = K.patch(xml, [{ start: p.openEnd, end: p.openEnd, value: element }]);
+        }
       }
     }
     try {

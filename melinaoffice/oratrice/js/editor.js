@@ -1068,6 +1068,15 @@
           if (tiny) { sh = M.newTextBox(L.pres, sl, p0.x, p0.y, 72, 28.8, false); sh.tx.wrap = false; }
           else sh = M.newTextBox(L.pres, sl, x, y, w, Math.max(hh, 28.8), true);
           if (t.vert) sh.tx.vert = 'vert';
+        } else if (t.kind === 'control') {
+          M.freezeNativeSlideIds(L.pres);
+          const names=L.nativeMacros.controlProcedureNames(L.pres,sl);
+          M.walk(sl.shapes,s=>{if(s.activeX)names.push(s.activeX.name);return true;});
+          const control=L.legacy.vba.newEmbeddedControl(t.controlType,names);
+          sh=M.newShape(L.pres,sl,'rect',tiny?p0.x:x,tiny?p0.y:y,tiny?128:Math.max(1,w),tiny?32:Math.max(1,hh));
+          sh.name=control.name;
+          sh.activeX=control;
+          sh.tx=L.txt.body([L.txt.para(control.properties.Caption||control.name,{algn:'ctr'})],{anchor:'ctr',wrap:true});
         } else {
           sh = M.newShape(L.pres, sl, t.geom, tiny ? p0.x : x, tiny ? p0.y : y, tiny ? 72 : w, tiny ? 72 : hh);
         }

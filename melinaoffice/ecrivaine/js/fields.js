@@ -217,6 +217,294 @@
     return out;
   };
 
+  F.formInteraction = () => {
+    const protection = doc()?.settings.protect;
+    return !E.readOnly && !LY.root?.classList.contains('readonly') &&
+      (!protection?.on || protection.kind === 'forms' || protection.kind === 'tracked');
+  };
+  F.formFillOnly = () => doc().settings.protect?.on && doc().settings.protect.kind === 'forms';
+
+  let focusedFormField=null,formMacroQueue=Promise.resolve();
+  let focusedContentControl=null;
+  let activeStoreEvent=null;
+  const pendingStoreEvents=new WeakMap();
+  F.contentControlBindingChanged=function(owner,updates){
+    const changes=updates.filter(item=>activeStoreEvent?.owner!==owner||activeStoreEvent.key!==item.key);
+    if(!changes.length)return;
+    const transition=formMacroQueue.then(async()=>{
+      const current=()=>doc()===owner&&F.formInteraction()?owner:null;
+      while(current()===owner&&L.nativeMacros.projectRunning(owner))await new Promise(resolve=>setTimeout(resolve,20));
+      for(const {key,binding} of changes){
+        if(current()!==owner)break;
+        const live=L.preserve.controls(owner).records.get(key)?.control.binding;
+        if(!live||JSON.stringify(live)!==JSON.stringify(binding))continue;
+        activeStoreEvent={owner,key};
+        try{
+          const value=await L.nativeMacros.runContentControlEvent(owner,current,key,'BeforeStoreUpdate',binding.value);
+          if(current()!==owner)break;
+          const updated=L.preserve.applyControlStoreEvent(owner,key,binding,value);
+          if(!updated)continue;
+          for(const peer of L.preserve.boundControlPeers(owner,key,updated)){
+            if(current()!==owner)break;
+            activeStoreEvent={owner,key:peer};
+            const display=await L.nativeMacros.runContentControlEvent(owner,current,peer,'BeforeContentUpdate',updated.value);
+            if(current()===owner)L.preserve.applyControlContentEvent(owner,peer,updated,display);
+          }
+        }finally{activeStoreEvent=null;}
+      }
+    });
+    formMacroQueue=transition.catch(error=>L.ui.msg(error.message,{icon:'warn'}));
+    pendingStoreEvents.set(owner,formMacroQueue);
+  };
+  F.flushContentControlStoreUpdates=function(owner){
+    const host=L.vb?.current?.();
+    if(activeStoreEvent?.owner===owner||L.nativeMacros?.projectRunning?.(owner)||host?.script||host?.formMachine?.processing)return;
+    return pendingStoreEvents.get(owner);
+  };
+  F.contentControlAdded=function(owner,before,inUndoRedo=false){
+    if(!owner?.keep?.controls||!L.nativeMacros?.hasContentControlEvent(owner,'AfterAdd'))return;
+    const keys=[...L.preserve.controls(owner).records].filter(([key,r])=>r.complete&&!before?.has(key)).map(([key])=>key);
+    if(!keys.length)return;
+    formMacroQueue=formMacroQueue.then(async()=>{
+      const current=()=>doc()===owner&&F.formInteraction()?owner:null;
+      for(const key of keys){
+        if(current()!==owner)break;
+        if(L.preserve.controls(owner).records.get(key)?.complete)await L.nativeMacros.runContentControlEvent(owner,current,key,'AfterAdd',inUndoRedo);
+      }
+    }).catch(error=>L.ui.msg(error.message,{icon:'warn'}));
+  };
+  F.beforeContentControlDelete=function(owner,key){
+    if(!L.nativeMacros?.hasContentControlEvent(owner,'BeforeDelete'))return Promise.resolve(true);
+    const current=()=>doc()===owner&&F.formInteraction()?owner:null;
+    const transition=formMacroQueue.then(async()=>{
+      if(current()!==owner||!L.preserve.controls(owner).records.get(key)?.complete)return false;
+      await L.nativeMacros.runContentControlEvent(owner,current,key,'BeforeDelete');
+      return current()===owner;
+    });
+    formMacroQueue=transition.catch(error=>L.ui.msg(error.message,{icon:'warn'}));
+    return transition.catch(()=>false);
+  };
+  F.focusContentControl=function(key){
+    const owner=doc(),current=()=>doc()===owner&&F.formInteraction()&&(!VO.vbForms.designMode(owner)||F.formFillOnly())?owner:null;
+    if(!owner||!F.formInteraction()||VO.vbForms.designMode(owner)&&!F.formFillOnly()){focusedContentControl=null;return true;}
+    if(focusedContentControl?.owner!==owner)focusedContentControl=null;
+    const old=focusedContentControl?.key??null;
+    if(old===key)return true;
+    if(!L.nativeMacros.hasContentControlEvent(owner,'OnEnter')&&!L.nativeMacros.hasContentControlEvent(owner,'OnExit')){
+      focusedContentControl=key==null?null:{owner,key};return true;
+    }
+    const transition=formMacroQueue.then(async()=>{
+      if(current()!==owner)return false;
+      const previous=focusedContentControl?.owner===owner?focusedContentControl.key:null;
+      if(previous===key)return true;
+      const records=L.preserve.controls(owner).records;
+      if(previous!=null&&records.get(previous)?.complete&&
+          !await L.nativeMacros.runContentControlEvent(owner,current,previous,'OnExit')){
+        const r=L.preserve.controls(owner).records.get(previous);
+        if(current()===owner&&r?.start.pos){
+          const pos=r.start.pos,offset=pos.p===r.end.pos?.p&&pos.o<r.end.pos.o?pos.o+1:pos.o;
+          E.setSel(D.pos(pos.p,offset));
+        }
+        return false;
+      }
+      if(current()!==owner)return false;
+      focusedContentControl=key==null?null:{owner,key};
+      if(key!=null&&L.preserve.controls(owner).records.get(key)?.complete)await L.nativeMacros.runContentControlEvent(owner,current,key,'OnEnter');
+      return current()===owner;
+    });
+    formMacroQueue=transition.catch(error=>L.ui.msg(error.message,{icon:'warn'}));
+    return transition.catch(()=>false);
+  };
+  F.focusFormField=function(fid){
+    const owner=doc();
+    if(!owner||!F.formInteraction()||VO.vbForms.designMode(owner)&&!F.formFillOnly()){focusedFormField=null;return;}
+    const previous=focusedFormField?.owner===owner?focusedFormField.fid:null;
+    if(previous===fid)return;
+    focusedFormField=fid?{owner,fid}:null;
+    if(!previous&&!fid||!L.nativeMacros.modules(owner).length)return;
+    const fields=D.fields(owner),old=fields.find(f=>f.it.fid===previous),next=fields.find(f=>f.it.fid===fid);
+    const actions=[[old,'exitMacro'],[next,'entryMacro']].filter(([f,key])=>f?.it.ff&&!f.it.ff.disabled&&!f.it.lock&&f.it.ff[key]);
+    if(!actions.length)return;
+    formMacroQueue=formMacroQueue.then(async()=>{
+      for(const [field,key] of actions){
+        const current=()=>doc()===owner&&F.formInteraction()&&(!VO.vbForms.designMode(owner)||F.formFillOnly())?owner:null;
+        if(current()!==owner)break;
+        const live=D.fields(owner).find(f=>f.it.fid===field.it.fid)?.it;
+        if(live?.ff?.[key]!==field.it.ff[key]||live.ff.disabled||live.lock)continue;
+        await L.nativeMacros.runAction(owner,current,live.ff[key]);
+      }
+    }).catch(error=>L.ui.msg(error.message,{icon:'warn'}));
+  };
+
+  function selectedFormItem(ff) {
+    const valid = i => Number.isInteger(i) && i >= 0 && i < (ff.entries?.length || 0);
+    return valid(ff.result) ? ff.result : valid(ff.def) ? ff.def : 0;
+  }
+
+  function formResult(story, fid) {
+    const { sep, end } = O.findField(story, fid);
+    if (!sep || !end || sep.p !== end.p || end.i <= sep.i) return null;
+    const runs = sep.p.runs.slice(sep.i + 1, end.i);
+    return runs.every(r => r.t === 'text') ? runs : null;
+  }
+
+  function setFormResult(story, field, runs, value) {
+    const rp = L.clone(runs[0]?.rPr || field.it.rPr);
+    O.setFieldResult(story, field.it.fid, { runs: value ? [D.text(value, rp)] : [] });
+    const end = O.findField(story, field.it.fid).end;
+    return end ? D.pos(end.p, end.o) : E.sel;
+  }
+  F.legacyResult=function(owner,fid){
+    const field=D.fields(owner).find(f=>f.it.fid===fid&&f.it.ff),ff=field?.it.ff;
+    if(!ff)return null;
+    if(ff.type==='checkbox')return ff.checked?'1':'0';
+    if(ff.type==='dropdown')return ff.entries?.[selectedFormItem(ff)]??'';
+    return formResult(D.storyOf(owner,field.p),fid)?.map(r=>r.text).join('')??'';
+  };
+  F.setLegacyResult=function(owner,fid,value){
+    if(doc()!==owner||!F.formInteraction())return false;
+    const field=D.fields(owner).find(f=>f.it.fid===fid&&f.it.ff),ff=field?.it.ff;
+    if(!ff||ff.disabled||field.it.lock)return false;
+    if(ff.type==='checkbox')return E.edit('Edit Form Value',()=>{
+      D.touch(field.p);field.it.ff={...ff,checked:value===true||value===-1||value===1||String(value)==='1'||String(value).toLowerCase()==='true'};return E.sel;
+    },{formValue:true});
+    const story=D.storyOf(owner,field.p),runs=formResult(story,fid),text=String(value);
+    if(!runs||ff.type==='text'&&(ff.textType&&ff.textType!=='regular'||ff.format||ff.maxLength&&text.length>ff.maxLength))return false;
+    const index=ff.type==='dropdown'?ff.entries.indexOf(text):-1;
+    if(ff.type==='dropdown'&&index<0)return false;
+    return E.edit('Edit Form Value',()=>{
+      if(index>=0){D.touch(field.p);field.it.ff={...ff,result:index};}
+      return setFormResult(story,field,runs,text);
+    },{formValue:true});
+  };
+
+  F.fillFormText = function (fid) {
+    const owner = doc();
+    const field = D.fields(owner).find(f => f.it.fid === fid);
+    const ff = field?.it.ff;
+    if (!F.formInteraction() || !F.formFillOnly() || ff?.type !== 'text' ||
+        ff.disabled || field.it.lock || (ff.textType && ff.textType !== 'regular') || ff.format) return;
+    const story = D.storyOf(owner, field.p), runs = formResult(story, fid);
+    if (!runs) return;
+    const value = runs.map(r => r.text).join('');
+    const input = L.h('input', { type: 'text', id: 'form-field-value', value,
+      maxlength: ff.maxLength || null, 'aria-label': 'Current text' });
+    L.ui.dialog({ title: 'Text Form Field', body: input, buttons: [
+      { label: 'OK', primary: true, onClick() {
+        if (doc() !== owner || !F.formInteraction() || !F.formFillOnly() || input.value === value) return;
+        const live = D.fields(owner).find(f => f.it === field.it);
+        if (!live || live.it.ff !== ff || live.it.lock) return;
+        const liveStory = D.storyOf(owner, live.p), current = formResult(liveStory, fid);
+        if (!current || current.map(r => r.text).join('') !== value) return;
+        return E.edit('Edit Form Value', () => setFormResult(liveStory, live, current, input.value), { formValue: true });
+      } },
+      { label: 'Cancel' },
+    ] });
+  };
+
+  // The dropdown's arrow changes the actual legacy field value and selected
+  // list entry; it never inserts a separate text run outside the field.
+  F.chooseFormItem = function(fid, rect) {
+    const owner = doc(), field = D.fields(owner).find(f => f.it.fid === fid);
+    if (!F.formInteraction() || field?.it.ff?.type !== 'dropdown' || field.it.ff.disabled || field.it.lock) return;
+    const ff = field.it.ff;
+    if (!ff.entries?.length) return;
+    L.ui.openMenu(ff.entries.map((entry, i) => ({
+      label: String(entry).replace(/&/g, '&&'), raw: true,
+      checked: () => i === selectedFormItem(ff), run: () => {
+        if (doc() !== owner || !F.formInteraction()) return;
+        const live = D.fields(owner).find(f => f.it.fid === fid);
+        if (!live || live.it.ff !== ff || i === selectedFormItem(ff) || live.it.lock) return;
+        const story = D.storyOf(owner, live.p), runs = formResult(story, fid);
+        if (!runs) return;
+        E.edit('Select Form Item', () => {
+          D.touch(live.p); live.it.ff = { ...ff, result: i };
+          return setFormResult(story, live, runs, String(entry));
+        }, { formValue: true });
+      }
+    })), { left: rect.left, bottom: rect.bottom }, { selectFirst: true });
+  };
+
+  F.controlEditor = function(fid) {
+    const owner=doc(),ui=L.ui,h=L.h;
+    if(!F.formInteraction() || F.formFillOnly())return;
+    const candidates=D.fields(owner).filter(f=>['checkbox','text','dropdown'].includes(f.it.ff?.type));
+    if(!candidates.length){ui.msg('Insert a form control first.');return;}
+    const requested=fid||F.inSelection().find(f=>f.it.ff)?.fid;
+    const body=h('div',{class:'col'}),select=ui.select(candidates.map(f=>[f.it.fid,f.it.ff.name||f.it.fid]),candidates.some(f=>f.it.fid===requested)?requested:candidates[0].it.fid,null,{translate:'no',id:'form-editor-control'});
+    const detail=h('div',{class:'col'});body.append(h('label',{text:'Control'}),select,detail);
+    let field,inputs;
+    const label=(name,el)=>h('label',{class:'row'},h('span',{text:name}),el);
+    function refresh(){
+      field=candidates.find(f=>f.it.fid===select.value);if(!field)return;
+      const ff=field.it.ff,story=D.storyOf(owner,field.p),runs=formResult(story,field.it.fid);
+      const plain=!!runs,value=runs?.map(r=>r.text).join('')||'';
+      inputs={name:h('input',{type:'text',value:ff.name,maxlength:40,id:'form-editor-name'}),disabled:ui.check('Disabled',!!ff.disabled),plain,value};
+      detail.replaceChildren(label('Name',inputs.name),inputs.disabled);
+      for(const [key,title] of [['entryMacro','Entry macro'],['exitMacro','Exit macro']]){
+        const choices=L.nativeMacros.names(owner),saved=ff[key]||'';
+        inputs[key]=ui.select([['',L.t('None')],...new Set([...choices,...(saved?[saved]:[])])].map(item=>Array.isArray(item)?item:[item,item]),saved,null,{translate:'no'});
+        detail.append(label(L.t(title),inputs[key]));
+      }
+      if(ff.type==='checkbox'){
+        inputs.checked=ui.check('Checked',!!ff.checked);inputs.def=ui.check('Default checked',!!ff.def);detail.append(inputs.checked,inputs.def);
+      }else if(ff.type==='text'){
+        inputs.def=h('input',{type:'text',value:ff.def||''});
+        inputs.current=h('input',{type:'text',value,disabled:!plain,id:'form-editor-current'});
+        inputs.max=h('input',{type:'number',min:0,max:32767,value:ff.maxLength||0});
+        detail.append(label('Default text',inputs.def),label('Current text',inputs.current),label('Maximum length',inputs.max));
+      }else {
+        inputs.entries=h('textarea',{rows:5,spellcheck:'false'});
+        inputs.entries.value=(ff.entries||[]).join('\n');
+        inputs.originalEntries=inputs.entries.value;
+        inputs.index=ui.select((ff.entries||[]).map((entry,i)=>[i+1,entry]),selectedFormItem(ff)+1,null,{translate:'no',id:'form-editor-item'});
+        inputs.entries.addEventListener('input',()=>{
+          const old=Number(inputs.index.value)||1,entries=inputs.entries.value.split(/\r?\n/).filter(s=>s.length);
+          inputs.index.replaceChildren(...entries.map((entry,i)=>h('option',{value:i+1,text:entry,translate:'no'})));
+          inputs.index.value=String(Math.min(old,entries.length));
+        });
+        detail.append(label('List entries (one per line)',inputs.entries),label('Selected item',inputs.index));
+      }
+    }
+    select.addEventListener('change',refresh);refresh();
+    ui.dialog({title:'Control Editor',body,width:420,buttons:[{label:'OK',primary:true,onClick:()=>{
+      if(doc()!==owner||!F.formInteraction())return;
+      const live=D.fields(owner).find(f=>f.it.fid===field.it.fid);
+      if(live?.it!==field.it)return;
+      const ff={...live.it.ff},name=inputs.name.value.trim();
+      if(!/^[A-Za-z_][A-Za-z0-9_]{0,39}$/.test(name)||D.fields(owner).some(f=>f.it.fid!==live.it.fid&&f.it.ff?.name?.toLowerCase()===name.toLowerCase())){ui.msg('The control name is invalid or already in use.');return false;}
+      ff.name=name;ff.disabled=inputs.disabled.input.checked;
+      for(const key of ['entryMacro','exitMacro']){
+        const value=inputs[key].value;
+        if(value)ff[key]=value;else if(ff[key])delete ff[key];
+      }
+      let value=null;
+      if(ff.type==='checkbox'){ff.checked=inputs.checked.input.checked;ff.def=inputs.def.input.checked;}
+      else if(ff.type==='text'){
+        ff.def=inputs.def.value;ff.maxLength=Number(inputs.max.value);
+        if(!Number.isInteger(ff.maxLength)||ff.maxLength<0||ff.maxLength>32767||(ff.maxLength&&(ff.def.length>ff.maxLength||inputs.current.value.length>ff.maxLength))){ui.msg('Enter text within the maximum length.');return false;}
+        if(inputs.plain&&inputs.current.value!==inputs.value)value=inputs.current.value;
+      }else {
+        const changed=inputs.entries.value!==inputs.originalEntries;
+        const index=Number(inputs.index.value)-1;
+        if(changed || (index>=0 && index!==selectedFormItem(ff))){
+          if(changed)ff.entries=inputs.entries.value.split(/\r?\n/).filter(s=>s.length);
+          if(!ff.entries.length||ff.entries.length>25||ff.entries.some(x=>x.length>255)||!Number.isInteger(index)||index<0||index>=ff.entries.length||!inputs.plain){ui.msg('Enter up to 25 list entries and a valid selected item.');return false;}
+          if(index!==selectedFormItem(ff))ff.result=index;
+          value=ff.entries[index];if(value===inputs.value)value=null;
+        }
+      }
+      const story=D.storyOf(owner,live.p),runs=value===null?null:formResult(story,live.it.fid);
+      if(value!==null&&!runs)return false;
+      return E.edit('Edit Form Control',()=>{
+        D.touch(live.p);live.it.ff=ff;
+        if(value!==null)return setFormResult(story,live,runs,value);
+        const end=O.findField(story,live.it.fid).end;
+        return end?D.pos(end.p,end.o):E.sel;
+      });
+    }},{label:'Cancel'}]});
+  };
+
   /* ================= evaluation ================= */
   const docProp = (k) => { const d = doc(); const v = d.props[k]; return v == null ? '' : String(v); };
   const user = () => L.store.get('userName', 'Ecrivaine User');

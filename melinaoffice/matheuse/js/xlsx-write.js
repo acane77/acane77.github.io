@@ -744,6 +744,7 @@
     opts = opts || {};
     const format = K.format(wb, opts.type, 'xlsx'), type = format.ext;
     const macro = format.macro && wb.extra && wb.extra.vba;
+    L.nativeMacros?.prepare(wb, "xl/workbook.xml", format);
     const pack = L.preserve.begin(wb, format);
     const relsFor = owner => {
       const r = pack.rels(owner);
@@ -950,7 +951,7 @@
     async function drawingPart(sh, rels, objects) {
       if (sh.extra.unshownObjects) pack.writer.loss({ id: 'preview-objects:' + sh.id, where: sh.name, place: sh.name, action: 'drop', notify: true,
         what: 'Charts and drawings in a pre-release Excel 2007 format can\'t be kept and will be removed (' + sh.extra.unshownObjects + ').' });
-      const list = sh.drawings.filter((d) => d && d.anchor && (d.kind === 'image' ? (wb.media && wb.media.get(d.media)) || d.imgLink : d.kind === 'chart' ? d.xml || d.chart : d.kind === 'shape' || d.kind === 'frame'));
+      const list = sh.drawings.filter((d) => d && d.anchor && (d.kind === 'image' ? (wb.media && wb.media.get(d.media)) || d.imgLink : d.kind === 'chart' ? d.xml || d.chart : d.kind === 'shape' || d.kind === 'frame' || d.kind === 'formControl'));
       const alternates = (sh.extra.drawingAlternates || []).filter(k => K.package(k.source));
       if (!list.length && !alternates.length) {
         // an empty drawing, or one whose objects were all deleted, has nothing to keep (unless a copied sheet still uses it)
@@ -982,6 +983,8 @@
         if (a.type === 'two' && a.from && a.to) { open = `<xdr:twoCellAnchor${a.editAs && a.editAs !== 'twoCell' ? ` editAs="${a.editAs}"` : ''}>` + ptXml('from', a.from) + ptXml('to', a.to); close += '</xdr:twoCellAnchor>'; }
         else if (a.type === 'one' && a.from) { open = '<xdr:oneCellAnchor>' + ptXml('from', a.from) + `<xdr:ext cx="${emu(a.w)}" cy="${emu(a.h)}"/>`; close += '</xdr:oneCellAnchor>'; }
         else { open = `<xdr:absoluteAnchor><xdr:pos x="${coordinate(a.x)}" y="${coordinate(a.y)}"/><xdr:ext cx="${emu(a.w)}" cy="${emu(a.h)}"/>`; close += '</xdr:absoluteAnchor>'; }
+        const formDrawing=L.sheetObjects.newDrawingControl(d,id,open,close);
+        if(formDrawing){x+=formDrawing;continue;}
         let obj = L.sheetObjects.frame(d, objects, drels.owner, sz) || keptXml(d, id, drels.owner, sh);
         const nameAttr = esc(d.name || (d.kind === 'chart' ? 'Chart ' : d.kind === 'image' ? 'Picture ' : 'Shape ') + (id - 1));
         if (obj) { /* preserved picture representation of a control or embedded object, or an object kept as it was */ }
@@ -1157,7 +1160,7 @@
     L.slicers.write(slicers);
     L.threads.write(wb, pack);
     for (const file of files) pack.put(file.name, file.data, overrides.get('/' + file.name) || defaults.get(file.name.split('.').pop()));
-    if (L.macros) L.macros.finish(wb, pack);
+    if (L.macros) await L.macros.finish(wb, pack, format);
     const result = pack.finish();
     /* A worksheet's part was put as a placeholder so its bytes never had to be assembled; hand
        the streaming rows to the archive in its place. The ZIP entry order is unchanged, so every

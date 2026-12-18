@@ -177,6 +177,46 @@
 .pages.ctrl .lnk { cursor: pointer; }
 .fr.shade, .pages.fshade .fr, .pages.fshade .fdyn { background-color: #d9d9d9; }
 .fcode { color: #000; background: #e6e6e6; white-space: pre; font-family: inherit; }
+.ffempty, .ffarrow { display: none; }
+.native-control-slot { display: none; }
+@media screen {
+  .app:not(.preview,.reading) .native-control-live > :not(.native-control-slot) { visibility: hidden; }
+  .app:not(.preview,.reading) .native-control-live > .native-control-slot { display: block; }
+}
+/* Legacy Word form fields: editing affordances only. The mapped result text
+   and checkbox glyph remain the document content in reading/print/PDF. */
+@media screen {
+  .app:not(.preview,.reading) .ffvalue {
+    --ff-left: 0px; --ff-right: 0px;
+    background-color: color-mix(in srgb, currentColor 5%, transparent);
+    box-shadow: inset 0 1px var(--face-2-line), inset 0 -1px var(--face-2-line),
+      inset var(--ff-left) 0 var(--face-2-line), inset var(--ff-right) 0 var(--face-2-line);
+    -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  }
+  .app:not(.preview,.reading) .ffstart { --ff-left: 1px; }
+  .app:not(.preview,.reading) .ffend { --ff-right: -1px; }
+  .app:not(.preview,.reading) .ffempty { display: inline-block; width: 4em; height: 1em; vertical-align: -.1em; cursor: default; }
+  .app:not(.preview,.reading) .ffvalue[data-fftype="dropdown"] { cursor: default; }
+  .app:not(.preview,.reading) .ffarrow {
+    display: inline-block; position: relative; width: 1.1em; height: 1em; vertical-align: -.1em;
+    background: var(--face-2); color: var(--ink); box-shadow: inset 0 0 0 1px var(--face-2-line);
+    cursor: pointer; user-select: none;
+  }
+  .app:not(.preview,.reading) .ffarrow::before {
+    content: ''; position: absolute; top: 50%; left: 50%; transform: translate(-50%,-35%);
+    border: .23em solid transparent; border-top: .3em solid currentColor; border-bottom: 0;
+  }
+  .app:not(.preview,.reading) .ffcb { display: inline-block; position: relative; color: transparent !important; cursor: pointer; user-select: none; }
+  .app:not(.preview,.reading) .ffcb::before {
+    content: ''; position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+    width: .82em; height: .82em; box-sizing: border-box; border: 1px solid var(--face-2-line); background: var(--surface);
+  }
+  .app:not(.preview,.reading) .ffcb[data-checked="true"]::after {
+    content: '✓'; position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+    color: var(--ink); font: bold .86em/1 var(--ui-font);
+  }
+  .app:not(.preview,.reading) :is(.ffcb,.ffarrow)[data-ffdisabled] { cursor: default; opacity: .6; }
+}
 .cmr { background-color: rgba(255, 220, 120, .55); }
 .cmk::before { font: bold 1.05em/1 "Times New Roman", Tinos, serif; }
 .cmk-s::before { content: "["; }

@@ -1,6 +1,6 @@
 /* VB6 forms on the suite's own windows. The virtual machine calls createForm,
    Show, Hide and the control properties. Pixels are a ui.dialog in the current
-   look. This is not ApplicationHost and not BrowserForm. */
+   look. Browser forms use VB6 BrowserForm, not ApplicationHost. */
 (function () {
   'use strict';
   const root = typeof window !== 'undefined' ? window : globalThis;
@@ -664,10 +664,620 @@
     return 'info';
   }
 
-  function install(host) {
+  // Browser runs reuse the submodule's portable control implementations.
+  // The small headless adapter above remains for Node tests without a DOM.
+  function portableSurface(engine) {
+    if (!document.getElementById('melina-vb-control-css')) {
+      const style = L.h('style', { id: 'melina-vb-control-css' });
+      style.textContent = engine.portableControlCSS || '';
+      document.head.appendChild(style);
+    }
+    return L.h('div', { class: 'melina-vb-surface', 'data-vb-theme': 'classic' });
+  }
+
+  function portableNativeControl(control) {
+    const model=structuredClone(control),p=model.properties;
+    if(model.type==='SpinButton'){
+      model.type='UpDown';p.Increment=p.SmallChange;
+      p.Orientation=p.Orientation===1||p.Orientation===-1&&p.Width>p.Height?1:0;
+    }else if(model.type==='ScrollBar'){
+      model.type=p.Orientation===0||p.Orientation===-1&&p.Height>p.Width?'VScrollBar':'HScrollBar';
+    }else if(model.type==='ToggleButton')model.type='CommandButton';
+    else if(model.type==='MultiPage')model.type='SSTab';
+    else if(model.type==='Image'&&p.PictureSizeMode!=null)p.Stretch=p.PictureSizeMode===1?-1:0;
+    return model;
+  }
+
+  function applyNativeAppearance(widget,model) {
+    if(model.type==='Image'&&widget.image){
+      const refresh=widget.refresh.bind(widget);
+      widget.refresh=()=>{
+        refresh();
+        if(widget.props.PictureSizeMode===3)widget.image.style.objectFit='contain';
+        widget.image.style.objectPosition=({0:'left top',1:'right top',3:'left bottom',4:'right bottom'})[widget.props.PictureAlignment]||'center';
+      };
+      widget.refresh();
+    }
+  }
+
+  const designOwners=new WeakSet();
+  let embeddedRadioSequence=0;
+  const designMode=owner=>!!owner&&designOwners.has(owner);
+  function toggleDesignMode(owner){
+    if(designOwners.has(owner))designOwners.delete(owner);
+    else designOwners.add(owner);
+    return designMode(owner);
+  }
+
+  async function mountEmbedded(control, target, onEvent) {
+    const engine=await L.vb.engine();
+    if(!target.isConnected)return null;
+    const model=portableNativeControl(control),p=model.properties;
+    if(!Object.hasOwn(engine.CONTROL_DEFAULTS,model.type))return null;
+    const surface=portableSurface(engine);
+    surface.classList.add('embedded-form-control');
+    surface.style.cssText='position:absolute;inset:0;pointer-events:auto';
+    for(const type of ['beforeinput','input','paste','cut','copy'])surface.addEventListener(type,e=>e.stopPropagation());
+    let widget;
+    const report=async(event,args)=>{
+      if(!onEvent||!widget?.node.isConnected)return;
+      try{await onEvent(event,args,widget);}catch(error){L.ui.msg(error.message,{icon:'warn'});}
+    };
+    let inputQueue=Promise.resolve();
+    const procedureNames=['MouseDown','MouseUp','KeyDown','KeyPress','KeyUp'].map(event=>model.name+'_'+event);
+    const instance={module:{procedures:new Map(procedureNames.map(name=>[name.toLowerCase(),{name}]))}};
+    const vm={state:'idle',
+      enqueueInput(_instance,_key,fn,{valid}={}){
+        inputQueue=inputQueue.then(()=>!valid||valid()?fn():undefined).catch(error=>L.ui.msg(error.message,{icon:'warn'}));
+        return inputQueue;
+      },
+      callProcedure(_instance,proc,args){return this.dispatch(_instance,proc.name,args);},
+      async dispatch(_,event,args){
+      if(!widget?.node.isConnected)return;
+      if(['CheckBox','OptionButton'].includes(model.type)&&event===model.name+'_Click')return;
+      if(control.type==='ToggleButton'&&event===model.name+'_Click'){
+        widget.props.Value=widget.props.Value?0:1;
+        widget.node.setAttribute('aria-pressed',String(!!widget.props.Value));
+      }
+      await report(event,args);
+    }};
+    p.Left=p.Top=0;
+    p.Width=Number.parseFloat(target.style.width)*15||p.Width;
+    p.Height=Number.parseFloat(target.style.height)*15||p.Height;
+    widget=engine.createBrowserControl(model,{vm,instance});
+    if(model.type==='OptionButton')widget.input.name='embedded_msforms_'+(++embeddedRadioSequence);
+    applyNativeAppearance(widget,control);
+    if(['CheckBox','OptionButton'].includes(model.type))widget.input.addEventListener('change',async()=>{
+      // The portable widget updates Value in the input's change event,
+      // which runs after the Click dispatch.
+      if(model.type==='OptionButton')widget.props.Value=widget.props.Value?1:0;
+      await report(model.name+'_Click',[]);
+      await report(model.name+'_Change',[]);
+    });
+    if(control.type==='ToggleButton')widget.node.setAttribute('aria-pressed',String(!!widget.props.Value));
+    if(model.type==='CommandButton')widget.node.addEventListener('keydown',e=>{
+      if(e.key===' '||e.key==='Enter'){e.preventDefault();widget.node.click();}
+    });
+    surface.append(widget.node);
+    target.replaceChildren(surface);
+    return widget;
+  }
+
+  async function editEmbedded(control, apply, {geometry=false}={}) {
+    await L.vb.engine();
+    const body=L.h('div',{class:'col'}),fields=[];
+    const keys=[...control.fields,...(geometry&&control.sizeEditable?['Width','Height']:[])];
+    for(const key of keys){
+      const value=control.edits?.[key]??control.properties[key];
+      const size=['Width','Height'].includes(key),bool=['FontBold','FontItalic','FontUnderline','FontStrikethrough'].includes(key);
+      const input=L.h('input',bool?{type:'checkbox',checked:!!value}:{type:typeof value==='number'?'number':'text',value:size?value/20:value,step:size||key==='FontSize'?'any':undefined});
+      fields.push({key,value,input,size,bool});
+      body.append(L.h('label',{class:'row'},L.h('span',{text:size?L.t('{0} (pt)',L.t(key)):L.t(key)}),input));
+    }
+    const name=L.h('input',{type:'text',value:control.name,translate:'no'});
+    body.append(L.h('label',{class:'row'},L.h('span',{text:L.t('Name')}),name));
+    return L.ui.dialog({title:L.t('Control Properties'),body,buttons:[
+      {label:'OK',primary:true,onClick(){
+        const edits={...control.edits};
+        let changed=false;
+        for(const {key,value,input,size,bool} of fields){
+          const fresh=bool?(input.checked?-1:0):size?Math.round(input.valueAsNumber*20):typeof value==='number'?input.valueAsNumber:input.value;
+          if(fresh===value)continue;
+          if(typeof fresh==='number'&&(!Number.isFinite(fresh)||key!=='FontSize'&&!Number.isInteger(fresh))){L.ui.msg(L.t('Enter a valid number.'));return false;}
+          edits[key]=fresh;changed=true;
+        }
+        if(changed||name.value!==control.name)try{return apply(edits,name.value);}catch(e){L.ui.msg(e.message,{icon:'warn'});return false;}
+      }},
+      {label:'Cancel'},
+    ]});
+  }
+  async function chooseEmbedded(apply) {
+    const v=L.legacy?.vba?.embeddedControlTypes?L.legacy.vba:(await L.legacyImport.load(),L.legacy.vba);
+    const select=L.h('select',{'aria-label':L.t('Control')},...v.embeddedControlTypes.map(type=>L.h('option',{value:type,text:type,translate:'no'})));
+    return L.ui.dialog({title:L.t('Insert ActiveX Control'),body:select,buttons:[
+      {label:'OK',primary:true,onClick:()=>apply(select.value)},{label:'Cancel',cancel:true},
+    ]}).done;
+  }
+
+  function nativeCollection(source,name) {
+    const items=typeof source==='function'?source:()=>source;
+    return {
+      get Count(){return items().length;},
+      Item(key){
+        const values=items(),found=typeof key==='number'?values[key]:values.find(x=>String(name(x)).toLowerCase()===String(key).toLowerCase());
+        if(!found)fail('Object not found: '+key,9);
+        return found;
+      },
+      [Symbol.iterator]:()=>items().values(),
+    };
+  }
+  let nativeRadioSequence=0;
+  function configureNativeForm(form,models) {
+    const radioScope=++nativeRadioSequence;
+    const optionGroup=widget=>JSON.stringify([widget.model.nativeParentId||null,widget.props.TabPage??null,String(widget.props.GroupName||'').toLowerCase()]);
+    const children=widget=>form.controls.filter(c=>!c.disposed&&c.model.nativeParentId===widget.model.id);
+    const omitted=value=>value===undefined||value===root.VB6Engine.MISSING;
+    const notify=(event,parent,page,widget)=>{
+      const name=(parent?.model.name||'UserForm')+'_'+event,args=page==null?[widget]:[page,widget];
+      void Promise.resolve().then(()=>form.vm?.dispatch(form.instance,name,args)).catch(error=>form.vm?.reportError?.(error));
+    };
+    const removeControl=widget=>{
+      const parent=form.controls.find(c=>c.model.id===widget.model.nativeParentId),page=parent?.type==='SSTab'?widget.props.TabPage:null;
+      form.removeControl(widget);notify('RemoveControl',parent,page,widget);
+    };
+    const addControl=(progID,name,visible,parent,page)=>{
+      const nativeType=[...L.legacy.vba.writableFormControls,'Frame','MultiPage'].find(type=>type.toLowerCase()===String(progID).replace(/^(?:MS)?Forms\./i,'').replace(/\.1$/,'').toLowerCase());
+      if(!nativeType)fail('There is no portable Forms control for '+progID,429);
+      if(omitted(name)||name===''){
+        let n=1;while(form.controlMap.has((nativeType+n).toLowerCase()))n++;
+        name=nativeType+n;
+      }
+      const portable={SpinButton:'UpDown',ScrollBar:'HScrollBar',ToggleButton:'CommandButton',MultiPage:'SSTab'}[nativeType]||nativeType;
+      const previous=parent?.props.Tab;
+      if(page!=null&&(!Number.isInteger(page)||page<0||page>=parent.Pages.Count))fail('Invalid Page',380);
+      if(page!=null)parent.props.Tab=page;
+      let widget;
+      try{widget=form.addControl(portable,String(name),parent);}finally{if(page!=null)parent.props.Tab=previous;}
+      const properties={...widget.props};
+      if(nativeType==='MultiPage'){
+        properties.Tabs=Array.from({length:2},(_,i)=>({Key:'Page'+(i+1),Caption:'Page'+(i+1),Enabled:-1,Visible:-1}));
+        widget.props.Tabs=structuredClone(properties.Tabs);widget.props.Tab=0;
+      }
+      if(nativeType==='TabStrip')properties.Tabs=widget.Tabs.items.map((item,i)=>({Key:item.Key||'Tab'+(i+1),Caption:item.Caption,Enabled:item.Enabled,Visible:item.Visible,Tag:item.Tag,ToolTipText:item.ToolTipText}));
+      configure(widget,{...widget.model,type:nativeType,properties});
+      widget.Visible=omitted(visible)||!!visible?-1:0;
+      if(page!=null)parent.refresh();
+      notify('AddControl',parent,page,widget);
+      return widget;
+    };
+    const controls=(items,parent,page)=>{
+      const collection=nativeCollection(items,c=>c.model.name);
+      collection.Add=(progID,name,visible)=>addControl(progID,name,visible,parent,page?.());
+      collection.Remove=key=>removeControl(collection.Item(key));
+      collection.Clear=()=>{
+        if(items().some(c=>!c.dynamic))fail('Cannot remove a design-time control',365);
+        while(collection.Count)collection.Remove(0);
+      };
+      return collection;
+    };
+    function configure(widget,model){
+      applyNativeAppearance(widget,model);
+      if(widget.dynamic)Object.defineProperty(widget,'Name',{enumerable:true,configurable:true,get:()=>widget.model.name,set:value=>{
+        const name=String(value),old=widget.model.name;
+        if(!/^[A-Za-z_]\w*$/.test(name)||form.controlMap.has(name.toLowerCase())&&form.controlMap.get(name.toLowerCase())!==widget)fail('Invalid control name',380);
+        const field=form.instance?.fields.get(old.toLowerCase());form.controlMap.delete(old.toLowerCase());form.instance?.fields.delete(old.toLowerCase());
+        widget.model.name=widget.props.Name=widget.model.properties.Name=name;widget.node.dataset.control=name;
+        for(const child of children(widget))child.model.parent=name;
+        form.controlMap.set(name.toLowerCase(),widget);if(field)form.instance.fields.set(name.toLowerCase(),field);
+      }});
+      if(model.type==='OptionButton'){
+        if(!('GroupName' in widget))Object.defineProperty(widget,'GroupName',{enumerable:true,get:()=>widget.props.GroupName||'',set:value=>widget.set('GroupName',String(value))});
+        const set=widget.set.bind(widget),group=()=>{widget.input.name='msforms_'+radioScope+'_'+optionGroup(widget);};
+        group();
+        widget.set=(key,value,fromDOM)=>{
+          const change=String(key).toLowerCase(),others=change==='value'&&value?form.controls.filter(c=>c.type==='OptionButton'&&c!==widget&&optionGroup(c)!==optionGroup(widget)).map(c=>[c,c.props.Value]):[];
+          const result=set(key,value,fromDOM);
+          for(const [other,prior] of others)if(other.props.Value!==prior){other.props.Value=prior;other.refresh();}
+          if(change==='groupname')group();
+          return result;
+        };
+      }
+      if(model.type==='Frame')widget.Controls=controls(()=>children(widget),widget);
+      if(model.type==='MultiPage'){
+        const pages=[],entries=new WeakMap();
+        const makePage=tab=>{
+          const page={get Index(){return pages.indexOf(page);},get Name(){return tab.Key;},set Name(value){
+            if(!/^[A-Za-z_]\w*$/.test(String(value))||pages.some(p=>p!==page&&p.Name.toLowerCase()===String(value).toLowerCase()))fail('Invalid Page name',380);
+            tab.Key=String(value);
+          },get Tag(){return tab.Tag||'';},set Tag(value){tab.Tag=String(value);},
+          Controls:controls(()=>children(widget).filter(c=>c.props.TabPage===page.Index),widget,()=>page.Index),
+          get Caption(){return tab.Caption;},set Caption(value){tab.Caption=String(value);widget.refresh();},
+          get Enabled(){return tab.Enabled===0||tab.Enabled===false?0:-1;},set Enabled(value){tab.Enabled=value?-1:0;widget.refresh();},
+          get Visible(){return tab.Visible===0||tab.Visible===false?0:-1;},set Visible(value){tab.Visible=value?-1:0;widget.refresh();},
+          };entries.set(page,tab);return page;
+        };
+        for(const tab of model.properties.Tabs)pages.push(makePage({...tab}));
+        widget.props.Tabs=pages.map(page=>entries.get(page));
+        const refreshPages=previous=>{
+          const selected=previous[widget.props.Tab],index=pages.indexOf(selected);
+          for(const child of children(widget)){
+            const page=pages.indexOf(previous[child.props.TabPage]);
+            if(page>=0){child._tabPage=page;child.props.TabPage=page;child.model.properties.TabPage=page;}
+          }
+          widget.props.Tabs=pages.length?pages.map(page=>entries.get(page)):[{Caption:'',Visible:0,Enabled:0}];
+          const next=index<0?Math.max(0,Math.min(widget.props.Tab,pages.length-1)):index;
+          const changed=next!==widget.props.Tab||selected!==pages[next];widget.props.Tab=next;widget.refresh();
+          if(changed)widget.event('Change',[]);
+        };
+        widget.Pages=nativeCollection(pages,p=>p.Name);
+        widget.Pages.Add=(name,caption,index)=>{
+          if(omitted(name)||name===''){let n=1;while(pages.some(p=>p.Name.toLowerCase()==='page'+n))n++;name='Page'+n;}
+          if(!/^[A-Za-z_]\w*$/.test(String(name))||pages.some(p=>p.Name.toLowerCase()===String(name).toLowerCase()))fail('Invalid Page name',380);
+          index=omitted(index)?pages.length:Number(index);
+          if(!Number.isInteger(index)||index<0||index>pages.length||pages.length>=1000)fail('Invalid Page index',380);
+          const previous=pages.slice(),page=makePage({Key:String(name),Caption:omitted(caption)?String(name):String(caption),Enabled:-1,Visible:-1});pages.splice(index,0,page);refreshPages(previous);return page;
+        };
+        const removePages=removed=>{
+          const previous=pages.slice(),owned=children(widget).filter(c=>removed.includes(previous[c.props.TabPage]));
+          if(owned.some(c=>!c.dynamic))fail('Cannot remove a Page containing design-time controls',365);
+          for(const c of owned)removeControl(c);
+          for(let i=pages.length-1;i>=0;i--)if(removed.includes(pages[i]))pages.splice(i,1);
+          refreshPages(previous);
+        };
+        widget.Pages.Remove=index=>removePages([widget.Pages.Item(index)]);
+        widget.Pages.Clear=()=>removePages(pages.slice());
+        Object.defineProperty(widget,'Value',{enumerable:true,get:()=>pages.length?widget.Tab:-1,set:value=>{if(!pages.length)fail('Invalid Page index',380);widget.Tab=value;}});
+        Object.defineProperty(widget,'SelectedItem',{enumerable:true,get:()=>pages[widget.Tab]});
+        widget.defaultValue=()=>widget.Value;
+        widget.defaultRef=()=>({get:()=>widget.Value,set:value=>{widget.Value=value;}});
+        const event=widget.event.bind(widget);
+        widget.event=(name,args,coalesce)=>name==='Click'?event('Change',[],coalesce):event(name,args,coalesce);
+      }
+      if(model.type==='TabStrip'){
+        const collection=widget.Tabs,wrappers=new WeakMap();
+        for(const [i,tab] of model.properties.Tabs.entries())Object.assign(collection.items[i],{
+          Key:tab.Key,ToolTipText:tab.ToolTipText,Tag:tab.Tag,Enabled:tab.Enabled,Visible:tab.Visible,
+        });
+        const wrap=item=>{
+          if(!item)return null;
+          if(wrappers.has(item))return wrappers.get(item);
+          const tab={get Index(){return collection.items.indexOf(item);},get Name(){return item.Key;},set Name(value){item.Key=value;}};
+          for(const key of ['Caption','Tag','ToolTipText','Enabled','Visible'])Object.defineProperty(tab,key,{enumerable:true,get:()=>item[key],set:value=>{item[key]=value;}});
+          wrappers.set(item,tab);return tab;
+        };
+        const ordinal=index=>typeof index==='number'?index+1:index;
+        widget.Tabs={get items(){return collection.items;},get Count(){return collection.Count;},Item:index=>wrap(collection.Item(ordinal(index))),
+          Add:(name,caption,index)=>{
+            if(omitted(name)||name===''){let n=1;while(collection.items.some(item=>String(item.Key).toLowerCase()==='tab'+n))n++;name='Tab'+n;}
+            index=omitted(index)?collection.Count:Number(index);
+            if(!Number.isInteger(index)||index<0||index>collection.Count)fail('Invalid Tab index',380);
+            const selected=collection.items[widget.props.Tab],item=collection.Add(index+1,String(name),omitted(caption)?String(name):String(caption));
+            if(selected)widget.props.Tab=collection.items.indexOf(selected);
+            widget.refresh();return wrap(item);
+          },
+          Remove:index=>{const selected=collection.items[widget.props.Tab];collection.Remove(ordinal(index));const at=collection.items.indexOf(selected);widget.props.Tab=at<0?Math.min(widget.props.Tab,Math.max(0,collection.Count-1)):at;widget.refresh();},
+          Clear:()=>{collection.Clear();widget.props.Tab=0;widget.refresh();},
+          [Symbol.iterator]:function*(){for(const item of collection.items)yield wrap(item);}};
+        Object.defineProperties(widget,{Value:{enumerable:true,get:()=>collection.Count?widget.props.Tab:-1,set:value=>{widget.Tab=value;}},
+          SelectedItem:{enumerable:true,get:()=>wrap(collection.items[widget.props.Tab]),set:tab=>{widget.Tab=tab.Index;}}});
+        widget.defaultValue=()=>widget.Value;
+        widget.defaultRef=()=>({get:()=>widget.Value,set:value=>{widget.Value=value;}});
+        widget.refresh();
+        const event=widget.event.bind(widget);
+        widget.event=async(name,args,coalesce)=>{
+          if(name==='Click'){await event('Change',[],coalesce);return event('Click',[widget.props.Tab],coalesce);}
+          return event(name,args,coalesce);
+        };
+      }
+      if(model.type==='SpinButton'){
+        const event=widget.event.bind(widget);
+        widget.event=(name,args,coalesce)=>event(({UpClick:'SpinUp',DownClick:'SpinDown'})[name]||name,args,coalesce);
+      }
+      if(model.type==='ToggleButton'){
+        const refresh=widget.refresh.bind(widget),event=widget.event.bind(widget);
+        widget.refresh=()=>{refresh();widget.node.setAttribute('aria-pressed',String(!!widget.Value));};
+        widget.defaultValue=()=>widget.Value;
+        widget.defaultRef=()=>({get:()=>widget.Value,set:value=>{widget.Value=value;}});
+        widget.event=(name,args,coalesce)=>{
+          if(name==='Click')widget.Value=widget.Value?0:-1;
+          return event(name,args,coalesce);
+        };
+        widget.refresh();
+      }
+      const event=widget.event.bind(widget);
+      widget.event=(name,args=[],coalesce)=>{
+        if(name==='DblClick')args=[...(model.type==='TabStrip'?[widget.props.Tab]:[]),{ref:new root.VB6Engine.Cell('Boolean',0)}];
+        return event(name,args,coalesce);
+      };
+    }
+    const controlsById=new Map(form.controls.map(widget=>[widget.model.id,widget]));
+    for(const model of models)configure(controlsById.get(model.id),model);
+    form.Controls=controls(()=>form.controls);
+  }
+
+  function previewNativeForm(design) {
+    const engine=root.VB6Engine;
+    const controls=design.controls.map(portableNativeControl);
+    // The portable widgets use the VM state to determine whether their
+    // input is active. Preview has an inert event sink and no compiled code.
+    const vm={state:'idle',dispatch:async()=>{}};
+    const view=new engine.BrowserForm({...design,controls},{vm,backend:'canvas2d'});
+    configureNativeForm(view,design.controls);
+    const surface=portableSurface(engine);
+    surface.style.overflow='auto';
+    surface.appendChild(view.node);
+    view.node.classList.add('melina-vb-embedded');
+    const body=L.h('div',{class:'col'},surface);
+    if(design.unsupported?.length)body.appendChild(L.h('p',{text:L.t('Controls unavailable in the preview: {0}',design.unsupported.map(c=>c.name).join(', '))}));
+    const dlg=L.ui.dialog({title:L.t('Preview Form'),width:Math.min(940,Math.max(320,design.properties.ClientWidth/15+44)),body,buttons:[{label:'Close',cancel:true}]});
+    view.Show();
+    return dlg.done.finally(()=>view.dispose());
+  }
+
+  function sourceControls(engine,project,design=false) {
+    const definitions=(project.modules||[]).filter(m=>m.form?.type==='UserControl');
+    if(!definitions.length)return null;
+    const registry=new engine.ControlAdapterRegistry();
+    const declarations=engine.compileProject({...project,modules:project.modules.map(m=>m.form?{...m,kind:'class',form:null}:m)}).modules;
+    for(const definition of definitions){
+      const type=project.name+'.'+definition.name;
+      const procedures=declarations?.get(definition.name.toLowerCase())?.procedures;
+      const childEvents=new Map(),bridgeCode=[];
+      const childNames=(definition.form.controls||[]).map(c=>c.name.toLowerCase()+'_');
+      for(const [key,proc] of procedures||[]){
+        if(proc.kind!=='sub'||!childNames.some(name=>key.startsWith(name))||proc.params.some(p=>p.bounds||!/^[A-Za-z_][\w.]*$/.test(p.storageType||p.type||'Variant')))continue;
+        let bridge='MelinaSourceEvent'+(childEvents.size+1);
+        while(procedures.has(bridge.toLowerCase()))bridge+='X';
+        const args=proc.params.map((p,i)=>'Arg'+i);
+        const params=proc.params.map((p,i)=>(p.byRef?'ByRef ':'ByVal ')+args[i]+' As '+(p.storageType||p.type||'Variant'));
+        bridgeCode.push('Public Sub '+bridge+'('+params.join(', ')+')\nCall '+proc.name+'('+args.join(', ')+')\nEnd Sub');
+        childEvents.set(key,bridge);
+      }
+      const runtimeProject=bridgeCode.length?{...project,modules:project.modules.map(m=>m===definition?{...m,code:(m.code||'')+'\n'+bridgeCode.join('\n')}:m)}:project;
+      const create=(model,options)=>{
+        const outer=engine.createBrowserControl({...model,type:'PictureBox'},{...options,controlRegistry:null});
+        const source=definition.form, assets=project.assets||{};
+        let runner;
+        const childInstance={module:{procedures:new Map([...childEvents.keys()].map(key=>[key,{name:key}]))}};
+        let childInput=Promise.resolve();
+        const childHost={state:'running',dispatch:async(_,event,args)=>{
+          const member=childEvents.get(event.toLowerCase());
+          if(member&&runner)try{return await runner.invoke(member,args);}
+          catch(error){options.vm?.reportError(error);}
+        },callProcedure:(_,proc,args)=>childHost.dispatch(childInstance,proc.name,args),
+        enqueueInput:(_,key,action,{valid}={})=>{
+          childInput=childInput.then(()=>{if(!valid||valid())return action();}).catch(error=>options.vm?.reportError(error));
+          return childInput;
+        }};
+        const children=new engine.BrowserForm({...source,type:'Form',properties:{...source.properties,BorderStyle:0}},
+          {design:options.design,vm:options.design?null:childHost,instance:childInstance,assets,backend:'canvas2d'});
+        children.node.style.cssText='position:absolute;inset:0';
+        children.titleBar.hidden=true;
+        if(options.design)children.node.inert=true;
+        outer.node.append(children.node);
+        const dispose=outer.dispose.bind(outer);
+        let motionFrame=0;
+        if(!options.design){
+          const vm=options.vm,instance=options.instance,deny=()=>{throw new engine.VBError('External access is unavailable in source controls',70);};
+          children.node.hidden=false;
+          let eventContext=null;
+          const refresh=outer.refresh.bind(outer);
+          const start=()=>runner||=new engine.SourceUserControl(runtimeProject,definition.name,{
+            properties:{Width:outer.Width,Height:outer.Height,Visible:outer.Visible},
+            state:model.ocxState,
+            controls:Object.fromEntries(children.controlMap),
+            host:{dataFetch:deny,dataHttpAuthorize:async()=>false,openFile:deny,saveFile:deny},
+          });
+          const emit=async(name,args)=>{
+            if(!procedures?.has('usercontrol_'+name.toLowerCase()))return;
+            try{await start().dispatchControlEvent(name,args);}
+            catch(error){vm.reportError(error);}
+          };
+          // Register only public source members, using the interpreter's
+          // declaration metadata. The renderer node stays outside Automation.
+          outer.bindSource=()=>{
+            const active=start(),compiled=vm.program.modules.get(definition.name.toLowerCase()),members=new Map();
+            for(const [entry,proc] of compiled?.procedures||[]){
+              if(proc.scope==='private'||proc.external)continue;
+              const mode={sub:1,function:1,get:2,let:4,set:8}[entry.split(':')[1]||proc.kind];
+              if(!mode)continue;
+              const params=mode===4||mode===8?proc.params.slice(0,-1):proc.params;
+              const key=proc.name.toLowerCase(),member=members.get(key)||{name:proc.name,modes:[],params};
+              member.modes.push(mode);
+              if(params.length>member.params.length)member.params=params;
+              members.set(key,member);
+            }
+            for(const field of compiled?.declarations||[]){
+              if(field.scope!=='public'||field.bounds||members.has(field.name.toLowerCase()))continue;
+              const modes=[2];
+              if(!field.constant)modes.push(field.type.toLowerCase()==='object'||field.autoNew?8:4);
+              members.set(field.name.toLowerCase(),{name:field.name,modes,params:[]});
+            }
+            active.subscribe(async(name,args,context)=>{
+              const proc=instance?.module.procedures.get((model.name+'_'+name).toLowerCase());
+              if(!proc||vm.state==='stopped')return;
+              const previous=eventContext;eventContext=context;
+              try{await vm.callProcedure(instance,proc,args,vm.currentFrame);}
+              finally{eventContext=previous;}
+            });
+            outer.refresh=()=>{
+              refresh();
+              const current=active.Properties;
+              if(current.Width!==outer.Width||current.Height!==outer.Height)void active.resize(outer.Width,outer.Height).catch(e=>vm.reportError(e));
+              const visible=!!outer.Visible;
+              if(!!current.Visible!==visible)void active.show(visible).catch(e=>vm.reportError(e));
+            };
+            const adapter=vm.automation.adopt({metadata:{members:[...members.values()]},release:()=>active.close(),
+              async invoke(name,mode,args,byRef=[]){
+                const target=eventContext||active;
+                const member=members.get(name.toLowerCase()),refs=new Map();
+                const supplied=args.map((value,i)=>{
+                  const param=member.params[i];
+                  if(!byRef.includes(i)||!param?.byRef)return value;
+                  const cell=new engine.Cell(param.storageType||param.type||'Variant',value);
+                  refs.set(i,cell);return {ref:cell};
+                });
+                const value=await (mode===1?target.invoke(name,supplied):mode===2?target.get(name,supplied):
+                  eventContext?target.set(name,args.at(-1)):active.set(name,args.at(-1),{object:mode===8,args:supplied.slice(0,-1)}));
+                return {value,args:args.map((value,i)=>refs.has(i)?refs.get(i).get():value)};
+              }});
+            const ready=active.ready.then(async()=>{
+              for(const [name,member] of members)if(member.modes.includes(4)&&member.params.length===0){
+                const key=Object.keys(model.properties||{}).find(k=>k.toLowerCase()===name);
+                if(key)await active.set(member.name,model.properties[key]);
+              }
+              await emit('Paint',[]);
+              children.shown=true;
+              for(const child of children.controls)child.updateTimer?.();
+            });
+            return {adapter,ready};
+          };
+          const ownsInput=e=>{
+            const hit=e.target.closest('[data-control-id]');
+            return hit===outer.node||hit===children.node;
+          };
+          const mouseArgs=(e,event)=>{
+            const bounds=outer.node.getBoundingClientRect();
+            const x=(e.clientX-bounds.left)/(bounds.width||1)*outer.Width,
+              y=(e.clientY-bounds.top)/(bounds.height||1)*outer.Height;
+            return [engine.mouseButton(e,event),engine.shiftMask(e),x,y];
+          };
+          for(const [dom,event] of [['click','Click'],['dblclick','DblClick'],['pointerdown','MouseDown'],['pointerup','MouseUp']])
+            outer.node.addEventListener(dom,e=>{if(ownsInput(e))void emit(event,dom.startsWith('pointer')?mouseArgs(e,event):[]);});
+          let lastMotion;
+          outer.node.addEventListener('pointermove',e=>{
+            if(!ownsInput(e)||!procedures?.has('usercontrol_mousemove'))return;
+            lastMotion=mouseArgs(e,'MouseMove');
+            if(!motionFrame)motionFrame=requestAnimationFrame(()=>{motionFrame=0;void emit('MouseMove',lastMotion);});
+          });
+          for(const [dom,event] of [['keydown','KeyDown'],['keypress','KeyPress'],['keyup','KeyUp']])outer.node.addEventListener(dom,e=>{
+            if(!ownsInput(e)||e.isComposing)return;
+            const key=event==='KeyPress'?engine.characterKey(e):engine.virtualKey(e);
+            if(key)void emit(event,event==='KeyPress'?[key]:[key,engine.shiftMask(e)]);
+          });
+          for(const [dom,event] of [['focusin','EnterFocus'],['focusout','ExitFocus']])outer.node.addEventListener(dom,e=>{
+            if(!outer.node.contains(e.relatedTarget))void emit(event,[]);
+          });
+        }
+        outer.dispose=()=>{if(motionFrame)cancelAnimationFrame(motionFrame);childHost.state='stopped';children.dispose();if(runner)void runner.close().catch(()=>{});dispose();};
+        return outer;
+      };
+      const config=design?{designer:create}:{runtime:create};
+      const properties=[...(procedures||[])].flatMap(([key,p])=>key.endsWith(':get')&&p.scope!=='private'&&!p.params.length?
+        [{name:p.name,readOnly:!procedures.has(key.slice(0,-4)+':let')}]:[]);
+      const events=[...(declarations?.get(definition.name.toLowerCase())?.events||new Map()).values()].map(e=>({name:e.name,params:e.params.map(p=>({name:p.name,type:p.storageType||p.type||'Variant',byRef:!!p.byRef,...(Array.isArray(p.bounds)?{array:true}:{})}))}));
+      const eventTypes=new Set(['Variant','Byte','Integer','Long','Single','Double','String','Boolean','Object','Date','Currency','Decimal']);
+      const metadata={baseName:definition.name,displayName:type,properties,events:events.filter(e=>e.params.every(p=>eventTypes.has(p.type)&&(!p.array||p.byRef)))};
+      registry.register(type,{...config,metadata});
+      if(type.toLowerCase()!==definition.name.toLowerCase()&&!registry.has(definition.name,design))
+        registry.register(definition.name,{...config,metadata});
+    }
+    return registry;
+  }
+
+  async function openSourcePropertyPage(engine,project,registry,models,apply){
+    const pages=project.modules.filter(m=>m.form?.type==='PropertyPage');
+    if(!pages.length)return;
+    const select=L.h('select',{'aria-label':L.t('Property Page')},...pages.map((m,i)=>L.h('option',{value:i,text:m.name,translate:'no'})));
+    const choice=await L.ui.dialog({title:L.t('Run Property Page'),body:L.h('div',{class:'col'},
+      L.h('p',{text:L.t('Run code from this Visual Basic property page?')}),select),buttons:[{label:'Run',primary:true},{label:'Cancel',cancel:true}]}).done;
+    if(choice!==0)return;
+    const page=pages[+select.value],surface=portableSurface(engine),source=page.form;
+    let runner;
+    const dispatch=(_,event,args)=>{
+      const at=event.lastIndexOf('_');
+      if(at<0||!runner)return;
+      return runner.dispatchControlEvent(event.slice(0,at),event.slice(at+1),args).catch(error=>L.ui.msg(error.message,{icon:'warn'}));
+    };
+    const form=new engine.BrowserForm({...source,type:'Form',properties:{...source.properties,BorderStyle:0}},
+      {vm:{state:'running',dispatch},assets:project.assets||{},backend:'canvas2d'});
+    form.Show();
+    surface.append(form.node);
+    const deny=()=>{throw new engine.VBError('External access is unavailable in source controls',70);};
+    try{
+      runner=new engine.SourcePropertyPage(project,page.name,{registry,models,allowDesignCode:true,
+        controls:Object.fromEntries(form.controlMap),onApply:apply,
+        host:{dataFetch:deny,dataHttpAuthorize:async()=>false,openFile:deny,saveFile:deny}});
+      await runner.ready;
+      const dlg=L.ui.dialog({title:runner.Caption,body:surface,buttons:[{label:'Apply',primary:true,onClick(){
+        void runner.apply().catch(error=>L.ui.msg(error.message,{icon:'warn'}));
+        return false;
+      }},{label:'Close',cancel:true}]});
+      await dlg.done;
+    }finally{
+      try{await runner?.close();}finally{form.dispose();}
+    }
+  }
+
+  function portableForm(engine, model, instance, vm, project, context) {
+    const nativeControls=model.nativeUserForm?model.controls:null;
+    const view=nativeControls?{...model,controls:nativeControls.map(portableNativeControl)}:model;
+    const controlRegistry=sourceControls(engine,project);
+    for(const c of view.controls||[])if((!Object.hasOwn(engine.CONTROL_DEFAULTS,c.type)&&!controlRegistry?.has(c.type))||['OLE','WebBrowser'].includes(c.type))
+      fail('No safe portable control adapter for '+c.type,429);
+    const form = new engine.BrowserForm(view, { vm, instance, controlRegistry, assets: project.assets || {}, anchoring: project.settings?.anchoring === true, backend: 'canvas2d' });
+    if(nativeControls)configureNativeForm(form,nativeControls);
+    const baseShow = form.Show.bind(form), baseHide = form.Hide.bind(form), baseDispose = form.dispose.bind(form), baseRefresh = form.refresh.bind(form);
+    let dialog = null;
+    const isChild = Number(model.properties?.MDIChild) !== 0 && !!model.properties?.MDIChild;
+    if (!isChild) {
+      const surface = portableSurface(engine);
+      surface.appendChild(form.node);
+      form.node.classList.add('melina-vb-embedded');
+      form.Show = modal => {
+        if (!dialog) {
+          // The window manager measures its body when centering it. The
+          // portable form starts hidden, so expose its geometry first.
+          form.node.hidden=false;
+          dialog = L.ui.dialog({ title: String(form.Caption || model.name), body: surface, width: Math.max(180,Number(form.props.ClientWidth || 4800)/15+28), modeless: !modal, canClose: false, buttons: [] });
+          dialog.el.classList.add('vb-form-dlg');
+          const bar = dialog.el.querySelector('.dlg-title');
+          if (bar) {
+            const close = L.h('button', { class: 'dlg-x', type: 'button', 'aria-label': L.t('Close'), text: '\u00d7' });
+            close.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); vm.requestUnload(instance); });
+            bar.appendChild(close);
+          }
+        }
+        baseShow();
+      };
+      form.Hide = () => { baseHide(); if (dialog) { const d=dialog;dialog=null;d.close(null); } };
+      form.refresh = () => {
+        baseRefresh();
+        const title=dialog?.el.querySelector('.dlg-ttl');
+        if(title)title.textContent=String(form.Caption || model.name);
+      };
+    }
+    form.setInert = value => { form.node.inert=!!value;if(dialog)dialog.el.inert=!!value; };
+    form.dispose = () => { form.Hide();baseDispose(); };
+    context.mdi ||= new engine.RuntimeMDI(context);
+    context.mdi.register(form);
+    return form;
+  }
+
+  function createForm(model, instance, vm, project={}, context={}) {
+    const engine=root.VB6Engine;
+    if(typeof document!=='undefined'&&engine?.BrowserForm&&L.ui?.dialog)
+      return portableForm(engine,model,instance,vm,project,context);
+    return new Form(model,instance,vm);
+  }
+
+  async function importProject(engine, files) {
+    let entries=[],total=0;
+    for(const f of files) {
+      if(f.size>20*1024*1024||(total+=f.size||0)>50*1024*1024)throw new Error('VB project exceeds the import limit');
+      const path=f.webkitRelativePath||f.name;
+      const value=f.bytes??(f.arrayBuffer?new Uint8Array(await f.arrayBuffer()):f.text);
+      if(/\.zip$/i.test(path)){
+        const zipped=await engine.readZip(value,{strictEntries:true});
+        entries.push(...Object.entries(zipped instanceof Map?Object.fromEntries(zipped):zipped));
+      }else entries.push([path,value]);
+    }
+    return engine.importFiles(entries);
+  }
+  function install(host, project={}) {
     host._vbFormList = host._vbFormList || [];
     host.createForm = function (model, instance, vm) {
-      const form = new Form(model, instance, vm);
+      const form = createForm(model, instance, vm, project, host);
       host._vbFormList.push(form);
       return form;
     };
@@ -763,7 +1373,7 @@
     host.formMachine = null;
     const list = host._vbFormList || [];
     host._vbFormList = [];
-    for (let i = 0; i < list.length; i++) { try { list[i].Hide(); } catch (e) { /* already hidden */ } }
+    for (let i = 0; i < list.length; i++) { try { if(list[i].dispose)list[i].dispose();else list[i].Hide(); } catch (e) { /* already hidden */ } }
     if (machine && machine.stop && machine.state !== 'stopped') {
       try { machine.stop(); } catch (e) { /* already stopped */ }
     }
@@ -772,6 +1382,7 @@
       host.immediateMaps = null;
       host.formMaps = null;
     }
+    host.mdi?.dispose();host.mdi=null;
     host.createForm = null;
     host.beginModal = null;
     host.msgBox = null;
@@ -990,9 +1601,9 @@
     }
     if (input && Array.isArray(input.modules)) {
       const settings = Object.assign({}, input.settings || {});
-      delete settings.anchoring;
       delete settings.xaml;
       return {
+        ...input,
         schema: 1,
         id: input.id || 'vb-form',
         name: input.name || 'Form',
@@ -1004,11 +1615,19 @@
     throw new Error('A form project needs modules or files');
   }
 
-  async function load(host, project, hooks) {
+  async function load(host, project, hooks, debug) {
     stop(host);
     const losses = [];
-    const spec = asProject(project, losses);
+    let spec;
+    if(Array.isArray(project?.files)&&host.engine.importFiles) {
+      const imported=await importProject(host.engine,project.files);
+      const errors=imported.diagnostics.filter(d=>d.severity==='error');
+      if(errors.length)throw new Error(errors.map(d=>d.message).join('\n'));
+      spec=imported.project;
+      host.formImportDiagnostics=imported.diagnostics;
+    }else spec=asProject(project, losses);
     host.formLosses = (host.formLosses || []).concat(losses);
+    host.formProject=spec;
     /* The document module publishes MsgBox and InputBox for macros. A form's
        MsgBox is the virtual machine's own, which calls host.msgBox. */
     const modules = [formDomModule(hooks.domModule())];
@@ -1018,15 +1637,35 @@
       const key = String(module.name || '').toLowerCase();
       if (!key || names.has(key)) throw new Error('Duplicate module: ' + module.name);
       names.add(key);
-      modules.push(module);
+      modules.push(['UserControl','PropertyPage'].includes(module.form?.type)?{...module,kind:'class',form:null}:module);
+    }
+    let startup=spec.startup||'';
+    const sources=spec.modules.filter(m=>m.form?.type==='UserControl');
+    if(sources.length&&/^(?:\(none\))?$/i.test(startup)&&!spec.modules.some(m=>['Form','MDIForm'].includes(m.form?.type))){
+      startup='SourceControlPreview';
+      while(names.has(startup.toLowerCase()))startup+='1';
+      const controls=sources.map((m,i)=>{
+        const p=m.form.properties;
+        return {id:'source-preview-'+i,name:m.name+'Preview',type:spec.name+'.'+m.name,properties:{
+          Left:120,Top:120+sources.slice(0,i).reduce((n,m)=>n+(m.form.properties.ClientHeight||600)+120,0),
+          Width:p.ClientWidth||1800,Height:p.ClientHeight||600,
+        }};
+      });
+      modules.push({id:startup,name:startup,kind:'form',code:'',form:{id:startup,name:startup,type:'Form',menus:[],controls,properties:{
+        Caption:spec.name,ClientWidth:240+Math.max(...controls.map(c=>c.properties.Width)),
+        ClientHeight:controls.at(-1).properties.Top+controls.at(-1).properties.Height+120,
+      }}});
     }
     const engineProject = {
       schema: 1,
       id: hooks.id,
       name: hooks.name,
-      startup: spec.startup || '',
+      startup,
       modules: modules,
       settings: spec.settings || {},
+      references: spec.references || [],
+      assets: spec.assets || {},
+      vfs: spec.vfs || {}, dataSources: spec.dataSources, resources: spec.resources,
     };
     const program = host.engine.compileProject(engineProject);
     if (!program.valid) {
@@ -1037,7 +1676,7 @@
       err.number = 1002;
       throw err;
     }
-    install(host);
+    install(host,spec);
     const saved = remember(host);
     host.immediateMaps = saved;
     host.byHandle = new Map();
@@ -1046,7 +1685,21 @@
     host.formMaps = remember(host);
     let machine = null;
     try {
-      machine = new host.engine.VirtualMachine(program, host.machineHost(host.registry()), { debuggerEnabled: false, instructionLimit: 5000000 });
+      const vmHost=host.machineHost(host.registry());
+      // The Office host has no network provider for form projects. Never
+      // allow DataContext to fall back to the browser's global fetch.
+      vmHost.dataHttpAuthorize=async()=>false;
+      vmHost.dataFetch=()=>{throw new host.engine.VBError('External data access is not available to VB form projects',70);};
+      machine = new host.engine.VirtualMachine(program, vmHost, { debuggerEnabled: !!debug, instructionLimit: 5000000 });
+      const attachForm=machine.attachForm.bind(machine);
+      machine.attachForm=async instance=>{
+        await attachForm(instance);
+        for(const [name,control] of instance.formObject.controlMap||[])if(control.bindSource){
+          const {adapter,ready}=control.bindSource();
+          instance.fields.get(name).set(adapter);
+          await ready;
+        }
+      };
       watchUnload(host, machine);
       const initialize = machine.initialize.bind(machine);
       machine.initialize = async function () {
@@ -1054,7 +1707,8 @@
         await hooks.bind(machine);
       };
       host.formMachine = machine;
-      await machine.start();
+      if(debug){debug.configure(machine);refreshChrome();}
+      await machine.start(debug?{breakOnEntry:true}:undefined);
       refreshChrome();
       return machine;
     } catch (error) {
@@ -1063,32 +1717,473 @@
     }
   }
 
-  function pick(session) {
-    if (typeof document === 'undefined') return Promise.reject(new Error('Run Form needs a page'));
+  // Keep the imported project (including all original resources and native
+  // metadata) separate from the running VM and from any Office document.
+  function designProject(project, session) {
+    const engine=root.VB6Engine;
+    const draft=structuredClone(project),undo=[],redo=[];
+    const body=L.h('div',{class:'vb-project-design'});
+    const toolbar=L.h('div',{class:'vb-project-tools'});
+    const modules=L.h('select',{'aria-label':L.t('Module')});
+    for(const m of draft.modules)modules.appendChild(L.h('option',{value:m.id,text:m.name}));
+    const tool=L.h('select',{'aria-label':L.t('Control')});
+    for(const type of ['Pointer',...Object.keys(engine.CONTROL_DEFAULTS).filter(t=>!['OLE','WebBrowser'].includes(t))])tool.appendChild(L.h('option',{value:type,text:type}));
+    const surface=portableSurface(engine),properties=L.h('div',{class:'vb-project-properties'}),code=L.h('textarea',{class:'vb-project-code',spellcheck:'false','aria-label':L.t('Code'),translate:'no'});
+    const eventPicker=L.h('select',{'aria-label':L.t('Event')});
+    const area=L.h('div',{class:'vb-project-workspace'},surface,properties);
+    const status=L.h('div',{class:'vb-project-status'});
+    let module=null,busy=false,closed=false,debugMachine=null,debugHost=null;
+    const say=t=>{status.textContent=String(t||'');};
+    const registry=sourceControls(engine,draft,true);
+    for(const m of draft.modules)if(m.form?.type==='UserControl'){
+      const type=draft.name+'.'+m.name;
+      tool.appendChild(L.h('option',{value:type,text:type,translate:'no'}));
+    }
+    const editor=new engine.FormDesigner(surface,{controlRegistry:registry});
+    const saveCode=()=>{if(module)module.code=code.value;};
+    function selectModule(){
+      saveCode();module=draft.modules.find(m=>m.id===modules.value)||draft.modules[0];
+      if(!module)return;
+      code.value=module.code||'';
+      area.hidden=!module.form;
+      tool.disabled=!module.form;
+      if(module.form){editor.selection.clear();editor.setDocument(module,draft);paintProperties();}
+      else refreshEvents(null);
+    }
+    function paintProperties(){
+      properties.replaceChildren();
+      if(!module?.form)return;
+      const selected=editor.selected(),target=selected[0]||module.form;
+      refreshEvents(selected[0]);
+      properties.appendChild(L.h('div',{class:'vb-project-property-name',text:target.name+' ('+target.type+')'}));
+      const values=engine.designerPropertyValues(target,module.form);
+      for(const [key,value] of Object.entries(values)) {
+        if(key==='Name'){
+          const input=L.h('input',{type:'text',value:target.name,translate:'no',readonly:selected.length!==1});
+          input.addEventListener('change',()=>{
+            try{renameControl(target,input.value);say('');}
+            catch(error){input.value=target.name;say(error.message);}
+          });
+          properties.append(L.h('label',{},L.h('span',{text:key,translate:'no'}),input));
+          continue;
+        }
+        if(Array.isArray(value)){
+          const edit=L.ui.button('Edit...',()=>{
+            const active=module,selection=editor.selected().map(c=>c.id).join(',');
+            const input=L.h('textarea',{rows:12,spellcheck:'false',translate:'no','aria-label':key,style:'width:100%'});
+            input.value=JSON.stringify(value,null,2);
+            const error=L.h('div',{role:'alert'});
+            L.ui.dialog({title:L.t('Edit Collection'),width:500,body:L.h('div',{},input,error),buttons:[
+              {label:'OK',primary:true,onClick:()=>{
+                try{
+                  if(module!==active||editor.selected().map(c=>c.id).join(',')!==selection)throw Error(L.t('The control selection changed'));
+                  const entries=JSON.parse(input.value);
+                  if(!Array.isArray(entries))throw Error(L.t('Expected a collection array'));
+                  editor.applyProperty(key,entries);paintProperties();say('');
+                }catch(e){error.textContent=e.message;return false;}
+              }},{label:'Cancel',cancel:true}]});
+          });
+          properties.appendChild(L.h('label',{},L.h('span',{text:key}),edit));
+          continue;
+        }
+        if(value==null||typeof value==='object')continue;
+        const input=L.h('input',{type:typeof value==='boolean'?'checkbox':typeof value==='number'?'number':'text',value:String(value),translate:'no'});
+        if(typeof value==='boolean')input.checked=value;
+        input.addEventListener('change',()=>{try{editor.applyProperty(key,typeof value==='boolean'?input.checked:typeof value==='number'?Number(input.value):input.value);}catch(e){say(e.message);} });
+        properties.appendChild(L.h('label',{},L.h('span',{text:key}),input));
+      }
+    }
+    function renamedSource(m,old,name){
+      if(draft.modules.some(other=>other!==m&&engine.renameSymbol(other.code||'',old,name)!==(other.code||''))||
+          old.toLowerCase()!==name.toLowerCase()&&engine.renameSymbol(m.code,name,'MelinaReservedControlName')!==m.code)
+        throw Error(L.t('The control name is referenced by VBA code that cannot be safely renamed.'));
+      return engine.renameSymbol(m.code,old,name);
+    }
+    function renameControl(target,name){
+      const old=target.name;
+      if(name===old)return;
+      if(!/^[A-Za-z][A-Za-z0-9_]{0,39}$/.test(name))throw Error(L.t('Enter a valid Visual Basic control name.'));
+      if(editor.selected().length!==1||editor.selected()[0]!==target)throw Error(L.t('The control selection changed'));
+      const controls=module.form.controls,group=controls.filter(c=>c.name.toLowerCase()===old.toLowerCase());
+      if(controls.some(c=>!group.includes(c)&&c.name.toLowerCase()===name.toLowerCase())||module.form.menus?.some(c=>c.name.toLowerCase()===name.toLowerCase()))throw Error(L.t('A control with this name already exists.'));
+      saveCode();const source=renamedSource(module,old,name),before=structuredClone(module.form);
+      for(const c of controls)if(c.parent?.toLowerCase()===old.toLowerCase())c.parent=name;
+      for(const c of group){c.name=name;c.properties.Name=name;}
+      module.code=source;code.value=source;
+      undo.push({module:module.id,before,after:structuredClone(module.form),rename:{old,name}});redo.length=0;
+      editor.render();paintProperties();
+    }
+    editor.on('selection',paintProperties);
+    editor.on('change',change=>{undo.push({module:module.id,...change});redo.length=0;});
+    editor.on('error',error=>say(error.message));
+    function eventChoices(control){
+      const type=control?.type||module?.form?.type;
+      if(!type)return [];
+      const custom=control&&registry?.describe(type)?.events;
+      const names=!control?(['UserControl','PropertyPage'].includes(type)?['Initialize',...(type==='UserControl'?['Resize','Paint']:['SelectionChanged','ApplyChanges'])]:['Load','Initialize','Activate','Deactivate','Resize','Paint','QueryUnload','Unload',...engine.CONTROL_EVENTS]):
+        engine.NONVISUAL_TYPES.has(type)?(type==='Timer'?['Timer']:[]):[engine.DEFAULT_EVENTS[type]||'Click',...engine.CONTROL_EVENTS];
+      const entries=custom?.length?custom.map(e=>({name:e.name,signature:e.params.map(p=>(p.byRef?'ByRef ':'ByVal ')+p.name+(p.array?'()':'')+' As '+p.type).join(', ')})):
+        [...new Set(names)].map(name=>({name,signature:engine.defaultEventSignature(type,name)}));
+      return entries;
+    }
+    function refreshEvents(control){
+      const choices=eventChoices(control);
+      eventPicker.replaceChildren(...choices.map(e=>L.h('option',{value:e.name,text:e.name,translate:'no'})));
+      eventPicker.disabled=!choices.length;
+    }
+    function openEvent(control,event){
+      if(!module?.form||!event)return;saveCode();
+      const prefix=control?.name||(['MDIForm','UserControl','PropertyPage'].includes(module.form.type)?module.form.type:'Form');
+      const name=prefix+'_'+event.name;
+      const args=[control?.properties?.Index!=null?'Index As Integer':'',event.signature].filter(Boolean);
+      const pattern=new RegExp('\\bSub\\s+'+name+'\\s*\\(','i');
+      if(!pattern.test(module.code))module.code+='\nPrivate Sub '+name+'('+args.join(', ')+')\n\nEnd Sub\n';
+      code.value=module.code;const at=code.value.search(pattern);code.focus();code.setSelectionRange(at,at);
+    }
+    editor.on('event',({control})=>openEvent(control,eventChoices(control)[0]));
+    eventPicker.addEventListener('change',()=>openEvent(editor.selected()[0],eventChoices(editor.selected()[0]).find(e=>e.name===eventPicker.value)));
+    modules.addEventListener('change',selectModule);
+    tool.addEventListener('change',()=>editor.setTool(tool.value));
+    const action=(label,fn)=>L.ui.button(label,async()=>{if(busy||closed)return;busy=true;try{saveCode();await fn();}catch(e){say(e.message);}finally{busy=false;}});
+    const history=(from,to,key)=>{
+      const change=from.at(-1);if(!change)return;
+      const m=draft.modules.find(x=>x.id===change.module);if(!m)return;
+      if(change.rename){
+        const {old,name}=change.rename;
+        m.code=renamedSource(m,key==='before'?name:old,key==='before'?old:name);
+        if(module===m)code.value=m.code;
+      }
+      from.pop();
+      m.form=structuredClone(change[key]);to.push(change);
+      modules.value=m.id;selectModule();
+    };
+    const breakpoints=new Map(),debugTools=L.h('div',{class:'vb-project-tools'});
+    const debugButtons=[];
+    const refreshDebug=()=>{
+      const paused=debugMachine?.state==='paused';
+      for(const b of debugButtons)b.disabled=b._pauseOnly?!paused:!debugMachine;
+      code.readOnly=!!debugMachine;
+    };
+    const debugButton=(label,fn,pauseOnly=false)=>{
+      const b=L.ui.button(label,()=>{try{fn();refreshDebug();}catch(e){say(e.message);}});
+      b._pauseOnly=pauseOnly;debugButtons.push(b);return b;
+    };
+    function chooseBreakpoint(){
+      if(!module)return;
+      const line=code.value.slice(0,code.selectionStart).split('\n').length,name=module.name;
+      const key=name.toLowerCase()+':'+line;
+      if(breakpoints.has(key)){debugMachine?.removeBreakpoint(name,line);breakpoints.delete(key);say(L.t('Breakpoint removed at line {0}.',line));}
+      else {debugMachine?.setBreakpoint(name,line);breakpoints.set(key,{name,line});say(L.t('Breakpoint at line {0}.',line));}
+    }
+    function finishDebug(){debugMachine=null;debugHost=null;refreshDebug();}
+    async function startDebug(){
+      const host=await session();
+      try{await host.loadProject(structuredClone(draft),{configure(machine){
+        if(closed)throw Error('The form designer is closed');
+        debugHost=host;debugMachine=machine;
+        machine.on('pause',ev=>{
+          if(closed)return;
+          const ins=ev.instruction||{},selected=draft.modules.find(m=>m.name.toLowerCase()===String(ins.source).toLowerCase());
+          if(selected){modules.value=selected.id;selectModule();const lines=code.value.split('\n'),start=lines.slice(0,Math.max(0,ins.line-1)).reduce((n,line)=>n+line.length+1,0);code.focus();code.setSelectionRange(start,start+(lines[ins.line-1]?.length||0));}
+          say(ev.error?.message||L.t('Paused at {0}, line {1}',ins.source||'',ins.line||0));refreshDebug();
+        });
+        machine.on('stop',()=>{if(debugMachine===machine){finishDebug();if(!closed)say(L.t('Stopped'));}});
+        for(const bp of breakpoints.values())machine.setBreakpoint(bp.name,bp.line);
+        refreshDebug();
+      }});}catch(error){finishDebug();throw error;}
+      if(!closed&&debugMachine?.state==='running')say(L.t('Running'));
+    }
+    debugTools.append(L.ui.button('Toggle Breakpoint',()=>{try{chooseBreakpoint();}catch(error){say(error.message);}}),action('Debug',startDebug),
+      debugButton('Break',()=>debugMachine.pause()),debugButton('Continue',()=>debugMachine.resume('continue'),true),
+      debugButton('Step Into',()=>debugMachine.resume('into'),true),debugButton('Step Over',()=>debugMachine.resume('over'),true),
+      debugButton('Step Out',()=>debugMachine.resume('out'),true),debugButton('Stop',()=>stop(debugHost)));
+    refreshDebug();
+    toolbar.append(modules,tool,eventPicker,action('View Code',()=>openEvent(editor.selected()[0],eventChoices(editor.selected()[0]).find(e=>e.name===eventPicker.value))),
+      action('Undo',()=>history(undo,redo,'before')),action('Redo',()=>history(redo,undo,'after')),
+      action('Copy',()=>editor.copy()),action('Cut',()=>editor.cut()),action('Paste',()=>editor.paste()),action('Delete',()=>editor.deleteSelected()),
+      action('Align Left',()=>editor.align('left')),action('Align Top',()=>editor.align('top')),action('Same Size',()=>editor.align('sameSize')),
+      action('Tab Order',()=>{editor.showTabOrder=!editor.showTabOrder;editor.tabOrderIndex=0;editor.renderSelection();}),
+      action('Run',async()=>{const host=await session();await host.loadProject(structuredClone(draft));}),
+      action('Export Project...',async()=>{
+        const choice=await L.ui.msg(L.t('Choose the Visual Basic project file format.'),{title:'Visual Basic',buttons:['VB6 Source ZIP','Browser Project (.vb6web)','Cancel'],def:0});
+        const name=draft.name.replace(/[^\w.-]/g,'_');
+        if(choice===0){
+          const files=engine.sourceFiles(draft),bytes=engine.writeZip(files);
+          await L.saveFile(name+'.zip',new Blob([bytes],{type:'application/zip'}));
+        }else if(choice===1){
+          await L.saveFile(name+'.vb6web',new Blob([JSON.stringify(draft,null,2)],{type:'application/json'}));
+        }
+      }));
+    if(registry&&draft.modules.some(m=>m.form?.type==='PropertyPage')){
+      toolbar.append(action('Property Page...',()=>{
+        const selected=editor.selected();
+        if(!selected.length||!selected.every(c=>registry.has(c.type,true)&&c.type.toLowerCase()===selected[0].type.toLowerCase()))return;
+        const active=module;
+        return openSourcePropertyPage(engine,draft,registry,selected,changes=>{
+          if(module!==active||closed)throw Error('Property-page selection changed');
+          const before=structuredClone(module.form);
+          for(const {model,previous} of changes)before.controls.find(c=>c.id===model.id).properties=previous;
+          undo.push({module:module.id,before,after:structuredClone(module.form)});
+          redo.length=0;editor.render();paintProperties();
+        });
+      }));
+    }
+    body.append(toolbar,debugTools,area,code,status);
+    const dlg=L.ui.dialog({title:L.t('Visual Basic Form Project'),width:900,modeless:true,body,buttons:[{label:'Close',cancel:true}]});
+    dlg.done.then(()=>{closed=true;if(debugHost&&debugHost.formMachine===debugMachine)stop(debugHost);editor.dispose();});
+    selectModule();return dlg;
+  }
+
+  // Native form designer: reuse the visual selection/geometry contract but
+  // only expose edits the native binary writer can represent losslessly.
+  function editNativeDesign(module, adapter) {
+    const engine=root.VB6Engine;
+    const draft={...module,form:structuredClone(module.formDesign)}, project={settings:{renderer:'canvas2d'},assets:{}};
+    for(const control of draft.form.controls)if(control.type==='MultiPage')control.type='SSTab';
+    const validate=()=>{
+      const form=structuredClone(draft.form);
+      for(const control of form.controls)if(control.type==='SSTab'){
+        control.type='MultiPage';
+        if(adapter.keepSelection){
+          const original=module.formDesign.controls.find(c=>c.id===control.id);
+          if(original)control.properties.Tab=original.properties.Tab;
+        }
+        if(!Array.isArray(control.properties.Tabs)){
+          const count=Number(control.properties.Tabs??2);
+          if(!Number.isInteger(count)||count<1||count>1000)fail('Invalid MultiPage page count',380);
+          control.properties.Tabs=Array.from({length:count},(_,i)=>({Caption:'Page'+(i+1),Key:'Page'+(i+1)}));
+        }
+      }
+      adapter.renameSource?.(form);
+      return adapter.validate(form);
+    };
+    const surface=portableSurface(engine),properties=L.h('div',{class:'vb-project-properties'});
+    const workspace=L.h('div',{class:'vb-project-workspace'},surface,properties);
+    const status=L.h('div',{class:'vb-project-status',role:'status'});
+    const picker=L.h('select',{'aria-label':L.t('Control')});
+    const eventPicker=L.h('select',{'aria-label':L.t('Event')});
+    const refreshPicker=()=>{
+      picker.replaceChildren();
+      for(const item of [draft.form,...draft.form.controls])picker.appendChild(L.h('option',{value:item.id,text:item.name+' ('+(item.type==='SSTab'?'MultiPage':item.type)+')',translate:'no'}));
+    };
+    const body=L.h('div',{class:'vb-project-design'},picker,workspace,status);
+    const designerDefaults={
+      SpinButton:{Width:255,Height:450,Min:0,Max:100,Value:0,SmallChange:1,Orientation:-1},
+      ScrollBar:{Width:2400,Height:255,Min:0,Max:32767,Value:0,SmallChange:1,LargeChange:1,Orientation:-1},
+      ToggleButton:{Width:1440,Height:420,Caption:'ToggleButton',Value:0},
+      SSTab:{Tabs:[{Key:'Page1',Caption:'Page1'},{Key:'Page2',Caption:'Page2'}]},
+    };
+    const controlRegistry={
+      has:type=>Object.hasOwn(designerDefaults,type),
+      defaults:type=>Object.hasOwn(designerDefaults,type)?designerDefaults[type]:null,
+      describe:type=>type==='SSTab'?{baseName:'MultiPage'}:null,
+      create(model,options){
+        if(!Object.hasOwn(designerDefaults,model.type)||model.type==='SSTab')return null;
+        return engine.createBrowserControl(portableNativeControl(model),{...options,controlRegistry:null});
+      },
+    };
+    const editor=new engine.FormDesigner(surface,{controlRegistry});
+    const undo=[],redo=[];
+    let eventName=null,eventSignature='';
+    const selected=()=>editor.selected()[0]||draft.form;
+    const say=error=>{status.textContent=error?.message||String(error||'');};
+    function editPages(target) {
+      const p=target.properties,tabs=p.Tabs;
+      if(!Array.isArray(tabs)||!tabs.length)return;
+      const strip=target.type==='TabStrip',prefix=strip?'Tab':'Page';
+      const page=Math.max(0,Math.min(p.Tab??0,tabs.length-1));
+      const caption=L.h('input',{type:'text',value:tabs[page].Caption,translate:'no'});
+      const update=change=>{
+        const before=structuredClone(draft.form);
+        try{
+          change();validate();undo.push(before);redo.length=0;
+          editor.setDocument(draft,project);refreshPicker();propertiesForSelection();say('');
+        }catch(error){draft.form=before;editor.setDocument(draft,project);refreshPicker();propertiesForSelection();say(error);}
+      };
+      caption.addEventListener('change',()=>update(()=>{tabs[page].Caption=caption.value;}));
+      const add=L.ui.button(strip?'Add Tab':'Add Page',()=>update(()=>{
+        const names=new Set(tabs.map(t=>String(t.Key).toLowerCase()));
+        let i=1;while(names.has(prefix.toLowerCase()+i))i++;
+        const tab={Key:prefix+i,Caption:prefix+i};
+        if(strip)Object.assign(tab,{ToolTipText:'',Tag:'',Accelerator:'',Visible:-1,Enabled:-1});
+        tabs.push(tab);p.Tab=tabs.length-1;
+      }));
+      const pageChildren=draft.form.controls.filter(c=>c.nativeParentId===target.id);
+      const remove=L.ui.button(strip?'Remove Tab':'Remove Page',()=>update(()=>{
+        const removed=new Set(pageChildren.filter(c=>c.properties.TabPage===page).map(c=>c.id));
+        for(let previous=-1;previous!==removed.size;){
+          previous=removed.size;
+          for(const child of draft.form.controls)if(removed.has(child.nativeParentId))removed.add(child.id);
+        }
+        draft.form.controls=draft.form.controls.filter(c=>!removed.has(c.id));
+        for(const c of pageChildren)if(c.properties.TabPage>page)c.properties.TabPage--;
+        tabs.splice(page,1);p.Tab=Math.min(page,tabs.length-1);
+      }));
+      remove.disabled=tabs.length===1;
+      const move=(label,delta)=>{
+        const to=page+delta,button=L.ui.button(label,()=>update(()=>{
+          [tabs[page],tabs[to]]=[tabs[to],tabs[page]];
+          for(const child of pageChildren){
+            if(child.properties.TabPage===page)child.properties.TabPage=to;
+            else if(child.properties.TabPage===to)child.properties.TabPage=page;
+          }
+          p.Tab=to;
+        }));
+        button.disabled=to<0||to>=tabs.length;
+        return button;
+      };
+      properties.append(L.h('label',{},L.h('span',{text:L.t(strip?'Tab Caption':'Page Caption')}),caption),
+        L.h('div',{class:'vb-project-tools'},...(adapter.allowPages?[add,remove]:[]),move(strip?'Move Tab Left':'Move Page Left',-1),move(strip?'Move Tab Right':'Move Page Right',1)));
+      if(strip){
+        const tab=tabs[page];
+        for(const key of ['Key','Tag','ToolTipText','Accelerator','Visible','Enabled']){
+          const flag=key==='Visible'||key==='Enabled';
+          const input=L.h('input',{type:flag?'checkbox':'text',value:tab[key]??'',translate:'no'});
+          if(flag)input.checked=tab[key]!==0;
+          input.addEventListener('change',()=>update(()=>{tab[key]=flag?(input.checked?-1:0):input.value;}));
+          properties.append(L.h('label',{},L.h('span',{text:(key==='Key'?'Name':key)}),input));
+        }
+      }
+    }
+    function propertiesForSelection(){
+      const target=selected();picker.value=target.id;properties.replaceChildren();
+      const choices=adapter.eventsFor?.(target)||[{name:target===draft.form?'Initialize':(['ScrollBar','SpinButton','SSTab','TabStrip'].includes(target.type)?'Change':engine.DEFAULT_EVENTS[target.type]||'Click'),signature:''}];
+      const previous=eventPicker.value;
+      eventPicker.replaceChildren(...choices.map(e=>L.h('option',{value:e.name,text:e.name,translate:'no','data-signature':e.signature})));
+      if(choices.some(e=>e.name===previous))eventPicker.value=previous;
+      const allowed=adapter.fieldsFor(target);
+      if(allowed.includes('Name')&&!Object.hasOwn(target.properties,'Name'))target.properties.Name=target.name;
+      if(target.type==='OptionButton'&&allowed.includes('GroupName')&&!Object.hasOwn(target.properties,'GroupName'))target.properties.GroupName='';
+      if(target.type==='TabStrip'&&allowed.includes('Tabs')){
+        if(!Array.isArray(target.properties.Tabs))target.properties.Tabs=Array.from({length:3},(_,i)=>({Key:'Tab'+(i+1),Caption:'Tab'+(i+1),ToolTipText:'',Tag:'',Accelerator:'',Visible:-1,Enabled:-1}));
+        target.properties.Tab??=0;editPages(target);
+      }
+      if(target.type==='SSTab'&&(adapter.allowPages||adapter.editPages))editPages(target);
+      for(const [key,value] of Object.entries(target.properties||{})){
+        if(key==='Picture'||value==null||typeof value==='object')continue;
+        const input=L.h('input',{type:typeof value==='number'?'number':'text',value:String(value),translate:'no',readonly:!allowed.includes(key)});
+        input.addEventListener('change',()=>{
+          const before=structuredClone(draft.form);
+          try{
+            if(key==='Name'){
+              const name=input.value,old=target.name;
+              if(!/^[A-Za-z][A-Za-z0-9_]{0,39}$/.test(name))throw Error(L.t('Enter a valid Visual Basic control name.'));
+              if([...draft.form.controls,...(draft.form.unsupported||[])].some(c=>c!==target&&c.name.toLowerCase()===name.toLowerCase()))throw Error(L.t('A control with this name already exists.'));
+              for(const child of draft.form.controls)if(child.parent===old)child.parent=name;
+              if(!allowed.includes('Caption')&&target.properties.Caption===old)target.properties.Caption=name;
+              target.name=name;target.properties.Name=name;
+            }else target.properties[key]=typeof value==='number'?Number(input.value):input.value;
+            if(key==='PictureSizeMode'&&Object.hasOwn(target.properties,'Stretch'))target.properties.Stretch=target.properties.PictureSizeMode===1?-1:0;
+            validate();undo.push(before);redo.length=0;editor.render();refreshPicker();propertiesForSelection();say('');
+          }catch(error){draft.form=before;editor.setDocument(draft,project);say(error);}
+        });
+        properties.append(L.h('label',{},L.h('span',{text:key,translate:'no'}),input));
+      }
+      if(allowed.includes('Picture')){
+        const input=L.h('input',{type:'file',accept:'image/jpeg,image/gif,image/bmp,image/x-icon,.ico'});
+        input.addEventListener('change',async()=>{
+          const file=input.files[0];
+          if(!file)return;
+          try{
+            const picture=await L.legacy.vba.formPicture(file);
+            if(!input.isConnected||selected()!==target)return;
+            const before=structuredClone(draft.form),old=target.properties.Picture;
+            target.properties.Picture=picture;
+            try{validate();}
+            catch(error){
+              if(old===undefined)delete target.properties.Picture;
+              else target.properties.Picture=old;
+              throw error;
+            }
+            undo.push(before);redo.length=0;editor.render();propertiesForSelection();say('');
+          }catch(error){if(input.isConnected)say(error);}
+        });
+        properties.append(L.h('label',{},L.h('span',{text:L.t('Picture')}),input));
+      }
+    }
+    function restore(from,to){
+      if(!from.length)return;
+      to.push(structuredClone(draft.form));draft.form=from.pop();
+      editor.setDocument(draft,project);propertiesForSelection();
+    }
+    const toolbar=L.h('div',{class:'vb-project-tools'},eventPicker,
+      L.ui.button('Undo',()=>restore(undo,redo)),L.ui.button('Redo',()=>restore(redo,undo)),
+      L.ui.button('Preview Form',()=>{try{return previewNativeForm(validate());}catch(error){say(error);}}));
+    if(adapter.allowAdd){
+      const tool=L.h('select',{'aria-label':L.t('Control')});
+      for(const type of ['Pointer',...L.legacy.vba.writableFormControls,...(adapter.allowContainers?['Frame','SSTab']:[])])
+        tool.append(L.h('option',{value:type,text:type==='SSTab'?'MultiPage':type,translate:'no'}));
+      tool.addEventListener('change',()=>editor.setTool(tool.value));toolbar.prepend(tool);
+    }
+    if(adapter.allowStructure){
+      const move=delta=>{
+        const target=selected(),controls=draft.form.controls,from=controls.indexOf(target),to=from+delta;
+        if(from<0||to<0||to>=controls.length)return;
+        const before=structuredClone(draft.form);
+        controls.splice(from,1);controls.splice(to,0,target);
+        try{
+          validate();
+          undo.push(before);redo.length=0;
+          editor.setDocument(draft,project);editor.select([target.id]);refreshPicker();propertiesForSelection();say('');
+        }catch(error){draft.form=before;editor.setDocument(draft,project);say(error);}
+      };
+      toolbar.append(L.ui.button('Delete',()=>editor.deleteSelected()),
+        L.ui.button('Move Up',()=>move(-1)),L.ui.button('Move Down',()=>move(1)));
+    }
+    body.insertBefore(toolbar,workspace);
+    editor.on('selection',()=>{refreshPicker();propertiesForSelection();});
+    editor.on('change',change=>{
+      try{validate();undo.push(change.before);redo.length=0;say('');}
+      catch(error){draft.form=change.before;editor.setDocument(draft,project);say(error);}
+    });
+    editor.on('error',say);
+    picker.addEventListener('change',()=>editor.select(picker.value===draft.form.id?[]:[picker.value]));
+    refreshPicker();editor.setDocument(draft,project);propertiesForSelection();
+    let result;
+    const dlg=L.ui.dialog({title:L.t('Control Editor'),width:820,body,buttons:[
+      {label:'OK',primary:true,onClick:()=>{try{result=validate();}catch(error){say(error);return false;}}},
+      {label:'View Code',onClick:()=>{
+        try{result=validate();}catch(error){say(error);return false;}
+        const target=selected(),event=eventPicker.selectedOptions[0];
+        eventName=(target===draft.form?'UserForm':target.name)+'_'+event.value;
+        eventSignature=event.dataset.signature||'';
+      }},
+      {label:'Cancel',cancel:true}
+    ]});
+    return dlg.done.then(action=>{editor.dispose();return action===0||action===1?{form:result,event:eventName,eventSignature,source:adapter.renameSource?.(draft.form)}:null;});
+  }
+
+  async function pick(session) {
+    if (typeof document === 'undefined') throw new Error('Run Form needs a page');
+    const source=await L.ui.msg(L.t('Choose how to open a Visual Basic project.'),{title:'Visual Basic',buttons:['Open Files...','Open Folder...','Cancel'],def:0});
+    if(source!==0&&source!==1)return;
+
     const input = document.createElement('input');
     input.type = 'file';
     input.multiple = true;
-    input.accept = '.frm,.bas,.frx,.vbp,text/plain';
+    if(source===1)input.webkitdirectory=true;
+    input.accept = '.frm,.bas,.cls,.frx,.vbp,.vbg,.ctl,.ctx,.pag,.pgx,.dob,.dox,.res,.zip,.vb6web,.vb6proj';
     const chosen = new Promise(function (resolve) {
       input.addEventListener('change', function () {
         const files = input.files ? Array.prototype.slice.call(input.files) : [];
-        Promise.all(files.map(function (file) {
-          return file.text().then(function (text) { return { name: file.name, text: text }; });
-        })).then(resolve, function () { resolve([]); });
+        resolve(files);
       });
       input.addEventListener('cancel', function () { resolve([]); });
     });
     input.click();
     return chosen.then(async function (files) {
       if (!files.length) return;
-      if (!files.some(function (file) { return /\.frm$/i.test(file.name); })) {
-        const say = L.t ? L.t('Choose a Visual Basic form (.frm).') : 'Choose a Visual Basic form (.frm).';
-        if (L.ui && L.ui.msg) await L.ui.msg(say, { icon: 'info' });
-        return;
-      }
       const host = await session();
       try {
-        await host.loadProject({ files: files });
+        const imported=await importProject(host.engine,files);
+        const diagnostics=imported.diagnostics||[];
+        if(diagnostics.length){
+          const result=await L.ui.msg(diagnostics.map(d=>d.message).join('\n'),{title:'Visual Basic',icon:diagnostics.some(d=>d.severity==='error')?'warn':'info',buttons:['OK','Cancel'],def:1});
+          if(result!==0)return;
+        }
+        const choice=await L.ui.msg(L.t('Open this Visual Basic project.'),{title:'Visual Basic',buttons:['Run','Design','Cancel'],def:2});
+        if(choice===1)designProject(imported.project,session);
+        else if(choice===0&&!diagnostics.some(d=>d.severity==='error'))await host.loadProject(imported.project);
       } catch (error) {
         const say = L.t ? L.t('That form could not be run: {0}', error && error.message ? error.message : error) : String(error && error.message ? error.message : error);
         if (L.ui && L.ui.msg) await L.ui.msg(say, { icon: 'warn' });
@@ -1107,6 +2202,17 @@
     running: running,
     runningNow: runningNow,
     pick: pick,
+    importProject: importProject,
+    designProject: designProject,
+    editNativeDesign: editNativeDesign,
+    previewNativeForm: previewNativeForm,
+    portableSurface: portableSurface,
+    mountEmbedded: mountEmbedded,
+    designMode: designMode,
+    toggleDesignMode: toggleDesignMode,
+    editEmbedded: editEmbedded,
+    chooseEmbedded: chooseEmbedded,
+    createForm: createForm,
     parseFrm: parseFrm,
     parseBas: parseBas,
     filesToProject: filesToProject,

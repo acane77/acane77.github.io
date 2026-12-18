@@ -154,6 +154,7 @@
   function hlinkXML(link, ctx, tag) {
     tag = tag || 'a:hlinkClick';
     if (!link) return '';
+    if (link.macro) return `<${tag} r:id="" action="ppaction://macro?name=${X(link.macro)}"${link.tip ? ` tooltip="${X(link.tip)}"` : ''}/>`;
     if (link.url) { const rid = ctx.rels.add(RT('hyperlink'), link.url, true); return `<${tag} r:id="${rid}"${link.tip ? ` tooltip="${X(link.tip)}"` : ''}/>`; }
     if (link.slide) {
       const idx = ctx.slideIndex(link.slide);
@@ -255,6 +256,16 @@
   function shapeXML(sh, ctx, design) {
     if (ctx.designTemplate) return '';
     const id = ctx.nextId(sh.id);
+    if(ctx.writer&&ctx.controls&&sh.activeX?.created){
+      const v=L.legacy.vba,control=sh.activeX;
+      const rid=v.writeEmbeddedControl(ctx.writer,ctx.part,'ppt/activeX',control,'persistStorage');
+      const preview=v.writeControlPreview(ctx.writer,ctx.part,'ppt/media',control);
+      const picture='<p:pic><p:nvPicPr>'+cNvPr(id,{...sh,link:control.action?{macro:control.action}:sh.link},ctx)+'<p:cNvPicPr><a:picLocks/></p:cNvPicPr><p:nvPr/></p:nvPicPr>'+
+        '<p:blipFill><a:blip r:embed="'+preview+'"/><a:stretch><a:fillRect/></a:stretch></p:blipFill>'+
+        '<p:spPr>'+xfrm(sh)+'<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic>';
+      ctx.controls.push('<p:control name="'+X(control.name)+'" r:id="'+rid+'">'+picture+'</p:control>');
+      return '';
+    }
     /* SmartArt made or edited here (js/diagram.js): written as SmartArt; one opened and not edited goes back as it came */
     /* (PowerPoint's own SmartArt changed only as shapes, not through its items, goes the frames' way: kept or converted) */
     if (ctx.writer && sh.type === 'group' && sh.sa && !sh.sa.office && !(sh.keep?.frame && L.frames.intact(sh, ctx))) return diagramFrameXML(sh, id, ctx, design);
@@ -785,7 +796,9 @@
   /* ---------- main ---------- */
   async function write(pres, opts) {
     opts = opts || {};
-    const format = K.format(pres, opts.format, 'pptx'), pack = L.preserve.begin(pres, format), writer = pack.writer;
+    const format = K.format(pres, opts.format, 'pptx');
+    L.nativeMacros?.prepare(pres, 'ppt/presentation.xml', format);
+    const pack = L.preserve.begin(pres, format), writer = pack.writer;
     textLang = pres.lang || 'en-US';
     const freshName = (dir, base, ext) => pack.use(writer.name(dir, base, ext));
     const files = [];
@@ -987,12 +1000,15 @@
 
     /* slides */
     const sldIds = []; writer.slideIds = new Map();
+    const nativeSlides=(pres.macros||[]).some(m=>m.kind==='document'&&/^Slide\d+$/i.test(m.moduleName))?L.model.nativeSlideIds(pres):null;
+    for(const s of allSlides)if(s.vbaSlideId)writer.ids.reserve('presentation','sldId',s.vbaSlideId);
     const commentState = L.comments.begin(pres, pack);
     allSlides.forEach((s, i) => {
       const n = i + 1;
       const part = slideParts[i];
       const originalSlide = s.keep?.part === part && s.keep?.source === pres.pkg?.id;
-      const slideId = originalSlide && s.keep.sldId ? s.keep.sldId : writer.ids.fresh('presentation', 'sldId');
+      const stableId=nativeSlides?.get(s)||s.vbaSlideId;
+      const slideId = originalSlide && s.keep.sldId ? s.keep.sldId : stableId?String(stableId):writer.ids.fresh('presentation', 'sldId');
       writer.slideIds.set(s.id, slideId);
       const d = pres.designs[s.design] || pres.designs[designIds[0]];
       const sRels = pack.rels(part);
@@ -1013,7 +1029,7 @@
       if (rootClash) rootId = writer.ids.fresh(part, 'shape');
       const idMap = new Map();
       const ctx = {
-        writer, frames, part, place: L.t('Slide {0}', n), rels: sRels, media: mediaSync(sRels, part), svg: svgSync(sRels, part), slideIndex, fieldId: fieldIds(part),
+        writer, frames, part, controls: [], place: L.t('Slide {0}', n), rels: sRels, media: mediaSync(sRels, part), svg: svgSync(sRels, part), slideIndex, fieldId: fieldIds(part),
         slideTarget: index => K.relative(part, slideParts[index]),
         nextId: (mid) => {
           if (idMap.has(mid)) return idMap.get(mid);
@@ -1147,7 +1163,7 @@
     files.unshift({ name: '[Content_Types].xml', data: ct });
     const mime = format.mime;
     const types = new Map(overrides.map(([name, type]) => [name.slice(1), type]));
-    if (L.macros) L.macros.finish(pres, pack);
+    if (L.macros) await L.macros.finish(pres, pack, format);
     for (const file of files) pack.put(file.name, file.data, types.get(file.name) || defaults.get(file.name.split('.').pop()));
     const result = pack.finish();
     L.frames.reportConversions(writer);

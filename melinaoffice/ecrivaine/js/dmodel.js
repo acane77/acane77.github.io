@@ -1029,10 +1029,11 @@
     /* an edit in the middle of a drag (a moved shape, a ruler marker…) comes before the drag's own step: the drag ends
        first, as if Esc. A text selection being made (Ecrivaine's press watcher) is no edit of its own and goes on. */
     if (L.ui && L.ui.dragging && L.ui.dragging() && !(L.ed && L.ed.pressing && L.ed.pressing())) L.ui.dragCancel();
+    const owner=D.doc;
     const t = { label, objs: new Map(), keys: new Map(), paras: new Set(), tbls: new Set(), struct: false, global: false, full: null, selBefore: opts.background ? opts.sel : D.getSel ? D.getSel() : null, merge: opts.merge || null, time: Date.now() };
     H.cur = t;
-    let res, err = null;
-    try { const kept = L.preserve?.beforeEdit(D.doc); res = fn(); L.preserve?.afterEdit(D.doc, kept); } catch (e) { err = e; }
+    let res, err = null,kept,bound;
+    try { kept = L.preserve?.beforeEdit(D.doc); res = fn(); bound=L.preserve?.afterEdit(D.doc, kept,opts); } catch (e) { err = e; }
     H.cur = null;
     if (err) {
       /* roll back partial changes so the document stays consistent */
@@ -1060,7 +1061,9 @@
     H.redo.length = 0;
     H.seq++;
     D.doc.dirty = true;
+    if(bound?.length)L.fields?.contentControlBindingChanged?.(owner,bound);
     if (!opts.background) L.bus.emit('doc-changed', { tx: t, paras: t.paras, struct: t.struct, global: t.global || !!t.full });
+    L.fields?.contentControlAdded?.(owner,kept?.records);
     return res;
   };
   D.breakMerge = () => { H.breakMerge = true; };
@@ -1093,19 +1096,23 @@
   D.undo = function () {
     const t = H.undo.pop();
     if (!t) return false;
+    const owner=D.doc,before=L.fields?.contentControlAdded&&L.preserve?.beforeEdit(owner)?.records;
     const snap = snapshotAfter(t);
     undoEntry(t);
     t._snap = snap;
     H.redo.push(t);
     finishHistory(t, t.selBefore);
+    L.fields?.contentControlAdded?.(owner,before,true);
     return true;
   };
   D.redo = function () {
     const t = H.redo.pop();
     if (!t) return false;
+    const owner=D.doc,before=L.fields?.contentControlAdded&&L.preserve?.beforeEdit(owner)?.records;
     redoEntry(t, t._snap);
     H.undo.push(t);
     finishHistory(t, t.selAfter);
+    L.fields?.contentControlAdded?.(owner,before,true);
     return true;
   };
   function finishHistory(t, sel) {

@@ -83,7 +83,7 @@
     w.undo.onChange = () => { b.dirty = true; updateTitle(); ui.refresh(); if (window.VO) VO.changed(b); };
     /* replace a pristine untitled workbook (like Excel does with Book1) */
     const cur = book();
-    if (cur && cur.untitled && !cur.dirty && !o.untitled && A.books.length === 1) { A.books[A.cur] = b; }
+    if (cur && cur.untitled && !cur.dirty && !o.untitled && A.books.length === 1) { L.nativeMacros?.invalidateProject(cur.wb,true); A.books[A.cur] = b; }
     else { A.books.push(b); A.cur = A.books.length - 1; }
     A.cur = A.books.indexOf(b);
     showBook();
@@ -113,6 +113,7 @@
       if (r === 0) { const ok = await A.save(); if (!ok) return false; }
       if (r === 1 && window.VO) VO.discard(b);   // its unsaved version goes too
     }
+    L.nativeMacros?.invalidateProject(b.wb,true);
     if (A.books.length <= 1 && window.VO && VO.host.kind === 'vscode') return 'tab';
     A.books.splice(A.cur, 1);
     if (!A.books.length) { A.newWorkbook(); return true; }
@@ -255,7 +256,7 @@
   A.save = async function () {
     const b = book();
     if (!b) return false;
-    if (b.untitled || b.type === 'xls') return L.dlg.saveAs();
+    if (b.untitled || b.type === 'xls' || L.nativeMacros.preferred(b.wb,b.type,'xlsx') !== b.type) return L.dlg.saveAs();
     return A.saveAs(b.type, b.name, undefined, { browser: true });
   };
   /** type: xlsx | xlsm | xltx | csv | txt | html | xmlss | pdf */
@@ -489,7 +490,7 @@
   }
   A.insertSheet = function () {
     const w = wb();
-    const s = O.addSheet(w, null, w.active);
+    let s;try{s=O.addSheet(w, null, w.active);}catch(e){A.error(e);return;}
     w.active = w.sheets.indexOf(s);
     renderTabs(); G().paint(true); G().syncObjects(true); ui.refresh();
   };
@@ -534,7 +535,8 @@
       {
         label: '&Insert', items: () => ['insertCells', 'insertRows', 'insertCols', 'insertSheet', 'insertChart', 'insertSymbol', 'insertPageBreak', '-', 'insertFunction',
           { label: '&Name', sub: ['nameDefine', 'pasteName', 'nameCreate', 'nameApply'] }, 'insertComment', '-',
-          { label: '&Picture', icon: 'picture', sub: ['insertClipArt', 'insertPicture', '-', { label: '&AutoShapes', icon: 'autoshapes', run: () => L.drawing.autoShapesMenu() }, 'insertTextBox'] }, 'hyperlink'],
+          { label: '&Picture', icon: 'picture', sub: ['insertClipArt', 'insertPicture', '-', { label: '&AutoShapes', icon: 'autoshapes', run: () => L.drawing.autoShapesMenu() }, 'insertTextBox'] },
+          { label: '&Controls', icon: 'field', sub: [...L.worksheetFormCommands,'insertSheetActiveX','-','sheetControlDesignMode','sheetControlProperties','sheetActiveXEvents','assignControlMacro'] }, 'hyperlink'],
       },
       {
         label: 'F&ormat', items: () => ['formatCells', { label: '&Row', sub: ['rowHeight', 'rowAutofit', 'rowHide', 'rowUnhide'] }, { label: '&Column', sub: ['colWidth', 'colAutofit', 'colHide', 'colUnhide', 'colStandard'] },
@@ -544,7 +546,7 @@
       {
         label: '&Tools', items: () => ['spelling', 'errorChecking', '-', { label: '&Protection', sub: ['protectSheet', 'allowEditRanges', 'protectWorkbook'] }, '-', 'goalSeek', 'scenarios',
           { label: 'Formula A&uditing', sub: ['tracePrecedents', 'traceDependents', 'traceError', 'removeArrows', '-', 'evaluateFormula', '-', 'circleInvalid', 'clearCircles', '-', 'watchWindow', 'showFormulas', 'tb_auditing'] }, '-',
-          'calcNow', { label: '&Macro', sub: ['macros'] }, 'addIns', 'autoCorrectDlg', 'customize', 'options'],
+          'calcNow', { label: '&Macro', sub: ['macros', '-', 'newUserForm', 'importFormProject', 'openFormProject'] }, 'addIns', 'autoCorrectDlg', 'customize', 'options'],
       },
       {
         label: '&Data', items: () => ['sortDlg', { label: '&Filter', sub: ['autoFilter', 'showAll', 'advancedFilter'] }, 'dataForm', 'subtotals', 'validation', '-', 'dataTable', 'textToColumns', 'consolidate',
@@ -1571,11 +1573,11 @@
         if (o?.draft && b) L.opc.recoverLosses(b.wb, o.lossState);
         if (o && o.draft && b) { b.dirty = true; b.name = o.saved ? o.name : o.name.replace(/\.(xlsx|xlsm|xltx|xltm)$/i, ''); b.untitled = !o.saved; b.saved = !!o.saved; updateTitle(); A.status(L.t('Recovered the unsaved changes. Save the workbook to keep them.')); ui.refresh(); }
       },
-      snapshot: (b) => L.xlsxWrite.write(b.wb, { type: L.opc.formats[b.type] ? b.type : b.wb.ooxmlFormat || 'xlsx', password: b.password }),
+      snapshot: (b) => L.xlsxWrite.write(b.wb, { type: L.nativeMacros.preferred(b.wb,L.opc.formats[b.type] ? b.type : b.wb.ooxmlFormat || 'xlsx','xlsx'), password: b.password }),
       docInfo(b) {
         const type = L.opc.formats[b.type] ? b.type : b.wb.ooxmlFormat || 'xlsx';
         const name = /\.\w+$/.test(b.name) ? b.name : b.name + '.' + type;
-        return { name, draftName: name.replace(/\.(csv|txt|tsv|prn|xml|html?)$/i, '.' + type), lossState: L.opc.lossState(b.wb) };
+        return { name, draftName: L.nativeMacros.modules(b.wb).length ? name.replace(/\.[^.]+$/i, '.' + L.nativeMacros.preferred(b.wb,type,'xlsx')) : name.replace(/\.(csv|txt|tsv|prn|xml|html?)$/i, '.' + type), lossState: L.opc.lossState(b.wb) };
       },
       isDirty: (b) => !!(b && b.dirty),
       autoCommit: (b) => !!L.opc.formats[b.type],

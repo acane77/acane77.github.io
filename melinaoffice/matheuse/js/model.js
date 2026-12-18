@@ -160,6 +160,7 @@
     addSheet(name, at, kind) {
       const sh = new Sheet(this, name || this.nextSheetName(), kind);
       if (at == null || at >= this.sheets.length) this.sheets.push(sh); else this.sheets.splice(at, 0, sh);
+      if(L.nativeMacros?.modules(this).length&&!L.nativeMacros.imported(this))L.nativeMacros.ensureExcelBindings(this);
       return sh;
     }
     nextSheetName(prefix) {

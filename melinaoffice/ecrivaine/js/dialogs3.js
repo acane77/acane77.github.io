@@ -519,9 +519,7 @@
         title: 'Notice on Macros in Ecrivaine',
         width: 480,
         body: h('div', {},
-          h('p', { text: 'Macros created by Microsoft Word are not executed in Ecrivaine. While VBA projects in .docm files are preserved when saved via Microsoft Word, Ecrivaine saves only the document text.' }),
-          h('p', { text: 'Additionally, macros created in Ecrivaine cannot be loaded or executed by Microsoft Word, nor can macros created in Word be loaded or executed by Ecrivaine.' }),
-          h('p', { text: 'The purpose of introducing Visual Basic-based macros in Ecrivaine is to automate document editing using existing VB6 code and to provide MCP (Model Context Protocol) capabilities for AI agents, rather than to achieve compatibility with Microsoft Word\'s .docm format or VBA projects.' }),
+          h('p', { text: L.t('Native VBA projects are disabled until you explicitly choose to run a macro. Only supported VBA language and document features can run.') }),
           check),
         buttons: [{ label: 'OK', primary: true }],
       }).done;
@@ -778,7 +776,7 @@
   /* ================= Save As ================= */
   G.saveAs = function (cb, download = false) {
     const name = h('input', { type: 'text', id: 'sa-name', value: A().fileName, style: 'width:100%' });
-    const type = ui.select([['docx', 'Word Document (*.docx)'], ['docm', 'Word Macro-Enabled Document (*.docm)'], ['dotx', 'Word Template (*.dotx)'], ['dotm', 'Word Macro-Enabled Template (*.dotm)'], ['html', 'Single File Web Page (*.htm)'], ['rtf', 'Rich Text Format (*.rtf)'], ['txt', 'Plain Text (*.txt)'], ['md', 'Markdown (*.md)'], ['mdzip', 'Markdown with pictures (*.zip)'], ['pdf', 'PDF (*.pdf)']], ['docm', 'dotx', 'dotm', 'md', 'mdzip'].includes(A().fileType) ? A().fileType : 'docx', null, { id: 'sa-type' });
+    const type = ui.select([['docx', 'Word Document (*.docx)'], ['docm', 'Word Macro-Enabled Document (*.docm)'], ['dotx', 'Word Template (*.dotx)'], ['dotm', 'Word Macro-Enabled Template (*.dotm)'], ['html', 'Single File Web Page (*.htm)'], ['rtf', 'Rich Text Format (*.rtf)'], ['txt', 'Plain Text (*.txt)'], ['md', 'Markdown (*.md)'], ['mdzip', 'Markdown with pictures (*.zip)'], ['pdf', 'PDF (*.pdf)']], L.nativeMacros.preferred(doc(), ['docm', 'dotx', 'dotm', 'md', 'mdzip'].includes(A().fileType) ? A().fileType : 'docx', 'docx'), null, { id: 'sa-type' });
     const loc = ui.saveLocation();
     const note = loc ? null : h('div', { class: 'tp-note', text: VO.saveDestinationNote(download) });
     return ui.dialog({ title: 'Save As', width: loc ? 520 : 430, focus: name, body: h('div', { class: 'col' }, G.f('File &name:', name, 'wide'), loc && loc.el, G.f('Save as &type:', type, 'wide'), note), buttons: [{ label: '&Save', primary: true, onClick: () => { const n = name.value.trim().replace(/\.(docx|docm|dotx|dotm|htm|html|rtf|txt|md|zip|pdf)$/i, '') || 'Document'; cb(n, type.value, loc && loc.uri()); } }, { label: 'Cancel' }] });

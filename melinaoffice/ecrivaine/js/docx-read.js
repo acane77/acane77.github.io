@@ -161,6 +161,17 @@
     catch (error) { L.opc.loss(doc, { id: 'package', what: 'Part of this file couldn\'t be read. Anything in it that Melina Office can\'t edit itself, such as macros or embedded objects, won\'t be saved.', detail: error.message, where: mainPath, action: 'drop', notify: true }); }
     doc.keep = { media: {}, stores: storeParts };
     const propertyContext = el => ({ pkg: doc.pkg, part: xmlParts.get(el.ownerDocument || el) || mainPath });
+    if (doc.pkg?.names.some(name => /\/activeX\/[^/]+\.xml$/i.test(name)) && !L.legacy?.vba?.readEmbeddedControl) {
+      await L.legacyImport?.load().catch(() => {});
+    }
+    function keepEmbeddedControl(object, el, ctx) {
+      const control = el.localName === 'control' ? el : Array.from(el.getElementsByTagName('*')).find(c => c.localName === 'control' && c.namespaceURI === L.opc.NS.w);
+      if (control && doc.pkg) try {
+        const native = L.legacy?.vba?.readEmbeddedControl(doc.pkg, ctx.part, control.getAttributeNS(L.opc.NS.rel, 'id'), at(control, 'name'));
+        if (native) (object.keep ||= {}).activeX = native;
+      } catch (_) { /* the original object and its preview remain in the package */ }
+      return object;
+    }
 
     /* ---- theme ---- */
     const themeRel = relOfType('theme');
@@ -1055,7 +1066,12 @@
                 const cb = kid(ffd, 'checkBox'), ti = kid(ffd, 'textInput'), dd = kid(ffd, 'ddList');
                 if (cb) { ff.type = 'checkbox'; ff.def = bool(kid(cb, 'default'), false); ff.checked = kid(cb, 'checked') ? bool(kid(cb, 'checked')) : ff.def; ff.size = kid(cb, 'size') ? num(kid(cb, 'size'), 'val', 20) / 2 : null; }
                 else if (ti) { ff.type = 'text'; ff.def = at(kid(ti, 'default'), 'val') || ''; ff.maxLength = num(kid(ti, 'maxLength'), 'val', 0); ff.format = at(kid(ti, 'format'), 'val') || ''; ff.textType = at(kid(ti, 'type'), 'val') || 'regular'; }
-                else if (dd) { ff.type = 'dropdown'; ff.entries = kids(dd, 'listEntry').map((e) => at(e, 'val')); ff.result = num(kid(dd, 'result'), 'val', 0); }
+                else if (dd) {
+                  ff.type = 'dropdown';
+                  ff.entries = kids(dd, 'listEntry').map((e) => at(e, 'val'));
+                  if (kid(dd, 'result')) ff.result = num(kid(dd, 'result'), 'val', 0);
+                  if (kid(dd, 'default')) ff.def = num(kid(dd, 'default'), 'val', 0);
+                }
                 // the settings Ecrivaine doesn't edit, written back as they were
                 if (kid(ffd, 'label')) ff.label = num(kid(ffd, 'label'), 'val', 0);
                 if (kid(ffd, 'tabIndex')) ff.tabIndex = num(kid(ffd, 'tabIndex'), 'val', 0);
@@ -1138,11 +1154,11 @@
           case 'drawing': { const it = parseDrawing(c, ctx, base); push(L.preserve.keepObject(it, c, ctx, doc, it?.diagram ? 'SmartArt' : it?.alt || 'Drawing')); break; }
           case 'pict': case 'object': {
             const it = parseVML(c, ctx, base);
-            if (it) push(L.preserve.keepObject(it, c, ctx, doc, c.localName === 'object' ? 'Embedded object' : 'Drawing'));
-            else if (!Array.from(c.getElementsByTagName('*')).some(e => /WaterMark/i.test(at(e, 'id') || ''))) push(L.preserve.keepObject(null, c, ctx, doc, 'Drawing'));
+            if (it) push(keepEmbeddedControl(L.preserve.keepObject(it, c, ctx, doc, c.localName === 'object' ? 'Embedded object' : 'Drawing'), c, ctx));
+            else if (!Array.from(c.getElementsByTagName('*')).some(e => /WaterMark/i.test(at(e, 'id') || ''))) push(keepEmbeddedControl(L.preserve.keepObject(null, c, ctx, doc, 'Drawing'), c, ctx));
             break;
           }
-          case 'control': case 'contentPart': { const it = L.preserve.keepObject(null, c, ctx, doc, c.localName === 'control' ? 'Form control' : 'Embedded content'); it.rPr = base; push(it); break; }
+          case 'control': case 'contentPart': { const it = L.preserve.keepObject(null, c, ctx, doc, c.localName === 'control' ? 'Form control' : 'Embedded content'); it.rPr = base; push(keepEmbeddedControl(it,c,ctx)); break; }
           case 'pgNum': { const f = 'f' + ++fid; push(D.item('fb', { fid: f, instr: ' PAGE ' }, base)); push(D.item('fs', { fid: f }, base)); text('1'); push(D.item('fe', { fid: f }, base)); break; }
           case 'lastRenderedPageBreak': case 'annotationRef': break;
           case 'ruby': {
@@ -2279,7 +2295,7 @@
     doc._idxDirty = true;
     L.preserve.finishObjects(doc);
     doc.keep.inUse = L.preserve.inUse(doc);
-    if (L.macros) L.macros.adopt(doc);
+    if (L.macros) await L.macros.adopt(doc);
     L.bibliography?.adopt(doc);
     return { doc, warnings };
   };

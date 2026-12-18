@@ -51,6 +51,7 @@ Open call RequestApproval Open ([Filename], [UpdateLinks], [ReadOnly], [Format],
 Close gap G-HOST call
 # Workbook
 Name get
+CodeName get
 FullName get AlwaysAllow Path
 Path get AlwaysAllow Path
 Saved rw
@@ -100,6 +101,7 @@ Item call Worksheet
 Add call Worksheet ([Before], [After], [Count])
 # Worksheet
 Name rw
+CodeName get
 Index get
 Visible rw
 UsedRange get Range
@@ -131,7 +133,7 @@ Protect call ([Password])
 Unprotect call ([Password])
 QueryTables gap G-ENGINE get
 XmlMaps gap G-ENGINE get
-OLEObjects gap G-ENGINE get
+OLEObjects get OLEObjects
 CommentsThreaded gap G-ENGINE get
 PrintOut call AlwaysAllow Print ([From], [To], [Copies], [Preview], [ActivePrinter], [PrintToFile], [Collate], [PrToFileName], [IgnorePrintAreas])
 ExportAsFixedFormat call RequestApproval FixedFormat ([Type], [Filename])
@@ -287,8 +289,15 @@ Top rw
 Width rw
 Height rw
 TextFrame get TextFrame
+ControlFormat get ControlFormat
+OnAction rw
 Delete call
-OLEFormat gap G-ENGINE get
+OLEFormat get OLEObject
+# ControlFormat
+Value rw
+LinkedCell rw
+ListFillRange rw
+ListCount get
 # TextFrame
 TextRange get TextRange
 # TextRange
@@ -345,8 +354,20 @@ ChangeScenario gap G-ENGINE call ([ChangingCells], [Values])
 # Slicer gap G-ENGINE
 # SparklineGroups gap G-ENGINE
 # SparklineGroup gap G-ENGINE
-# OLEObjects gap G-ENGINE
-# OLEObject gap G-ENGINE
+# OLEObjects collection
+Item call OLEObject
+# OLEObject
+Name get
+Left rw
+Top rw
+Width rw
+Height rw
+Object get ActiveXControl
+Delete call
+# ActiveXControl
+Caption rw
+Text rw
+Value rw
 # CommentsThreaded gap G-ENGINE
 # CommentThreaded gap G-ENGINE
 # Phonetics gap G-ENGINE

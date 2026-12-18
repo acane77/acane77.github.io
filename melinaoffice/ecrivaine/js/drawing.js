@@ -155,6 +155,7 @@
       const box = R.image(Object.assign({}, it, { float: null }), it.rPr || {}, ctx);
       if (it.alpha != null && it.alpha < 1 && box.firstChild) box.firstChild.style.opacity = it.alpha;
       if (it.geom && it.geom.geom && it.geom.geom !== 'rect') { const parts = L.geom.parts(Object.assign({ w: w, h: hh }, it.geom), w, hh).filter((p) => p.fill !== 'none'); if (parts.length) box.style.clipPath = `path('${parts.map((p) => p.d).join(' ')}')`; }
+      if (it.keep?.activeX) DR.mountFormControl(box,it,ctx);
       return box;
     }
     const box = el('span', 'shp', `display:inline-block;position:relative;width:${w}px;height:${hh}px;text-indent:0;line-height:normal;vertical-align:baseline`);
@@ -237,6 +238,56 @@
       };
     }
     return box;
+  };
+  DR.mountFormControl = function (box,it,ctx) {
+    const control=it.keep?.activeX,owner=ctx.doc;
+    if(!control||!window.VO?.vbForms)return;
+    queueMicrotask(async()=>{
+      if(D.doc!==owner||!L.layout.root?.contains(box)||!L.fields.formInteraction())return;
+      const values={...control.properties,...control.edits};
+      const target=el('span','native-control-slot',`position:absolute;inset:0;width:${px(it.w||values.Width/20)}px;height:${px(it.h||values.Height/20)}px`);
+      const design=VO.vbForms.designMode(owner)&&!L.fields.formFillOnly();
+      if(design){target.inert=true;target.style.pointerEvents='none';}
+      box.appendChild(target);
+      try{
+        const widget=await VO.vbForms.mountEmbedded({...control,properties:values},target,(event,_args,current)=>{
+          if(D.doc!==owner||!L.fields.formInteraction()||it.keep.activeX!==control||design)return;
+          const update=()=>{
+          const key=control.type==='TextBox'||control.type==='ComboBox'?'Text':'Value';
+          if(!control.fields.includes(key)||key==='Text'&&!event.endsWith('_LostFocus'))return;
+          const next=current.props[key];
+          if(next===undefined||next===values[key])return;
+          let para;
+          for(const story of D.stories(owner)){
+            D.walk(story,p=>{if(p.t==='p'&&p.runs.includes(it))para=p;});
+            if(para)break;
+          }
+          if(!para)return;
+          const fragment=it.keep.opaque?.fragment;
+          if(!control.created&&!fragment)return;
+          const edits={...control.edits,[key]:next};
+          if(fragment){
+            const pkg=L.opc.package(fragment.source);
+            L.legacy.vba.patchEmbeddedControl(pkg,fragment.part,control.relId,control.name,edits);
+          }else L.legacy.vba.validateEmbeddedControl(control,edits);
+          const peers=L.preserve.embeddedOptionPeers(owner,para,it,edits);
+          L.ed.edit('Edit Form Value',()=>{
+            D.touch(para);
+            it.keep={...it.keep,activeX:{...control,edits}};
+            L.preserve.applyEmbeddedOptionPeers(peers);
+            return L.ed.sel;
+          },{formValue:true});
+          };
+          update();
+          return L.nativeMacros.runControlEvent(owner,()=>D.doc===owner&&D.stories(owner).some(story=>{
+            let found=false;
+            D.walk(story,p=>{if(p.runs?.some(r=>r===it&&r.keep?.activeX?.name===control.name))found=true;});
+            return found;
+          })?owner:null,owner,control,event.slice(control.name.length+1),_args,current);
+        });
+        if(widget&&target.isConnected)box.classList.add('native-control-live');
+      }catch(_){target.remove();}
+    });
   };
   /** a text box's text bent by its warp (bodyPr's prstTxWarp, L.geom.warpSVG) over the whole shape, from its lines
       as laid out: the characters on each line with their fonts and colours as drawn. The laid-out text stays under it

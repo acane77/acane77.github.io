@@ -888,11 +888,331 @@
     return { wrap: L.h('div', { class: 'vb-ide-grid-wrap' }, table), body: body };
   }
 
+  // Document projects use the document's source records and history, never
+  // the standalone IDE JSON/localStorage. Unapplied drafts stay in memory
+  // under the exact document identity, even if this tool window is closed.
+  const projectDrafts = new WeakMap();
+  let nativeWindow = null, nativeWindowOwner = null;
+  async function openNativeProject(action) {
+    const api=L.nativeMacros, current=L.macros?.projectDocument, doc=current?.();
+    if(!doc||!api||!window.CodeMirror)return;
+    try{await L.vb.engine();if(!L.legacy?.vba?.writeForm)await L.legacyImport.load();}catch(e){L.ui.msg(e.message,{icon:'error'});return;}
+    if(current()!==doc)return;
+    if(nativeWindow?.isConnected){
+      if(nativeWindowOwner===doc){
+        nativeWindow.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));
+        if(action==='addForm'||action==='importForm')nativeWindow.querySelector('[data-form-action='+action+']')?.click();
+        else if(action?.module)nativeWindow.selectProcedure?.(action);
+        return;
+      }
+      nativeWindow.querySelector('.dlg-x')?.click();
+      if(nativeWindow)return;
+    }
+    let info=api.projectInfo(doc), draft=projectDrafts.get(doc);
+    if(!draft){draft={token:info.token,records:info.modules,selected:0};projectDrafts.set(doc,draft);}
+    let cm=null,busy=false,painting=false,closed=false,debug=null,paused=null,currentLine=null;
+    draft.breakpoints ||= new Map();
+    const root=L.h('div',{class:'vb-ide vb-native-project'});
+    const bar=L.h('div',{class:'vb-ide-bar'});
+    const scope=L.h('div',{class:'vb-ide-status',translate:'no'});
+    const tree=L.h('div',{class:'vb-native-tree'});
+    const editorPane=L.h('div',{class:'vb-native-source'});
+    const sourceTitle=L.h('div',{class:'vb-ide-status',translate:'no'});
+    const area=L.h('textarea',{translate:'no'});
+    const cmHost=L.h('div',{class:'vb-ide-editor'},area);
+    const diagnostics=L.h('div',{class:'vb-native-diagnostics',role:'log'});
+    const footer=L.h('div',{class:'vb-ide-status',role:'status',translate:'no'});
+    const entry=L.h('select',{translate:'no','aria-label':L.t('Macro name')});
+    editorPane.append(sourceTitle,cmHost,diagnostics);
+    function setStatus(text){footer.textContent=text||'';}
+    function selected(){return draft.records[draft.selected];}
+    function fresh(){return current()===doc&&api.projectInfo(doc)?.token===draft.token;}
+    function changed(){return JSON.stringify(draft.records)!==JSON.stringify(info.modules);}
+    function guard(){
+      if(!fresh()){setStatus(L.t('The document or VBA project has changed. Reload the project before applying changes.'));return false;}
+      return true;
+    }
+    function report(error){setStatus(error?.message||String(error));}
+    function button(text,fn,allowBusy=false){
+      const b=L.h('button',{class:'btn',type:'button',text});
+      b.addEventListener('click',()=>{if(!busy||allowBusy)Promise.resolve().then(fn).catch(report);});
+      bar.appendChild(b);return b;
+    }
+    function refreshButtons(){
+      const canWrite=info.editable&&fresh()&&!busy;
+      for(const b of [add,addClass,addForm,importBtn,importProjectBtn])b.disabled=!canWrite;
+      apply.disabled=!canWrite||!changed();
+      removeBtn.disabled=!canWrite||!api.moduleRemovable(doc,selected());
+      designBtn.disabled=!canWrite||!api.formEditor(doc,selected());
+      designBtn.title=designBtn.disabled?L.t('Select an editable UserForm, or add or import one first.'):L.t('Control Editor');
+      previewBtn.disabled=busy||!fresh()||!api.formPreview(doc,selected());
+      exportBtn.disabled=busy||!['standard','class'].includes(selected()?.kind);
+      compile.disabled=busy||!fresh();
+      runBtn.disabled=busy||!fresh()||!entry.options.length;
+      debugBtn.disabled=runBtn.disabled;
+      for(const b of [continueBtn,intoBtn,overBtn])b.disabled=!paused;
+      stopBtn.disabled=!debug;
+      reload.disabled=busy||current()!==doc;
+      entry.disabled=busy||!fresh();
+      if(cm)cm.setOption('readOnly',!canWrite||!api.moduleEditable(selected()));
+    }
+    function refreshEntries(){
+      const old=entry.value;entry.replaceChildren();
+      for(const name of api.names({macros:draft.records})){
+        const opt=L.h('option',{translate:'no',value:name,text:name});entry.appendChild(opt);
+      }
+      if([...entry.options].some(o=>o.value===old))entry.value=old;
+    }
+    function refreshTree(){
+      tree.replaceChildren();
+      const groups=[['document','Host Objects'],['standard','Modules'],['class','Class Modules'],['form','Forms']];
+      for(const [kind,label] of groups){
+        const items=draft.records.map((m,i)=>({m,i})).filter(x=>x.m.kind===kind);
+        if(!items.length)continue;
+        const group=L.h('div',{class:'vb-native-group'},L.h('strong',{text:label}));
+        for(const {m,i} of items){
+          const b=L.h('button',{class:'vb-native-node'+(i===draft.selected?' active':''),type:'button',translate:'no',text:m.moduleName});
+          b.addEventListener('click',()=>select(i));
+          if(kind==='form')b.addEventListener('dblclick',()=>{if(!designBtn.disabled)designBtn.click();});
+          group.appendChild(b);
+        }
+        tree.appendChild(group);
+      }
+      const refs=L.h('details',{class:'vb-native-group'},L.h('summary',{text:'References'}));
+      for(const r of info.references){
+        if(!r.text&&!r.libid&&!r.relativeLibid)continue;
+        const txt=[r.text,r.libid,r.relativeLibid].filter(Boolean).join(' — ');
+        refs.appendChild(L.h('div',{class:'vb-native-reference',translate:'no',text:txt,title:txt}));
+      }
+      tree.appendChild(refs);
+    }
+    function select(i){
+      draft.selected=i;const m=selected();
+      sourceTitle.textContent=m?m.moduleName:'';
+      painting=true;if(cm){cm.setValue(m?.source||'');cm.clearHistory();}painting=false;
+      currentLine=null;paintBreakpoints();paintPause();
+      refreshTree();refreshEntries();refreshButtons();
+      if(cm)cm.refresh();
+    }
+    function selectProcedure(action){
+      const index=draft.records.findIndex(m=>m.moduleName.toLowerCase()===action.module.toLowerCase());
+      if(index<0)return;
+      select(index);
+      const lines=selected().source.split(/\r\n|\r|\n/);
+      const line=lines.findIndex(text=>new RegExp('\\bSub\\s+'+action.procedure+'\\s*\\(','i').test(text));
+      if(line>=0&&cm){cm.setCursor({line,ch:0});cm.focus();}
+    }
+    function addKind(kind){
+      if(!guard()||!info.editable)return;
+      draft.records.push(api.newModule(doc,draft.records,kind));
+      select(draft.records.length-1);
+    }
+    function diagnosticResult(result,records){
+      diagnostics.replaceChildren();
+      const skipped=draft.records.filter(m=>!records.includes(m)).map(m=>m.moduleName);
+      if(skipped.length)diagnostics.appendChild(L.h('div',{translate:'no',text:L.t('Modules not compiled: {0}',skipped.join(', '))}));
+      if(result.valid)diagnostics.appendChild(L.h('div',{text:'Compilation succeeded.'}));
+      for(const d of result.diagnostics||[]){
+        const b=L.h('button',{class:'vb-native-diagnostic',type:'button',translate:'no',text:d.source+':'+d.line+':'+d.column+' '+d.message});
+        b.addEventListener('click',()=>{
+          const i=draft.records.findIndex(m=>m.moduleName.toLowerCase()===String(d.source).toLowerCase());
+          if(i>=0){select(i);cm.setCursor(Math.max(0,(d.line||1)-1),Math.max(0,(d.column||1)-1));cm.focus();}
+        });
+        diagnostics.appendChild(b);
+      }
+    }
+    function moduleBreakpoints(){
+      const name=selected()?.moduleName;if(!name)return new Set();
+      if(!draft.breakpoints.has(name))draft.breakpoints.set(name,new Set());
+      return draft.breakpoints.get(name);
+    }
+    function paintBreakpoints(){
+      if(!cm)return;
+      cm.clearGutter('vb-ide-bp-gutter');
+      for(const line of moduleBreakpoints())if(line>0&&line<=cm.lineCount()){
+        const dot=L.h('span',{class:'vb-ide-dot'});
+        cm.setGutterMarker(line-1,'vb-ide-bp-gutter',dot);
+      }
+    }
+    function paintPause(){
+      if(!cm)return;
+      if(currentLine!=null)cm.removeLineClass(currentLine,'background','vb-ide-current');
+      currentLine=null;
+      const ins=paused?.instruction;
+      if(ins&&selected()?.moduleName?.toLowerCase()===String(ins.source).toLowerCase()){
+        currentLine=ins.line-1;cm.addLineClass(currentLine,'background','vb-ide-current');
+      }
+    }
+    function resume(mode){
+      if(!paused||!debug)return;
+      if(!fresh()){debug.vm.stop();setStatus(L.t('The document or VBA project has changed. Reload the project before applying changes.'));return;}
+      paused=null;paintPause();refreshButtons();debug.vm.resume(mode);
+    }
+    async function debugProject(){
+      if(!guard()||!entry.value)return;
+      const macro=api.find({macros:draft.records},entry.value),records=api.runtimeRecords(doc,draft.records);
+      if(!macro||!await api.authorize(doc,current)||!guard()||closed)return;
+      const host=await L.vb.session();if(!guard()||closed)return;
+      const begun=await host.debugBegin(null,records);
+      debug={host,vm:begun.vm};
+      try{
+        if(closed){begun.vm.stop();return;}
+        diagnostics.replaceChildren();
+        begun.vm.on('output',ev=>{if(!closed)diagnostics.appendChild(L.h('div',{translate:'no',text:ev.text}));});
+        begun.vm.on('pause',ev=>{
+          if(closed){begun.vm.stop();return;}
+          paused=ev;
+          const ins=ev.instruction||{};
+          const i=draft.records.findIndex(m=>m.moduleName.toLowerCase()===String(ins.source).toLowerCase());
+          if(i>=0){select(i);cm.setCursor(Math.max(0,ins.line-1),0);cm.scrollIntoView(null,60);}
+          const stack=begun.vm.debugStack();
+          const text=stack.map(frame=>frame.module+':'+frame.line+' '+frame.procedure).join(' ← ');
+          diagnostics.appendChild(L.h('div',{translate:'no',text:ev.error?.message||text||String(ins.source)+':'+ins.line}));
+          setStatus(L.t('Paused'));refreshButtons();
+        });
+        for(const [name,lines] of draft.breakpoints){
+          if(!records.some(m=>m.moduleName===name))continue;
+          for(const line of lines)begun.vm.setBreakpoint(name,line);
+        }
+        refreshButtons();
+        await begun.vm.start({breakOnEntry:true,entry:{module:macro.moduleName,procedure:macro.name.split('.').at(-1)}});
+        if(!closed)setStatus(begun.vm.state==='stopped'?L.t('Stopped'):L.t('Macro finished.'));
+      }finally{
+        host.debugEnd();debug=null;paused=null;paintPause();
+      }
+    }
+    async function work(fn){
+      busy=true;refreshButtons();
+      try{await fn();}finally{busy=false;if(!closed)refreshButtons();}
+    }
+    const add=button('Add Module',()=>addKind('standard'));
+    const addClass=button('Add Class Module',()=>addKind('class'));
+    const addForm=button('Add UserForm',()=>addKind('form'));addForm.dataset.formAction='addForm';
+    const removeBtn=button('Remove Module',()=>work(async()=>{
+      const m=selected();if(!guard()||!api.moduleRemovable(doc,m))return;
+      if(await L.ui.msg(L.t('Remove VBA module {0} from this project?',m.moduleName),{icon:'warn',buttons:['Yes','No'],def:1})!==0||!guard()||closed)return;
+      draft.breakpoints.delete(m.moduleName);draft.records.splice(draft.selected,1);
+      select(Math.max(0,Math.min(draft.selected,draft.records.length-1)));
+    }));
+    const importBtn=button('Import Module...',()=>work(async()=>{
+      if(!guard()||!info.editable)return;
+      const files=await L.pickFiles('.bas,.cls',false);if(!files?.length||!guard())return;
+      const source=await api.readModuleFile(doc,files[0]);if(!guard()||closed)return;
+      draft.records.push(api.importModule(doc,draft.records,files[0].name,source));select(draft.records.length-1);
+    }));
+    const importProjectBtn=button('Import Form Project...',()=>work(async()=>{
+      if(!guard()||!info.editable)return;
+      const files=await L.pickFiles('.frm,.frx,.bas,.cls,.vbp,.zip',true);
+      if(!files?.length||!guard())return;
+      const records=await api.importFormProject(doc,draft.records,files);
+      if(!guard()||closed)return;
+      draft.records=records;
+      const index=records.findLastIndex(m=>m.kind==='form');select(index>=0?index:records.length-1);
+      setStatus(L.t('Form project imported. Apply Changes and save the macro-enabled document.'));
+    }));
+    importProjectBtn.dataset.formAction='importForm';
+    const exportBtn=button('Export Module...',()=>work(async()=>{
+      const f=await api.exportModule(doc,selected());await L.saveFile(f.name,new Blob([f.bytes],{type:'application/octet-stream'}));
+    }));
+    const designBtn=button('Control Editor...',()=>work(async()=>{
+      if(!guard())return;
+      const m=selected(),adapter=api.formEditor(doc,m);
+      if(!adapter)return;
+      adapter.renameSource=design=>api.renameUserFormSource(draft.records,m,design);
+      const result=await window.VO.vbForms.editNativeDesign(m,adapter);
+      if(!result||!guard()||closed)return;
+      m.formDesign=result.form;
+      if(result.source!==undefined)m.source=result.source;
+      if(result.event){
+        const pattern=new RegExp('\\bSub\\s+'+result.event+'\\s*\\(','i');
+        if(!pattern.test(m.source))m.source+='\r\nPrivate Sub '+result.event+'('+(result.eventSignature||'')+')\r\n\r\nEnd Sub\r\n';
+        select(draft.selected);
+        const index=m.source.search(pattern),line=m.source.slice(0,index).split(/\r\n|\r|\n/).length-1;
+        cm?.setCursor(line,0);cm?.focus();
+      }else select(draft.selected);
+      refreshButtons();
+    }));
+    const previewBtn=button('Preview Form',()=>work(async()=>{
+      if(!guard())return;
+      const design=api.formPreview(doc,selected());
+      if(design)await window.VO.vbForms.previewNativeForm(design);
+    }));
+    const apply=button('Apply Changes',()=>work(async()=>{
+      if(!guard()||!info.editable)return;
+      if(!await L.macros.applyProject(doc,draft.token,draft.records))return setStatus(L.t('The document or VBA project has changed. Reload the project before applying changes.'));
+      info=api.projectInfo(doc);draft.token=info.token;draft.records=info.modules.map(m=>({...m}));select(draft.selected);
+      setStatus(L.t('VBA project updated in the document. Save the macro-enabled document to write the file.'));
+    }));
+    const compile=button('Compile Project',()=>work(async()=>{
+      if(!guard())return;
+      const records=api.runtimeRecords(doc,draft.records),result=await L.vb.compileDraft(records);
+      if(!closed&&guard())diagnosticResult(result,records);
+    }));
+    const runBtn=button('Run Draft',()=>work(async()=>{
+      if(!guard()||!entry.value)return;
+      const records=api.runtimeRecords(doc,draft.records),name=entry.value;
+      if(!await api.authorize(doc,current)||!guard()||closed)return;
+      await L.vb.runDraft(records,name);setStatus(L.t('Macro finished.'));
+    }));
+    bar.appendChild(entry);
+    const debugBtn=button('Start Debug',()=>work(debugProject));
+    const continueBtn=button('Continue',()=>resume('continue'),true);
+    const intoBtn=button('Step Into',()=>resume('into'),true);
+    const overBtn=button('Step Over',()=>resume('over'),true);
+    const stopBtn=button('Stop Debugging',()=>debug?.vm.stop(),true);
+    const reload=button('Reload',()=>work(async()=>{
+      if(current()!==doc)return;
+      if(changed()&&await L.ui.msg('Discard unapplied VBA source changes?',{icon:'warn',buttons:['Yes','No'],def:1})!==0)return;
+      info=api.projectInfo(doc);draft.token=info.token;draft.records=info.modules.map(m=>({...m}));draft.breakpoints.clear();select(0);
+      setStatus(info.status||'');
+    }));
+    button('Standalone Visual Basic...',open);
+    const body=L.h('div',{class:'vb-native-body'},tree,editorPane);
+    root.append(scope,bar,body,footer);
+    scope.textContent=[L.macros.projectDocumentTitle?.(),L.t('Document VBA Project: {0}',info.name),L.t('Code page: {0}',info.codepage)].filter(Boolean).join(' — ');
+    // Copy the initial records so checking "changed" compares independent
+    // snapshots, not the same mutable array.
+    if(draft.records===info.modules)draft.records=info.modules.map(m=>({...m}));
+    L.ui.dialog({title:'Document VBA Project',body:root,width:960,buttons:[],modeless:true,resizeable:true,
+      windowName:'vb_native_project',restoreWindowSizeAndPosition:1,minWidth:560,minHeight:360,
+      onResize:()=>cm?.refresh(),
+      onOpen:el=>{
+        nativeWindow=el;nativeWindowOwner=doc;el.classList.add('vb-ide-dlg');
+        el.style.height=Math.min(600,window.innerHeight-24)+'px';
+        cm=window.CodeMirror.fromTextArea(area,{mode:'text/x-vb',lineNumbers:true,indentUnit:4,tabSize:4,gutters:[{className:'vb-ide-bp-gutter',style:'width:14px'},'CodeMirror-linenumbers']});
+        cm.on('change',(editor,change)=>{
+          if(painting||!selected())return;
+          // Lines after an edit move with it; drop a breakpoint whose original
+          // statement was among replaced lines rather than attach it elsewhere.
+          const bps=moduleBreakpoints(),delta=change.text.length-1-(change.to.line-change.from.line);
+          if(delta!==0){const lines=[...bps];bps.clear();for(const n of lines){if(n-1<change.from.line)bps.add(n);else if(n-1>change.to.line)bps.add(n+delta);}}
+          selected().source=cm.getValue();paintBreakpoints();refreshEntries();refreshButtons();
+        });
+        cm.on('gutterClick',(editor,line,gutter,event)=>{
+          if(busy||event?.button===2||!api.moduleEditable(selected()))return;
+          if(gutter!=='vb-ide-bp-gutter'&&gutter!=='CodeMirror-linenumbers')return;
+          const bps=moduleBreakpoints(),n=line+1;
+          if(bps.has(n))bps.delete(n);else bps.add(n);paintBreakpoints();
+        });
+        el.addEventListener('keydown',e=>{
+          if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();e.stopPropagation();if(!apply.disabled)apply.click();}
+        },true);
+        select(Math.min(draft.selected,Math.max(0,draft.records.length-1)));
+        nativeWindow.selectProcedure=selectProcedure;
+        if(action?.module)selectProcedure(action);
+        if(action==='addForm')addForm.click();else if(action==='importForm')importProjectBtn.click();
+        setStatus(info.status||(!fresh()?L.t('The document or VBA project has changed. Reload the project before applying changes.'):!info.editable?L.t('This VBA project is read-only.'):''));
+      },
+      onClose:()=>{closed=true;debug?.vm.stop();nativeWindow=null;nativeWindowOwner=null;cm=null;if(!changed()&&![...draft.breakpoints.values()].some(lines=>lines.size))projectDrafts.delete(doc);}
+    });
+  }
+
   function buildBody() {
     const menu = L.h('div', { class: 'vb-ide-menu' },
       menuButton('File', () => [
         { label: '&New Blank Project', enabled: () => phase === 'idle', run: newBlankProject },
         { label: '&Open Project...', enabled: () => phase === 'idle', run: openProject },
+        { label: 'Open Document VBA Project...', enabled: () => phase === 'idle' && !!L.macros?.projectDocument?.(), run: openNativeProject },
         { label: '&Save Project', key: 'Ctrl+S', run: saveProject },
         { label: 'Save Project &As...', run: saveProjectAs },
         '-',
@@ -1689,5 +2009,11 @@
     });
   }
 
-  L.vbIde = { open: open, reportDiagnostics: reportDiagnostics };
+  L.vbIde = { open: () => { const doc=L.macros?.projectDocument?.(); if(doc && L.nativeMacros?.native(doc))openNativeProject();else open(); }, openStandalone: open, openNativeProject, reportDiagnostics: reportDiagnostics };
+  const projectAvailable = () => !!L.macros?.projectDocument?.() && L.macros.canEditProject?.() !== false;
+  for (const [id, label, action] of [
+    ['newUserForm', L.N('New UserForm...'), 'addForm'],
+    ['importFormProject', L.N('Import Form Project...'), 'importForm'],
+    ['openFormProject', L.N('UserForm Project...'), undefined],
+  ]) L.ui.cmd(id, { label, icon: 'macros', enabled: projectAvailable, run: () => openNativeProject(action) });
 })();

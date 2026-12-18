@@ -800,6 +800,8 @@
           if (/hlinksldjump/.test(action)) { const r = partRels[id]; return r ? { slidePath: r.target } : null; }
           const jm = /jump=(\w+)/.exec(action);
           if (jm) return { action: { nextslide: 'next', previousslide: 'prev', firstslide: 'first', lastslide: 'last', lastslideviewed: 'lastViewed', endshow: 'end' }[jm[1]] || 'next' };
+          const macro = /^ppaction:\/\/macro\?name=(.+)$/.exec(action);
+          if (macro) return Object.assign({ macro: macro[1] }, tip ? { tip } : {});
           if (/hlinkfile|program|macro|ole/.test(action)) return null;
           if (id && partRels[id] && partRels[id].external) return Object.assign({ url: partRels[id].target }, tip ? { tip } : {});
           return null;
@@ -1640,8 +1642,9 @@
       const bg = bgOf(cSld, ctx, master.theme);
       if (bg) slide.bg = bg;
       slide.shapes = await shapesFrom(kid(cSld, 'spTree'), ctx, {});
-      /* ActiveX controls are shown by their preview pictures (they are not run here) and kept as frames (frames.js) */
+      /* Keep the original ActiveX site and preview; decode supported Forms controls for Slide Show. */
       const ctrls = kid(cSld, 'controls'), source = original(ctx.partPath);
+      if (ctrls && !L.legacy?.vba?.readEmbeddedControl) await L.legacyImport?.load().catch(() => {});
       if (ctrls) for (const c of kids(ctrls, 'control')) {
         try {
           const pic = kid(c, 'pic');
@@ -1666,6 +1669,10 @@
           if (sh && !Array.isArray(sh)) {
             if (!sh.name) sh.name = at(c, 'name') || 'Control';
             if (source) L.frames.attach([sh], c, c, ctrls, pkg, ctx.partPath);
+            try {
+              const nativeControl=L.legacy?.vba?.readEmbeddedControl(pkg,ctx.partPath,rid(c),at(c,'name')||sh.name);
+              if(nativeControl)sh.activeX=nativeControl;
+            } catch (_) { /* the original payload and preview remain available */ }
             slide.shapes.push(sh);
           }
         } catch (e) { /* skip the control */ }
@@ -1743,7 +1750,7 @@
     L.preserve.seal(pres);
     L.preserve.readSlideLists(pres);
     pres.ooxmlFormat = L.opc.variant(pres.pkg, 'pptx');
-    if (L.macros) L.macros.adopt(pres);
+    if (L.macros) await L.macros.adopt(pres);
     return pres;
   }
 

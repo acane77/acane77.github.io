@@ -83,7 +83,7 @@ Item call Slide
 Name rw
 SlideIndex get
 SlideNumber get
-SlideID gap G-ENGINE get
+SlideID get
 Layout rw
 Shapes get Shapes
 Design rw Design
@@ -144,7 +144,7 @@ ZOrder call ([ZOrderCmd])
 ZOrderPosition get
 Hyperlinks get Hyperlinks
 Chart gap G-ENGINE get
-OLEFormat gap G-ENGINE get
+OLEFormat get OLEFormat
 MediaFormat gap G-ENGINE get
 ActionSettings gap G-ENGINE get
 AnimationSettings gap G-ENGINE get
@@ -351,7 +351,13 @@ Count get
 # Diagram gap G-ENGINE
 # DiagramNode gap G-ENGINE
 # SmartArt gap G-ENGINE
-# OLEFormat gap G-ENGINE
+# OLEFormat
+Object get ActiveXControl
+# ActiveXControl
+Caption rw
+Text rw
+Value rw
+Name get
 # MediaFormat gap G-ENGINE
 # CustomerData gap G-ENGINE
 # NotesPage gap G-ENGINE

@@ -898,24 +898,31 @@
   };
 
   /* ---------- Action Settings ---------- */
-  D.actionSettings = function () {
+  D.actionSettings = async function () {
     const shapes = E().selected();
     if (!shapes.length) { ui.msg('Select an object first.'); return; }
+    const owner = L.pres;
+    if (L.nativeMacros.native(owner)) { try { await L.vb.engine(); } catch (_) { /* retain existing macro action even without the engine */ } }
+    if (L.pres !== owner) return;
     const cur = shapes[0].link;
+    const names = L.nativeMacros.names(owner);
+    if (cur?.macro && !names.includes(cur.macro)) names.push(cur.macro);
     let none = !cur;
-    const opts = [['next', 'Next Slide'], ['prev', 'Previous Slide'], ['first', 'First Slide'], ['last', 'Last Slide'], ['lastViewed', 'Last Slide Viewed'], ['end', 'End Show'], ['slide', 'Slide...'], ['url', L.N('URL...')]];
-    const sel = ui.select(opts, cur ? (cur.slide ? 'slide' : cur.url ? 'url' : cur.action) : 'next', () => sync());
+    const opts = [['next', 'Next Slide'], ['prev', 'Previous Slide'], ['first', 'First Slide'], ['last', 'Last Slide'], ['lastViewed', 'Last Slide Viewed'], ['end', 'End Show'], ['slide', 'Slide...'], ['url', L.N('URL...')], ...(names.length ? [['macro', L.N('Run Macro')]] : [])];
+    const sel = ui.select(opts, cur ? (cur.slide ? 'slide' : cur.url ? 'url' : cur.macro ? 'macro' : cur.action) : 'next', () => sync());
     const slideSel = ui.select(L.pres.slides.map((s, i) => [s.id, `${i + 1}. ${M.slideTitle(s) || L.t('Slide {0}', i + 1)}`]), cur && cur.slide, null, { translate: 'no' });
+    const macroSel = ui.select(names.map(n => [n,n]), cur?.macro || names[0], null, { translate: 'no' });
     const url = h('input', { type: 'text', id: 'as-url', value: (cur && cur.url) || 'https://', style: 'width:240px' });
     const rn = ui.radio('as-k', '&None', none, () => { none = true; sync(); }), rl = ui.radio('as-k', '&Hyperlink to:', !none, () => { none = false; sync(); });
-    const sync = () => { sel.disabled = none; slideSel.hidden = none || sel.value !== 'slide'; url.hidden = none || sel.value !== 'url'; };
+    const sync = () => { sel.disabled = none; slideSel.hidden = none || sel.value !== 'slide'; url.hidden = none || sel.value !== 'url'; macroSel.hidden = none || sel.value !== 'macro'; };
     sync();
-    const body = ui.tabs([{ label: 'Mouse Click', body: h('div', { class: 'col' }, h('b', { text: 'Action on click' }), rn, rl, h('div', { class: 'col', style: 'margin-left:20px' }, sel, slideSel, url)) }]);
+    const body = ui.tabs([{ label: 'Mouse Click', body: h('div', { class: 'col' }, h('b', { text: 'Action on click' }), rn, rl, h('div', { class: 'col', style: 'margin-left:20px' }, sel, slideSel, url, macroSel)) }]);
     ui.dialog({
       title: 'Action Settings', body, width: 360, buttons: [{
         label: 'OK', primary: true, onClick: () => {
+          if (L.pres !== owner) return;
           let link = null;
-          if (!none) link = sel.value === 'slide' ? { slide: slideSel.value } : sel.value === 'url' ? { url: url.value } : { action: sel.value };
+          if (!none) link = sel.value === 'slide' ? { slide: slideSel.value } : sel.value === 'url' ? { url: url.value } : sel.value === 'macro' ? { macro: macroSel.value } : { action: sel.value };
           E().commit('Action Settings', () => { for (const s of shapes) { if (link) s.link = link; else delete s.link; } });
         },
       }, { label: 'Cancel' }],
@@ -1032,7 +1039,7 @@
     const base = (L.app.fileName || 'Presentation1').replace(/\.[^.]+$/, '');
     const name = h('input', { type: 'text', id: 'sa-name', value: base, style: 'width:300px' });
     const types = [['pptx', L.N('PowerPoint Presentation (*.pptx)')], ['pptm', L.N('Macro-Enabled Presentation (*.pptm)')], ['ppsx', L.N('PowerPoint Show (*.ppsx)')], ['ppsm', L.N('Macro-Enabled Show (*.ppsm)')], ['potx', L.N('Design Template (*.potx)')], ['potm', L.N('Macro-Enabled Template (*.potm)')], ['pdf', L.N('PDF, one slide per page (*.pdf)')], ['html', L.N('Single File Web Page (*.html)')], ['png', L.N('PNG Graphics Format, current slide (*.png)')], ['txt', L.N('Outline (*.txt)')]];
-    const cur = types.some(([k]) => k === L.app.fileType) ? L.app.fileType : 'pptx';
+    const cur = L.nativeMacros.preferred(L.pres, types.some(([k]) => k === L.app.fileType) ? L.app.fileType : 'pptx', 'pptx');
     const type = ui.select(types, cur);
     const loc = ui.saveLocation();
     const note = loc ? null : h('div', { class: 'tp-note', text: VO.saveDestinationNote(download) });
@@ -1220,9 +1227,7 @@
         title: 'Notice on Macros in Oratrice',
         width: 480,
         body: h('div', {},
-          h('p', { text: 'Macros created by Microsoft PowerPoint are not executed in Oratrice. A VBA project in a .pptm file is kept in the package and is not run.' }),
-          h('p', { text: 'Additionally, macros created in Oratrice cannot be loaded or executed by Microsoft PowerPoint, nor can macros created in PowerPoint be loaded or executed by Oratrice.' }),
-          h('p', { text: 'The purpose of introducing Visual Basic-based macros in Oratrice is to automate presentation editing using existing VB6 code and to provide MCP (Model Context Protocol) capabilities for AI agents, rather than to achieve compatibility with Microsoft PowerPoint\'s .pptm format or VBA projects.' }),
+          h('p', { text: L.t('Native VBA projects are disabled until you explicitly choose to run a macro. Only supported VBA language and document features can run.') }),
           check),
         buttons: [{ label: 'OK', primary: true }],
       }).done;

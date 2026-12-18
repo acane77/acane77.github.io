@@ -72,10 +72,11 @@
       {
         label: '&Insert', items: ['newSlide', 'duplicateSlide', '-', 'insertSlideNumber', 'insertDateTime', 'insertSymbol', 'insertEquation', '-', 'slidesFromFiles', 'slidesFromOutline', '-',
           { label: '&Picture', icon: 'picture', sub: ['insertClipArt', 'insertPicture', 'photoAlbum', '-', { label: '&AutoShapes', icon: 'autoshapes', run: () => openAutoShapes() }, 'insertWordArt'] },
-          'insertDiagram', 'textBox', 'insertMedia', 'insertChart', 'insertTable', '-', 'hyperlink'],
+          'insertDiagram', 'textBox', 'insertMedia', 'insertChart', 'insertTable', '-',
+          { label: '&Controls', icon: 'field', sub: ['insertSlideActiveX','editActiveXControl','slideControlEvents','slideControlAction'] }, 'hyperlink'],
       },
-      { label: 'F&ormat', items: ['fontDlg', 'bulletsDlg', { label: '&Alignment', sub: ['alignLeft', 'alignCenter', 'alignRight', 'justify'] }, 'lineSpacing', 'changeCase', 'replaceFonts', '-', 'slideDesign', 'slideLayout', 'background', '-', 'formatObject'] },
-      { label: '&Tools', items: ['spelling', '-', { label: '&Macro', sub: ['macros'] }, '-', 'autocorrectDlg', 'customize', 'optionsDlg'] },
+      { label: 'F&ormat', items: ['fontDlg', 'bulletsDlg', { label: '&Alignment', sub: ['alignLeft', 'alignCenter', 'alignRight', 'justify'] }, 'lineSpacing', 'changeCase', 'replaceFonts', '-', 'slideDesign', 'slideLayout', 'background', '-', 'formatObject', 'editActiveXControl'] },
+      { label: '&Tools', items: ['spelling', '-', { label: '&Macro', sub: ['macros', '-', 'newUserForm', 'importFormProject', 'openFormProject'] }, '-', 'autocorrectDlg', 'customize', 'optionsDlg'] },
       {
         label: 'Sli&de Show', items: () => ['showFromStart', 'setupShow', 'rehearse', '-',
           { label: 'Act&ion Buttons', sub: [{ custom: (close) => shapeGrid(L.geom.MENU['Action Buttons'], close) }] }, 'actionSettings', '-',
@@ -357,6 +358,7 @@
 
   /* ================= presentation lifecycle ================= */
   A.loadPres = function (pres, name, opts) {
+    if(L.pres!==pres)L.nativeMacros?.invalidateProject(L.pres,true);
     if (TE.active()) TE.detach(true);
     L.pres = pres;
     L.hist.clear();
@@ -410,7 +412,7 @@
   A.exit = async function () { if (await confirmDiscard() && window.VO) VO.exit(); };
   A.closePresentation = async function () {
     if (!(await confirmDiscard())) return;
-    if (window.VO && VO.host.kind === 'vscode') { VO.exit(); return; }
+    if (window.VO && VO.host.kind === 'vscode') { L.nativeMacros?.invalidateProject(L.pres,true); VO.exit(); return; }
     A.loadPres(M.newPresentation(Object.assign({ design: 'default' }, A.newSize())), 'Presentation1');
   };
   A.openDialog = async function () {
@@ -472,7 +474,7 @@
     }
   };
   A.save = async function () {
-    if (!A.saved) return A.saveAs();
+    if (!A.saved || L.nativeMacros.preferred(L.pres,A.fileType,'pptx') !== A.fileType) return A.saveAs();
     return A.exportAs(A.fileType || 'pptx', A.fileName, undefined, { browser: true });
   };
   A.saveAs = function (download = false) {
@@ -1126,7 +1128,7 @@ addEventListener('resize',fit);fit();show(0);<\/script></body></html>`], { type:
     if (!shapes.length) return;
     E.commit(L.N('Duplicate'), () => {
       const slide = E.slide();
-      E.sel = M.dupMany(shapes).map((c) => { M.translate(c, 12, 12); slide.shapes.push(c); return c.id; });
+      E.sel = M.dupMany(shapes,slide).map((c) => { M.translate(c, 12, 12); slide.shapes.push(c); return c.id; });
     });
   };
   A.selectAll = function () {
@@ -1888,7 +1890,7 @@ addEventListener('resize',fit);fit();show(0);<\/script></body></html>`], { type:
       if (!slide) return;
       E.commit(L.N('Paste'), () => {
         const ids = [];
-        for (const d of M.dupMany(c.shapes)) {
+        for (const d of M.dupMany(c.shapes,slide)) {
           const clash = slide.shapes.some((x) => Math.abs(x.x - d.x) < 1 && Math.abs(x.y - d.y) < 1);
           if (clash) M.translate(d, 12, 12);
           slide.shapes.push(d);
@@ -2614,8 +2616,8 @@ addEventListener('resize',fit);fit();show(0);<\/script></body></html>`], { type:
         /* an unsaved version: the changes are not saved yet, and a never-saved presentation still needs Save As */
         if (o && o.draft) { L.hist.dirty = true; A.saved = !!o.saved; A.fileName = o.name.replace(/\.(pptx|ppsx|potx|pptm|ppsm|potm)$/i, ''); A.updateTitle(); A.status('Recovered the unsaved changes. Save the presentation to keep them.'); ui.refresh(); }
       },
-      snapshot: (p) => L.pptx.write(p, { format: L.opc.formats[A.fileType] ? A.fileType : p.ooxmlFormat || 'pptx' }),
-      docInfo: () => ({ name: A.fileName + '.' + (A.fileType || L.pres.ooxmlFormat || 'pptx'), lossState: L.opc.lossState(L.pres) }),
+      snapshot: (p) => L.pptx.write(p, { format: L.nativeMacros.preferred(p,L.opc.formats[A.fileType] ? A.fileType : p.ooxmlFormat || 'pptx','pptx') }),
+      docInfo: () => ({ name: A.fileName + '.' + (A.fileType || L.pres.ooxmlFormat || 'pptx'), draftName: A.fileName + '.' + L.nativeMacros.preferred(L.pres,A.fileType || 'pptx','pptx'), lossState: L.opc.lossState(L.pres) }),
       isDirty: (p) => p === L.pres && !!L.hist.dirty,
       autoCommit: () => !!L.opc.formats[A.fileType],
       didAutoSave(p, name) { L.hist.dirty = false; A.status(L.t('Saved {0}', name)); },

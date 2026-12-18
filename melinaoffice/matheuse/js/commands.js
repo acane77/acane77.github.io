@@ -161,6 +161,44 @@
   cmd('conditionalFormat', { label: 'Conditional Formatting', icon: 'condFormat', run: openStyles('conditionalMenu') });
   cmd('styleDlg', { label: 'Cell Styles', icon: 'stylesPane', run: openStyles('cellMenu') });
   cmd('formatObject', { label: 'Selected &Object...', enabled: () => !!G().selectedObject(), run: run(() => L.drawing.format(G().selectedObject())) });
+  cmd('assignControlMacro', { label: 'Assign Macro...', icon: 'macros',
+    enabled: () => L.sheetObjects.canAssignControlMacro(sh(), G().selectedObject()),
+    run: run(() => L.drawing.assignControlMacro(G().selectedObject())),
+  });
+  cmd('sheetControlProperties', { label: 'Control Properties...', icon: 'options',
+    enabled: () => L.sheetObjects.canEditActiveX(sh(), G().selectedObject())||L.sheetObjects.canBindControl(sh(),G().selectedObject()),
+    run: run(() => L.drawing.controlProperties(G().selectedObject())),
+  });
+  cmd('sheetControlDesignMode',{label:'Design Mode',icon:'options',enabled:()=>!!sh()&&!sh().protection,
+    checked:()=>VO.vbForms.designMode(sh()),run:()=>{
+      VO.vbForms.toggleDesignMode(sh());G().syncObjects();L.ui.refresh();
+    }});
+  cmd('sheetActiveXEvents',{label:'Control Events...',icon:'macros',
+    enabled:()=>!!G().selectedObject()?.activeX&&!sh()?.protection,
+    run:()=>{
+      const sheet=sh(),d=G().selectedObject();
+      return L.nativeMacros.controlEvents(sheet.wb,sheet,d.activeX,()=>sh()===sheet&&sheet.drawings.includes(d)?sheet.wb:null);
+    }});
+  L.worksheetFormCommands=[];
+  cmd('insertSheetActiveX',{label:'Insert ActiveX Control...',icon:'field',
+    enabled:()=>!!sh()&&!sh().protection&&!sh().extra.vml?.unparsed,run:()=>{
+      const sheet=sh();
+      return VO.vbForms.chooseEmbedded(type=>{
+        if(sh()!==sheet||sheet.protection)return false;
+        L.drawing.startTool('rect',{type,activeX:true});
+      });
+    }});
+  for(const [id,type,label] of [
+    ['insertFormButton','button','Button (Form Control)'],['insertFormCheckbox','checkbox','Check Box (Form Control)'],
+    ['insertFormOption','option','Option Button (Form Control)'],['insertFormGroup','group','Group Box (Form Control)'],
+    ['insertFormDropdown','dropdown','Combo Box (Form Control)'],['insertFormListbox','list','List Box (Form Control)'],
+    ['insertFormScrollbar','scroll','Scroll Bar (Form Control)'],['insertFormSpin','spin','Spin Button (Form Control)'],
+    ['insertFormLabel','label','Label (Form Control)'],
+  ]){
+    L.worksheetFormCommands.push(id);
+    cmd(id,{label:L.N(label),icon:'field',enabled:()=>!!sh()&&!sh().protection&&!sh().extra.vml?.unparsed,
+      run:run(()=>L.drawing.startTool('rect',{type,label:L.t(label.replace(' (Form Control)',''))}))});
+  }
 
   /* formatting toolbar */
   cmd('bold', { label: '&Bold', icon: 'bold', key: 'Ctrl+B', checked: () => !!(act().font && act().font.b), run: run(() => { if (guard('formatCells')) return; O.toggleFont(sh(), rgs(), 'b', act()); }) });

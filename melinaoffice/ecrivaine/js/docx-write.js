@@ -426,6 +426,16 @@
   }
   function itemContentXML(it, p, ctx, del, afterCR) {
     const r = it.rPr || {};
+    if(it.keep?.activeX?.created){
+      const model=it.keep.activeX,v=L.legacy.vba,props={...model.properties,...model.edits};
+      const rid=v.writeEmbeddedControl(ctx.writer,ctx.part,'word/activeX',model);
+      const preview=v.writeControlPreview(ctx.writer,ctx.part,'word/media',model);
+      const ids=ctx.writer.ids,kind='vml:_x0000_i';
+      ids.reserve(ctx.part,kind,1024);
+      const shape='_x0000_i'+ids.fresh(ctx.part,kind);
+      return runWrap(r,'<w:object w:dxaOrig="'+props.Width+'" w:dyaOrig="'+props.Height+'"><v:rect id="'+shape+'" style="width:'+props.Width/20+
+        'pt;height:'+props.Height/20+'pt" stroked="f"><v:imagedata r:id="'+preview+'" o:title=""/></v:rect><w:control r:id="'+rid+'" w:name="'+X(model.name)+'" w:shapeid="'+shape+'"/></w:object>',ctx);
+    }
     const original = L.preserve.objectXML(it, 'opaque', ctx);
     if (original != null) return original ? runWrap(r, original, ctx) : '';
     switch (it.t) {
@@ -455,7 +465,11 @@
           if (f.status) inner += `<w:statusText w:type="text" w:val="${X(f.status)}"/>`;
           if (f.type === 'checkbox') inner += `<w:checkBox>${f.size ? `<w:size w:val="${hp(f.size)}"/>` : '<w:sizeAuto/>'}<w:default w:val="${f.def ? 1 : 0}"/>${f.checked !== f.def ? `<w:checked w:val="${f.checked ? 1 : 0}"/>` : ''}</w:checkBox>`;
           else if (f.type === 'text') inner += `<w:textInput>${f.textType && f.textType !== 'regular' ? `<w:type w:val="${f.textType}"/>` : ''}${f.def ? `<w:default w:val="${X(f.def)}"/>` : ''}${f.maxLength ? `<w:maxLength w:val="${f.maxLength}"/>` : ''}${f.format ? `<w:format w:val="${X(f.format)}"/>` : ''}</w:textInput>`;
-          else if (f.type === 'dropdown') inner += `<w:ddList><w:result w:val="${f.result || 0}"/>${(f.entries || []).map((e) => `<w:listEntry w:val="${X(e)}"/>`).join('')}</w:ddList>`;
+          else if (f.type === 'dropdown') {
+            const result = f.result == null ? '' : `<w:result w:val="${f.result}"/>`;
+            const def = f.def == null ? '' : `<w:default w:val="${f.def}"/>`;
+            inner += `<w:ddList>${result}${def}${(f.entries || []).map(e => `<w:listEntry w:val="${X(e)}"/>`).join('')}</w:ddList>`;
+          }
           ff = `<w:ffData>${inner}</w:ffData>`;
         }
         const begin = runWrap(r, `<w:fldChar w:fldCharType="begin"${it.lock ? ' w:fldLock="1"' : ''}${it.dirty ? ' w:dirty="1"' : ''}>${ff}${ff ? '</w:fldChar>' : '</w:fldChar>'}`.replace('></w:fldChar>', ff ? '></w:fldChar>' : '/>'), ctx);
@@ -1168,7 +1182,9 @@
   /* ================= package ================= */
   W.write = async function (doc, opts) {
     opts = opts || {};
+    await L.fields?.flushContentControlStoreUpdates?.(doc);
     const K = L.opc, format = K.format(doc, opts.format || (opts.template ? 'dotx' : null), 'docx');
+    L.nativeMacros?.prepare(doc, "word/document.xml", format);
     const pack = L.preserve.begin(doc, format);
     const files = [];
     const add = (name, data) => files.push({ name, data });
@@ -1449,7 +1465,7 @@
     const types = new Map(overrides);
     for (const file of files) pack.put(file.name, file.data, types.get(file.name) || defaults.get(file.name.split('.').pop()));
     L.preserve.writeBindings(doc, pack.writer);
-    if (L.macros) L.macros.finish(doc, pack);
+    if (L.macros) await L.macros.finish(doc, pack, format);
     L.bibliography?.write(doc, pack);
     const result = pack.finish();
     const blob = await L.zip.write(result.files, format.mime); blob.dropped = result.dropped;

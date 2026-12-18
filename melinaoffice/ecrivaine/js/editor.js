@@ -468,7 +468,7 @@
   /* ---------- editing primitives ---------- */
   /** run fn inside a transaction; fn returns the new caret position or selection */
   E.edit = function (label, fn, opts) {
-    if (E.guard()) return false;
+    if (E.guard(opts?.formValue)) return false;
     let res;
     const committed = D.tx(label, () => {
       res = fn();
@@ -478,11 +478,11 @@
     return committed !== false;
   };
   /** refuse edits in protected documents */
-  E.guard = function () {
+  E.guard = function (formValue) {
     if (E.readOnly) { L.ui.toast('This document is read-only.'); return true; }
     const pr = doc().settings.protect;
     if (pr && pr.on) {
-      if (pr.kind === 'readOnly' || pr.kind === 'forms') { L.ui.toast('This modification is not allowed because the selection is locked.'); return true; }
+      if (pr.kind === 'readOnly' || (pr.kind === 'forms' && !formValue)) { L.ui.toast('This modification is not allowed because the selection is locked.'); return true; }
       if (pr.kind === 'comments' && E.story().kind !== 'cmt') { L.ui.toast('Only comments can be added to this protected document.'); return true; }
     }
     return false;
@@ -904,6 +904,14 @@
     document.addEventListener('selectionchange', E.onSelectionChange);
     root.addEventListener('beforeinput', onBeforeInput);
     root.addEventListener('keydown', onKeyDown);
+    root.addEventListener('keyup',e=>{
+      if(!e.target.closest?.('.native-control-slot')&&L.nativeMacros.modules(D.doc).length&&['Tab','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End','PageUp','PageDown'].includes(e.key)){
+        const pos=E.sel&&E.collapsed()?E.sel.f:null,control=pos&&L.preserve.controlAt(pos);
+        void Promise.resolve(L.fields.focusContentControl(control?.control.key??null)).then(allow=>{
+          if(allow)L.fields.focusFormField(pos?L.fields.at(pos)?.fid||null:null);
+        });
+      }
+    });
     root.addEventListener('compositionstart', onCompStart);
     root.addEventListener('compositionend', onCompEnd);
     root.addEventListener('paste', onPaste);
@@ -1063,6 +1071,7 @@
     return dir < 0 ? r.top < mid : r.top >= mid;
   }
   function onKeyDown(e) {
+    if (e.target.closest?.('.native-control-slot')) return;
     if (E.composing || e.isComposing) return;
     if (L.ui.menuOpen() || L.ui.dialogOpen()) return;
     const k = e.key;
@@ -1355,9 +1364,14 @@
   function onMouseDown(e) {
     if (e.button !== 0 && e.button !== 2) return;
     const t = e.target;
+    if (t.closest?.('.native-control-slot')) return;
     /* the part of the page not being edited (the body while a header is, a header while the body is) takes no
        caret; a double-click there switches (onDblClick) */
     if (offLimits(t)) { e.preventDefault(); return; }
+    if (e.button === 0 && L.fields.formInteraction() && t.closest?.('.ffcb[data-ffid], .ffarrow, .ffempty')) {
+      e.preventDefault();
+      return;
+    }
     /* an equation is one character: the press selects it whole and never puts the caret in the MathML */
     const mathEl = t.closest && t.closest('.math');
     if (mathEl && mathEl.closest('.p')) {
@@ -1451,12 +1465,54 @@
     put(line);
     L.ui.drag(e, { threshold: 0, move(ev) { const cur = lineAt(ev.clientY); if (cur) put(cur); }, up() { setTimeout(selDone, 0); } });
   }
-  function onClick(e) {
+  // A checkbox click waits briefly for the second click, so opening its
+  // properties neither changes the checkbox nor replaces its DOM target.
+  let pendingFormClick = null;
+  function cancelFormClick() {
+    if (pendingFormClick) clearTimeout(pendingFormClick.timer);
+    pendingFormClick = null;
+  }
+  async function onClick(e) {
     const t = e.target;
+    const ff = t.closest && t.closest('[data-ffid]');
+    if(!t.closest?.('.native-control-slot')){
+      const owner=D.doc,tagged=t.closest?.('[data-content-control]');
+      if(!tagged&&owner?.keep?.controls)E.syncSel();
+      const fromCaret=!tagged&&owner?.keep?.controls&&E.sel&&E.collapsed()?L.preserve.controlAt(E.sel.f):null;
+      const focus=L.fields.focusContentControl(tagged?+tagged.dataset.contentControl:fromCaret?.control.key??null);
+      if(focus!==true){e.preventDefault();if(!await focus||D.doc!==owner)return;}
+      L.fields.focusFormField(ff&&!offLimits(t)?ff.dataset.ffid:null);
+    }
+    if (ff && L.fields.formInteraction() && !offLimits(t)) {
+      if (ff.classList.contains('ffarrow')) {
+        e.preventDefault();
+        if (e.detail <= 1) L.fields.chooseFormItem(ff.dataset.ffid, ff.getBoundingClientRect());
+        return;
+      }
+      if (ff.classList.contains('ffcb')) {
+        e.preventDefault();
+        // A second click cancels the pending toggle, then dblclick opens properties.
+        if (e.detail > 1) { cancelFormClick(); return; }
+        if (pendingFormClick) { clearTimeout(pendingFormClick.timer); pendingFormClick.run(); }
+        const owner = D.doc, fid = ff.dataset.ffid;
+        const original = D.fields(owner).find(f => f.it.fid === fid)?.it;
+        const run = () => {
+          pendingFormClick = null;
+          if (D.doc !== owner || !L.fields.formInteraction() || offLimits(ff)) return;
+          const f = D.fields(owner).find(x => x.it.fid === fid && x.it === original);
+          if (f && !f.it.ff.disabled && !f.it.lock) E.edit('Check Box', () => {
+            D.touch(f.p); f.it.ff = { ...f.it.ff, checked: !f.it.ff.checked }; return E.sel;
+          }, { formValue: true });
+        };
+        if (L.fields.formFillOnly()) run();
+        else pendingFormClick = { run, timer: setTimeout(run, 450) };
+        return;
+      }
+    }
     const control = t.closest && t.closest('[data-control]');
-    if (control && !E.readOnly) {
+    if (control && L.fields.formInteraction()) {
       const record = L.preserve.controls(D.doc).records.get(+control.dataset.control);
-      if (record) { e.preventDefault(); L.preserve.controlDialog(record); return; }
+      if (L.preserve.canSetControlValue(record)) { e.preventDefault(); L.preserve.controlDialog(record); return; }
     }
     const ln = t.closest && t.closest('[data-link]');
     if (ln && (e.ctrlKey || e.metaKey || LY.view === 'reading' || E.readOnly)) {
@@ -1468,15 +1524,18 @@
     }
     const nr = t.closest && t.closest('.nref');
     if (nr && L.app && L.app.gotoNote && e.detail === 2) L.app.gotoNote(nr.dataset.note);
-    /* a check box (task lists, form fields) ticks on click */
-    const cb = t.closest && t.closest('.ffcb');
-    if (cb && !E.readOnly) {
-      const f = D.fields(D.doc).find((x) => x.it.fid === cb.dataset.fid && x.it.ff);
-      if (f) E.edit('Check Box', () => { D.touch(f.p); f.it.ff = Object.assign({}, f.it.ff, { checked: !f.it.ff.checked }); return E.sel; });
-    }
   }
   function onDblClick(e) {
     const t = e.target;
+    if (t.closest?.('.native-control-slot')) return;
+    const ff = t.closest && t.closest('[data-ffid]');
+    if (ff && L.fields.formInteraction() && !offLimits(t)) {
+      cancelFormClick();
+      e.preventDefault();
+      if (L.fields.formFillOnly()) L.fields.fillFormText(ff.dataset.ffid);
+      else L.fields.controlEditor(ff.dataset.ffid);
+      return;
+    }
     if (t.closest && t.closest('.math')) { e.preventDefault(); if (L.dlg && L.dlg.editEquation) L.dlg.editEquation(); return; }
     const hf = t.closest && t.closest('.pg-hdr, .pg-ftr');
     if (hf && !LY.hfEdit && L.app && L.app.editHeaderFooter) { e.preventDefault(); L.app.editHeaderFooter(hf.dataset.kind, +hf.closest('.pg').dataset.pg, e); return; }

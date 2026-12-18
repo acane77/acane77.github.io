@@ -1137,7 +1137,11 @@
   O.moveBlock = moveBlock;
 
   /* ------------------------------------------------------------ sheets */
+  O.checkVbaSheetEdit = function (wb) {
+    if(L.nativeMacros?.imported(wb))throw new Error(L.t('Adding, copying, or deleting sheets in an imported VBA project is not supported yet.'));
+  };
   O.addSheet = function (wb, name, at) {
+    O.checkVbaSheetEdit(wb);
     let sh;
     O.tx(wb, 'Insert Worksheet', () => {
       sh = wb.addSheet(name || wb.nextSheetName(), at);
@@ -1153,6 +1157,7 @@
     for (const n of wb.names) if (n.scope != null && n.scope >= idx && !(except && wb.sheets[n.scope] === except && d > 0 && n.scope === idx)) n.scope += d;
   }
   O.deleteSheet = function (wb, sh) {
+    O.checkVbaSheetEdit(wb);
     if (wb.sheets.filter((s) => s.state === 'visible').length <= 1 && sh.state === 'visible') throw Object.assign(new Error('A workbook must contain at least one visible worksheet.'), { code: 'lastsheet' });
     O.tx(wb, 'Delete Sheet', () => {
       const idx = wb.sheets.indexOf(sh);
@@ -1229,6 +1234,7 @@
   };
   /** copy a sheet (Move or Copy… with "Create a copy") */
   O.copySheet = function (wb, sh, to, name) {
+    O.checkVbaSheetEdit(wb);
     let copy;
     O.tx(wb, 'Copy Sheet', () => {
       const oldNames = wb.names.map(n => ({ ...n })), oldOrder = wb.sheets.slice();

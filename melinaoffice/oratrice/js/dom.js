@@ -1030,7 +1030,25 @@
         return hyperlinksOf(shape, () => shNow().tx, () => whole(shNow().tx));
       },
     });
-    denyGet(shape, ['Chart', 'OLEFormat', 'MediaFormat', 'ActionSettings', 'AnimationSettings', 'Nodes', 'Tags'], 'G-ENGINE');
+    if(shNow().activeX)Object.defineProperty(shape,'OLEFormat',{enumerable:true,get(){
+      const cur=shNow(),site=dom.projectControls(slideNow()).find(c=>c.identity===cur.id);
+      if(!site)gap('G-ENGINE','OLEFormat');
+      const format=stamp({},()=>shape);
+      const control=stamp({},()=>format);
+      for(const name of ['Caption','Text','Value','Name']){
+        Object.defineProperty(control,name,{enumerable:true,get(){
+          const current=site.read(),key=name==='Value'&&['TextBox','ComboBox','ListBox'].includes(current.type)?'Text':name;
+          return key==='Name'?current.name:current.edits?.[key]??current.properties[key];
+        },...(name==='Name'?{}:{set(value){
+          const current=site.read(),key=name==='Value'&&['TextBox','ComboBox','ListBox'].includes(current.type)?'Text':name;
+          if(!site.write(key,typeof current.properties[key]==='number'?Number(value):String(value??'')))gap('G-ENGINE','OLEFormat.Object.'+key);
+        }})});
+      }
+      Object.defineProperty(format,'Object',{enumerable:true,get:()=>control});
+      return format;
+    }});
+    else denyGet(shape,['OLEFormat'],'G-ENGINE');
+    denyGet(shape, ['Chart', 'MediaFormat', 'ActionSettings', 'AnimationSettings', 'Nodes', 'Tags'], 'G-ENGINE');
     return shape;
   }
 
@@ -1242,7 +1260,7 @@
       enumerable: true,
       get() { return pres().slides.indexOf(slide) + (pres().firstNum || 1); },
     });
-    Object.defineProperty(obj, 'SlideID', { enumerable: true, get() { gap('G-ENGINE', 'SlideID'); } });
+    Object.defineProperty(obj, 'SlideID', { enumerable: true, get() { return M.nativeSlideIds(pres()).get(slide); } });
     Object.defineProperty(obj, 'Layout', {
       enumerable: true,
       get() { return LAYOUT_CODE[slide.layout] || 32; },
@@ -1781,6 +1799,7 @@
     doc.Close = function () {
       const i = wraps.indexOf(wrap);
       if (i < 0) return;
+      L.nativeMacros?.invalidateProject(wrap.pres,true);
       wraps.splice(i, 1);
       delete wrap.api;
       if (wrap.pres === L.pres) {
@@ -1996,6 +2015,51 @@
   Object.defineProperty(Application, 'SlideShowWindows', { enumerable: true, get() { return makeShowWindows(Application); } });
 
   dom.Application = Application;
+  dom.projectObjects=function(owner){
+    if(!owner?.slides)return [];
+    const ids=M.nativeSlideIds(owner),objects=[];
+    for(const [slide,id] of ids){
+      const name='Slide'+(id-255),module=owner.macros?.find(m=>m.moduleName?.toLowerCase()===name.toLowerCase());
+      if(module&&(module.kind!=='document'||!/\{91493445-5A91-11CF-8700-00AA0060263B\}/i.test(module.source)))continue;
+      if(!module&&!dom.projectControls(slide).length)continue;
+      objects.push({name,type:'Slide',placement:slide,object:L.pres===owner?makeSlide(Application.ActivePresentation,slide,owner.slides.indexOf(slide)):null});
+    }
+    return objects;
+  };
+  dom.freezeProjectBindings=(owner,records)=>{
+    if(records.some(m=>m.kind==='document'&&/^Slide\d+$/i.test(m.moduleName)))M.freezeNativeSlideIds(owner);
+  };
+  dom.projectControls=function(slide){
+    if(!slide?.shapes)return [];
+    const controls=[];
+    M.walk(slide.shapes,shape=>{
+      if(!shape.activeX)return true;
+      const control=shape.activeX;
+      controls.push({name:control.name,identity:shape.id,
+        read:()=>{
+          const current=M.shapeById(slide,shape.id)?.activeX;
+          if(!current)return null;
+          const transient=L.show?.controlState?.(slide,shape);
+          return transient?{...current,edits:{...current.edits,...transient}}:current;
+        },
+        write(key,value){
+          const current=M.shapeById(slide,shape.id)?.activeX;
+          if(!current?.fields.includes(key)||!L.pres?.slides.includes(slide))return false;
+          if(key==='Value'&&['CheckBox','OptionButton','ToggleButton'].includes(current.type)&&Number(value)===-1)value=1;
+          if(L.show?.active)return L.show.setControlProperty(slide,shape,key,value);
+          const edits={...current.edits,[key]:value},record=shape.keep?.frame,v=L.legacy.vba;
+          if(current.created)v.validateEmbeddedControl(current,edits);
+          else if(record)v.patchEmbeddedControl(L.opc.package(record.fragment.source),record.fragment.part,current.relId,current.name,edits);
+          else return false;
+          const peers=L.frames.prepareOptionPeers(slide,shape,edits);
+          edit('Change Form Control',()=>{shape.activeX={...current,edits};L.frames.applyOptionPeers(peers);});
+          return true;
+        },
+      });
+      return true;
+    });
+    return controls;
+  };
   dom.gap = gap;
   dom.reset = function () {
     wraps = [];

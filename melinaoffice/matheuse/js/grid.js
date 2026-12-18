@@ -1087,7 +1087,7 @@
     const seen = new Set();
     const clip = { x: fr.hdrW, y: fr.hdrH, w: G.view().w - fr.hdrW, h: G.view().h - fr.hdrH };
     for (const d of sh.drawings) {
-      if (d.hidden) continue;
+      if (d.hidden && !L.sheetObjects.showControl(d)) continue;
       const rc = G.anchorRect(sh, d.anchor);
       if (!rc) continue;
       let el = objEls.get(d);
