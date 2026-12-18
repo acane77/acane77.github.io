@@ -84,8 +84,8 @@
         { label: 'Macros', items: [{ cmd: 'macros', size: 'large', label: 'Macros' }, { cmd: 'vbIde', size: 'large', label: 'Visual Basic' }, { cmd: 'runForm', size: 'large', label: 'Run Form' }] },
       ] },
       { id: 'developer', label: 'Developer', groups: [
-        { label: 'Code', items: ['vbIde', 'macros', 'newUserForm', 'importFormProject', 'openFormProject'] },
-        { label: 'Controls', items: [{drop:'Insert',icon:'field',menu:open([...L.worksheetFormCommands,'insertSheetActiveX'])},'sheetControlDesignMode','sheetControlProperties','sheetActiveXEvents','assignControlMacro'] },
+        { label: 'Code', items: ['vbIde', 'macros', 'newUserForm', 'importFormProject', 'openFormProject'].map(cmd => ({ cmd, size: 'large' })) },
+        { label: 'Controls', items: [{drop:'Insert',icon:'field',size:'large',menu:open([...L.worksheetFormCommands,'insertSheetActiveX'])},{ cmd: 'sheetControlDesignMode', size: 'large' },{ cmd: 'sheetControlProperties', size: 'large' },{ cmd: 'sheetActiveXEvents', size: 'large' },{ cmd: 'assignControlMacro', size: 'large' }] },
       ] },
     ],
     contextual: [

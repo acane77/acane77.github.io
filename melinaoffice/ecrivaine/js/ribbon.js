@@ -83,12 +83,12 @@
         { label: 'Macros', items: [{ cmd: 'macros', size: 'large', label: 'Macros' }, { cmd: 'vbIde', size: 'large', label: 'Visual Basic' }, { cmd: 'runForm', size: 'large', label: 'Run Form' }] },
       ] },
       { id: 'developer', label: 'Developer', groups: [
-        { label: 'Code', items: ['vbIde', 'macros', 'newUserForm', 'importFormProject', 'openFormProject'] },
+        { label: 'Code', items: ['vbIde', 'macros', 'newUserForm', 'importFormProject', 'openFormProject'].map(cmd => ({ cmd, size: 'large' })) },
         { label: 'Controls', items: [
-          { drop: 'Content Controls', icon: 'field', menu: open(['insertContentText','insertContentCheck','insertContentDate','insertContentList','insertContentCombo','wordContentControlProperties','wordContentControlEvents','wordRemoveContentControl']) },
-          'insertWordActiveX', 'wordControlDesignMode', 'wordActiveXProperties', 'wordActiveXEvents',
-          { drop: 'Legacy Tools', icon: 'field', menu: open(['insertFormText', 'insertFormCheck', 'insertFormList']) },
-          'editFormControl',
+          { drop: 'Content Controls', icon: 'field', size: 'large', menu: open(['insertContentText','insertContentCheck','insertContentDate','insertContentList','insertContentCombo','wordContentControlProperties','wordContentControlEvents','wordRemoveContentControl']) },
+          { cmd: 'insertWordActiveX', size: 'large' }, { cmd: 'wordControlDesignMode', size: 'large' }, { cmd: 'wordActiveXProperties', size: 'large' }, { cmd: 'wordActiveXEvents', size: 'large' },
+          { drop: 'Legacy Tools', icon: 'field', size: 'large', menu: open(['insertFormText', 'insertFormCheck', 'insertFormList']) },
+          { cmd: 'editFormControl', size: 'large' },
         ] },
       ] },
     ],

@@ -37,6 +37,8 @@
   let intoBtn = null;
   let overBtn = null;
   let stopBtn = null;
+  let standaloneFileButtons = [];
+  let standaloneShowRibbon = null;
   let phase = 'idle';
   let pauseReason = '';
   let statusEl = null;
@@ -104,6 +106,7 @@
   }
 
   function setPhase(next) {
+    const previous = phase;
     phase = next;
     if (next !== 'paused') pauseReason = '';
     const idle = next === 'idle';
@@ -114,6 +117,10 @@
     if (intoBtn) intoBtn.disabled = !paused;
     if (overBtn) overBtn.disabled = !paused;
     if (stopBtn) stopBtn.disabled = idle;
+    for (const button of [startBtn,runBtn,contBtn,intoBtn,overBtn,stopBtn])
+      if(button)button.classList.toggle('dis',button.disabled);
+    refreshStandaloneFiles();
+    if (next !== previous && !idle) standaloneShowRibbon?.(1);
     if (next !== 'paused' && listTarget && listTarget.kind === 'input') closeList();
     paintStatus();
   }
@@ -850,13 +857,46 @@
     paintWatches();
   }
 
-  function menuButton(label, items) {
-    const button = L.h('button', { class: 'vb-ide-menu-btn', type: 'button', text: label });
-    button.addEventListener('click', () => {
-      const rect = button.getBoundingClientRect();
-      L.ui.openMenu(items, { left: rect.left, bottom: rect.bottom });
-    });
+  // Both IDE windows use the same local ribbon, independent of the app ribbon.
+  function ribbonCommand(label, icon, run, tip = label) {
+    const button=L.h('button',{class:'tb-btn rb-large with-label',type:'button','aria-label':label,'data-tip':tip,html:L.icons.get(icon,32)},L.h('span',{class:'tb-lbl',text:label}));
+    button.addEventListener('pointerdown',e=>e.preventDefault());
+    button.addEventListener('click',run);
     return button;
+  }
+
+  function refreshStandaloneFiles() {
+    for(const [button,enabled] of standaloneFileButtons){
+      button.disabled=!enabled();
+      button.classList.toggle('dis',button.disabled);
+    }
+  }
+
+  function ribbonGroup(label,...buttons) {
+    return L.h('div',{class:'rb-group',role:'group','aria-label':label},
+      L.h('div',{class:'rb-body'},...buttons),L.h('div',{class:'rb-label',text:label}));
+  }
+
+  function ideRibbon(pages,onChange) {
+    const bar=L.h('div',{class:'ribbon vb-native-ribbon'});
+    const tabs=L.h('div',{class:'rb-tabs',role:'tablist'});
+    const panel=L.h('div',{class:'rb-panel'});
+    const tabButtons=pages.map(([label],i)=>L.h('button',{class:'rb-tab',role:'tab',type:'button',text:label,onclick:()=>show(i)}));
+    const pagePanels=pages.map(([,groups])=>L.h('div',{class:'rb-groups',role:'tabpanel'},...groups));
+    function show(index) {
+      for(let i=0;i<tabButtons.length;i++){
+        tabButtons[i].classList.toggle('on',i===index);
+        tabButtons[i].setAttribute('aria-selected',String(i===index));
+        pagePanels[i].setAttribute('aria-hidden',String(i!==index));
+        pagePanels[i].inert=i!==index;
+      }
+      onChange?.();
+    }
+    panel.append(...pagePanels);
+    tabs.append(...tabButtons);
+    bar.append(L.h('div',{class:'rb-bar'},tabs),panel);
+    show(0);
+    return {bar,show};
   }
 
   function showPage(pages, buttons, name) {
@@ -901,7 +941,7 @@
     if(nativeWindow?.isConnected){
       if(nativeWindowOwner===doc){
         nativeWindow.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));
-        if(action==='addForm'||action==='importForm')nativeWindow.querySelector('[data-form-action='+action+']')?.click();
+        if(action==='addForm'||action==='importForm'){nativeWindow.showProjectRibbon?.(action==='addForm'?1:0);nativeWindow.querySelector('[data-form-action='+action+']')?.click();}
         else if(action?.module)nativeWindow.selectProcedure?.(action);
         return;
       }
@@ -913,8 +953,7 @@
     let cm=null,busy=false,painting=false,closed=false,debug=null,paused=null,currentLine=null;
     draft.breakpoints ||= new Map();
     const root=L.h('div',{class:'vb-ide vb-native-project'});
-    const bar=L.h('div',{class:'vb-ide-bar'});
-    const scope=L.h('div',{class:'vb-ide-status',translate:'no'});
+    const projectTitle=()=>[L.macros.projectDocumentTitle?.(),L.t('Document VBA Project: {0}',info.name),L.t('Code page: {0}',info.codepage)].filter(Boolean).join(' — ');
     const tree=L.h('div',{class:'vb-native-tree'});
     const editorPane=L.h('div',{class:'vb-native-source'});
     const sourceTitle=L.h('div',{class:'vb-ide-status',translate:'no'});
@@ -932,11 +971,9 @@
       if(!fresh()){setStatus(L.t('The document or VBA project has changed. Reload the project before applying changes.'));return false;}
       return true;
     }
-    function report(error){setStatus(error?.message||String(error));}
-    function button(text,fn,allowBusy=false){
-      const b=L.h('button',{class:'btn',type:'button',text});
-      b.addEventListener('click',()=>{if(!busy||allowBusy)Promise.resolve().then(fn).catch(report);});
-      bar.appendChild(b);return b;
+    function report(error){setStatus(L.t(error?.message||String(error)));}
+    function button(text,icon,fn,allowBusy=false){
+      return ribbonCommand(text,icon,()=>{if(!busy||allowBusy)Promise.resolve().then(fn).catch(report);});
     }
     function refreshButtons(){
       const canWrite=info.editable&&fresh()&&!busy;
@@ -954,6 +991,11 @@
       stopBtn.disabled=!debug;
       reload.disabled=busy||current()!==doc;
       entry.disabled=busy||!fresh();
+      for(const b of bar.querySelectorAll('.tb-btn'))b.classList.toggle('dis',b.disabled);
+      if(nativeWindowOwner===doc&&nativeWindow){
+        const title=projectTitle(),caption=nativeWindow.querySelector('.dlg-ttl');
+        if(caption){caption.textContent=title;caption.title=title;nativeWindow.setAttribute('aria-label',title);}
+      }
       if(cm)cm.setOption('readOnly',!canWrite||!api.moduleEditable(selected()));
     }
     function refreshEntries(){
@@ -965,14 +1007,14 @@
     }
     function refreshTree(){
       tree.replaceChildren();
-      const groups=[['document','Host Objects'],['standard','Modules'],['class','Class Modules'],['form','Forms']];
+      const groups=[['document',L.N('Host Objects')],['standard',L.N('Modules')],['class',L.N('Class Modules')],['form',L.N('Forms')]];
       for(const [kind,label] of groups){
         const items=draft.records.map((m,i)=>({m,i})).filter(x=>x.m.kind===kind);
         if(!items.length)continue;
         const group=L.h('div',{class:'vb-native-group'},L.h('strong',{text:label}));
         for(const {m,i} of items){
           const b=L.h('button',{class:'vb-native-node'+(i===draft.selected?' active':''),type:'button',translate:'no',text:m.moduleName});
-          b.addEventListener('click',()=>select(i));
+          b.addEventListener('click',()=>{select(i);if(kind==='form')showRibbon(1);});
           if(kind==='form')b.addEventListener('dblclick',()=>{if(!designBtn.disabled)designBtn.click();});
           group.appendChild(b);
         }
@@ -1085,22 +1127,22 @@
       busy=true;refreshButtons();
       try{await fn();}finally{busy=false;if(!closed)refreshButtons();}
     }
-    const add=button('Add Module',()=>addKind('standard'));
-    const addClass=button('Add Class Module',()=>addKind('class'));
-    const addForm=button('Add UserForm',()=>addKind('form'));addForm.dataset.formAction='addForm';
-    const removeBtn=button('Remove Module',()=>work(async()=>{
+    const add=button('Add Module','new',()=>addKind('standard'));
+    const addClass=button('Add Class Module','vbIde',()=>addKind('class'));
+    const addForm=button('Add UserForm','newWindow',()=>addKind('form'));addForm.dataset.formAction='addForm';
+    const removeBtn=button('Remove Module','delete',()=>work(async()=>{
       const m=selected();if(!guard()||!api.moduleRemovable(doc,m))return;
       if(await L.ui.msg(L.t('Remove VBA module {0} from this project?',m.moduleName),{icon:'warn',buttons:['Yes','No'],def:1})!==0||!guard()||closed)return;
       draft.breakpoints.delete(m.moduleName);draft.records.splice(draft.selected,1);
       select(Math.max(0,Math.min(draft.selected,draft.records.length-1)));
     }));
-    const importBtn=button('Import Module...',()=>work(async()=>{
+    const importBtn=button('Import Module...','insertFile',()=>work(async()=>{
       if(!guard()||!info.editable)return;
       const files=await L.pickFiles('.bas,.cls',false);if(!files?.length||!guard())return;
       const source=await api.readModuleFile(doc,files[0]);if(!guard()||closed)return;
       draft.records.push(api.importModule(doc,draft.records,files[0].name,source));select(draft.records.length-1);
     }));
-    const importProjectBtn=button('Import Form Project...',()=>work(async()=>{
+    const importProjectBtn=button('Import Form Project...','open',()=>work(async()=>{
       if(!guard()||!info.editable)return;
       const files=await L.pickFiles('.frm,.frx,.bas,.cls,.vbp,.zip',true);
       if(!files?.length||!guard())return;
@@ -1111,10 +1153,10 @@
       setStatus(L.t('Form project imported. Apply Changes and save the macro-enabled document.'));
     }));
     importProjectBtn.dataset.formAction='importForm';
-    const exportBtn=button('Export Module...',()=>work(async()=>{
+    const exportBtn=button('Export Module...','save',()=>work(async()=>{
       const f=await api.exportModule(doc,selected());await L.saveFile(f.name,new Blob([f.bytes],{type:'application/octet-stream'}));
     }));
-    const designBtn=button('Control Editor...',()=>work(async()=>{
+    const designBtn=button('Control Editor...','design',()=>work(async()=>{
       if(!guard())return;
       const m=selected(),adapter=api.formEditor(doc,m);
       if(!adapter)return;
@@ -1132,54 +1174,58 @@
       }else select(draft.selected);
       refreshButtons();
     }));
-    const previewBtn=button('Preview Form',()=>work(async()=>{
+    const previewBtn=button('Preview Form','preview',()=>work(async()=>{
       if(!guard())return;
       const design=api.formPreview(doc,selected());
       if(design)await window.VO.vbForms.previewNativeForm(design);
     }));
-    const apply=button('Apply Changes',()=>work(async()=>{
+    const apply=button('Apply Changes','save',()=>work(async()=>{
       if(!guard()||!info.editable)return;
       if(!await L.macros.applyProject(doc,draft.token,draft.records))return setStatus(L.t('The document or VBA project has changed. Reload the project before applying changes.'));
       info=api.projectInfo(doc);draft.token=info.token;draft.records=info.modules.map(m=>({...m}));select(draft.selected);
       setStatus(L.t('VBA project updated in the document. Save the macro-enabled document to write the file.'));
     }));
-    const compile=button('Compile Project',()=>work(async()=>{
+    const compile=button('Compile Project','spell',()=>work(async()=>{
       if(!guard())return;
       const records=api.runtimeRecords(doc,draft.records),result=await L.vb.compileDraft(records);
       if(!closed&&guard())diagnosticResult(result,records);
     }));
-    const runBtn=button('Run Draft',()=>work(async()=>{
+    const runBtn=button('Run Draft','runForm',()=>work(async()=>{
       if(!guard()||!entry.value)return;
       const records=api.runtimeRecords(doc,draft.records),name=entry.value;
       if(!await api.authorize(doc,current)||!guard()||closed)return;
       await L.vb.runDraft(records,name);setStatus(L.t('Macro finished.'));
     }));
-    bar.appendChild(entry);
-    const debugBtn=button('Start Debug',()=>work(debugProject));
-    const continueBtn=button('Continue',()=>resume('continue'),true);
-    const intoBtn=button('Step Into',()=>resume('into'),true);
-    const overBtn=button('Step Over',()=>resume('over'),true);
-    const stopBtn=button('Stop Debugging',()=>debug?.vm.stop(),true);
-    const reload=button('Reload',()=>work(async()=>{
+    const debugBtn=button('Start Debug','macros',()=>work(debugProject));
+    const continueBtn=button('Continue','runForm',()=>resume('continue'),true);
+    const intoBtn=button('Step Into','arrowTool',()=>resume('into'),true);
+    const overBtn=button('Step Over','forward',()=>resume('over'),true);
+    const stopBtn=button('Stop Debugging','stopForm',()=>debug?.vm.stop(),true);
+    const reload=button(L.N('Reload'),'undo',()=>work(async()=>{
       if(current()!==doc)return;
       if(changed()&&await L.ui.msg('Discard unapplied VBA source changes?',{icon:'warn',buttons:['Yes','No'],def:1})!==0)return;
       info=api.projectInfo(doc);draft.token=info.token;draft.records=info.modules.map(m=>({...m}));draft.breakpoints.clear();select(0);
       setStatus(info.status||'');
     }));
-    button('Standalone Visual Basic...',open);
+    const standalone=button('Standalone Visual Basic...','vbIde',open);
+    const {bar,show:showRibbon}=ideRibbon([
+      [L.N('Project'),[ribbonGroup(L.N('Modules'),add,addClass,removeBtn),ribbonGroup(L.N('Import / Export'),importBtn,importProjectBtn,exportBtn),ribbonGroup(L.N('Changes'),apply,reload,standalone)]],
+      [L.N('Forms'),[ribbonGroup(L.N('Forms'),addForm,designBtn,previewBtn)]],
+      [L.N('Run & Debug'),[ribbonGroup(L.N('Run'),compile,runBtn,debugBtn),ribbonGroup(L.N('Debug'),continueBtn,intoBtn,overBtn,stopBtn)]]
+    ],()=>cm?.refresh());
+    const procedureRow=L.h('label',{class:'vb-native-procedure'},L.h('span',{text:'Macro name'}),entry);
     const body=L.h('div',{class:'vb-native-body'},tree,editorPane);
-    root.append(scope,bar,body,footer);
-    scope.textContent=[L.macros.projectDocumentTitle?.(),L.t('Document VBA Project: {0}',info.name),L.t('Code page: {0}',info.codepage)].filter(Boolean).join(' — ');
+    root.append(bar,procedureRow,body,footer);
     // Copy the initial records so checking "changed" compares independent
     // snapshots, not the same mutable array.
     if(draft.records===info.modules)draft.records=info.modules.map(m=>({...m}));
-    L.ui.dialog({title:'Document VBA Project',body:root,width:960,buttons:[],modeless:true,resizeable:true,
+    L.ui.dialog({title:projectTitle(),body:root,width:960,buttons:[],modeless:true,resizeable:true,
       windowName:'vb_native_project',restoreWindowSizeAndPosition:1,minWidth:560,minHeight:360,
       onResize:()=>cm?.refresh(),
       onOpen:el=>{
-        nativeWindow=el;nativeWindowOwner=doc;el.classList.add('vb-ide-dlg');
+        nativeWindow=el;nativeWindowOwner=doc;el.classList.add('vb-ide-dlg','vb-ribbon-dlg','vb-native-project-dlg');
         el.style.height=Math.min(600,window.innerHeight-24)+'px';
-        cm=window.CodeMirror.fromTextArea(area,{mode:'text/x-vb',lineNumbers:true,indentUnit:4,tabSize:4,gutters:[{className:'vb-ide-bp-gutter',style:'width:14px'},'CodeMirror-linenumbers']});
+        cm=window.CodeMirror.fromTextArea(area,{mode:'text/x-vb',lineNumbers:true,lineWrapping:true,indentUnit:4,tabSize:4,gutters:[{className:'vb-ide-bp-gutter',style:'width:14px'},'CodeMirror-linenumbers']});
         cm.on('change',(editor,change)=>{
           if(painting||!selected())return;
           // Lines after an edit move with it; drop a breakpoint whose original
@@ -1198,9 +1244,10 @@
           if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();e.stopPropagation();if(!apply.disabled)apply.click();}
         },true);
         select(Math.min(draft.selected,Math.max(0,draft.records.length-1)));
-        nativeWindow.selectProcedure=selectProcedure;
+        nativeWindow.selectProcedure=selectProcedure;nativeWindow.showProjectRibbon=showRibbon;
+        if(selected()?.kind==='form')showRibbon(1);
         if(action?.module)selectProcedure(action);
-        if(action==='addForm')addForm.click();else if(action==='importForm')importProjectBtn.click();
+        if(action==='addForm'){showRibbon(1);addForm.click();}else if(action==='importForm'){showRibbon(0);importProjectBtn.click();}
         setStatus(info.status||(!fresh()?L.t('The document or VBA project has changed. Reload the project before applying changes.'):!info.editable?L.t('This VBA project is read-only.'):''));
       },
       onClose:()=>{closed=true;debug?.vm.stop();nativeWindow=null;nativeWindowOwner=null;cm=null;if(!changed()&&![...draft.breakpoints.values()].some(lines=>lines.size))projectDrafts.delete(doc);}
@@ -1208,41 +1255,33 @@
   }
 
   function buildBody() {
-    const menu = L.h('div', { class: 'vb-ide-menu' },
-      menuButton('File', () => [
-        { label: '&New Blank Project', enabled: () => phase === 'idle', run: newBlankProject },
-        { label: '&Open Project...', enabled: () => phase === 'idle', run: openProject },
-        { label: 'Open Document VBA Project...', enabled: () => phase === 'idle' && !!L.macros?.projectDocument?.(), run: openNativeProject },
-        { label: '&Save Project', key: 'Ctrl+S', run: saveProject },
-        { label: 'Save Project &As...', run: saveProjectAs },
-        '-',
-        { label: '&Open Visual Basic File...', run: openVisualBasicFile },
-        '-',
-        { label: '&Exit', run: exitIde },
-      ]),
-      menuButton('Debug', () => [
-        { label: 'Start &Debug', enabled: () => phase === 'idle', run: () => start(false) },
-        { label: 'Start &Run', enabled: () => phase === 'idle', run: () => start(true) },
-        '-',
-        { label: 'Step &Over', enabled: () => phase === 'paused', run: () => go('over') },
-        { label: 'Step &Into', enabled: () => phase === 'paused', run: () => go('into') },
-        { label: '&Continue', enabled: () => phase === 'paused', run: () => go('continue') },
-        { label: '&Stop Debugging', enabled: () => phase !== 'idle', run: stopDebugging },
-      ]));
-
-    startBtn = L.h('button', { class: 'btn', type: 'button', text: 'Start Debug (F5)' });
-    runBtn = L.h('button', { class: 'btn', type: 'button', text: 'Start Run' });
-    contBtn = L.h('button', { class: 'btn', type: 'button', text: 'Continue' });
-    intoBtn = L.h('button', { class: 'btn', type: 'button', text: 'Step Into' });
-    overBtn = L.h('button', { class: 'btn', type: 'button', text: 'Step Over' });
-    stopBtn = L.h('button', { class: 'btn', type: 'button', text: 'Stop Debugging' });
-    startBtn.addEventListener('click', () => start(false));
-    runBtn.addEventListener('click', () => start(true));
-    contBtn.addEventListener('click', () => go('continue'));
-    intoBtn.addEventListener('click', () => go('into'));
-    overBtn.addEventListener('click', () => go('over'));
-    stopBtn.addEventListener('click', stopDebugging);
-    const bar = L.h('div', { class: 'vb-ide-bar' }, startBtn, runBtn, L.h('span', { class: 'vb-ide-sep' }), contBtn, intoBtn, overBtn, stopBtn);
+    standaloneFileButtons=[];
+    const idle=()=>phase==='idle';
+    function fileCommand(label,icon,run,enabled=()=>true,shortcut=''){
+      const text=L.ui.stripAmp(label);
+      const button=ribbonCommand(text,icon,()=>{if(enabled())Promise.resolve().then(run).catch(e=>appendOutput(L.t(e?.message||String(e))));},
+        shortcut?text+' ('+L.ui.keyText(shortcut)+')':text);
+      standaloneFileButtons.push([button,enabled]);
+      return button;
+    }
+    const fresh=fileCommand(L.N('&New Blank Project'),'new',newBlankProject,idle);
+    const load=fileCommand(L.N('&Open Project...'),'open',openProject,idle);
+    const documentProject=fileCommand(L.N('Open Document VBA Project...'),'vbIde',()=>openNativeProject(),()=>idle()&&!!L.macros?.projectDocument?.());
+    const save=fileCommand(L.N('&Save Project'),'save',saveProject,undefined,'Ctrl+S');
+    const saveAs=fileCommand(L.N('Save Project &As...'),'save',saveProjectAs);
+    const openSource=fileCommand(L.N('&Open Visual Basic File...'),'insertFile',openVisualBasicFile);
+    const exit=fileCommand(L.N('&Exit'),'exit',exitIde);
+    startBtn=ribbonCommand(L.N('Start Debug (F5)'),'macros',()=>start(false));
+    runBtn=ribbonCommand(L.N('Start Run'),'runForm',()=>start(true));
+    contBtn=ribbonCommand(L.N('Continue'),'runForm',()=>go('continue'));
+    intoBtn=ribbonCommand(L.N('Step Into'),'arrowTool',()=>go('into'));
+    overBtn=ribbonCommand(L.N('Step Over'),'forward',()=>go('over'));
+    stopBtn=ribbonCommand(L.N('Stop Debugging'),'stopForm',stopDebugging);
+    const {bar,show}=ideRibbon([
+      [L.N('File'),[ribbonGroup(L.N('Project'),fresh,load,documentProject,openSource),ribbonGroup(L.N('Save'),save,saveAs),ribbonGroup(L.N('Window'),exit)]],
+      [L.N('Debug'),[ribbonGroup(L.N('Run'),startBtn,runBtn),ribbonGroup(L.N('Debug'),contBtn,intoBtn,overBtn,stopBtn)]]
+    ],()=>{refreshStandaloneFiles();editor?.refresh();});
+    standaloneShowRibbon=show;
 
     editorHost = L.h('div', { class: 'vb-ide-editor' });
     const area = L.h('textarea', { translate: 'no' });
@@ -1288,7 +1327,7 @@
     condInput = L.h('input', { class: 'vb-ide-cond', type: 'text', translate: 'no', placeholder: L.t('(VB bool expression. Leave empty to set unconditional breakpoint)') });
     const addBtn = L.h('button', { class: 'btn', type: 'button', text: 'Add' });
     addBtn.addEventListener('click', addBreakpoint);
-    const bpGrid = grid(['Enabled', 'Line Number', 'Condition Expression', 'Code at Line']);
+    const bpGrid = grid([L.N('Enabled'), 'Line Number', 'Condition Expression', 'Code at Line']);
     bpBody = bpGrid.body;
     const removeBtn = L.h('button', { class: 'btn', type: 'button', text: 'Remove Breakpoint' });
     const removeAllBtn = L.h('button', { class: 'btn', type: 'button', text: 'Remove All Breakpoints' });
@@ -1324,7 +1363,7 @@
     watchInput.addEventListener('input', () => refreshInput(watchInput));
     const watchAdd = L.h('button', { class: 'btn', type: 'button', text: 'Add' });
     watchAdd.addEventListener('click', addWatch);
-    const watchGrid = grid(['Enabled', 'Expression', 'Value', 'Last Value']);
+    const watchGrid = grid([L.N('Enabled'), 'Expression', 'Value', 'Last Value']);
     watchBody = watchGrid.body;
     const watchRemove = L.h('button', { class: 'btn', type: 'button', text: 'Remove' });
     const watchRemoveAll = L.h('button', { class: 'btn', type: 'button', text: 'Remove All' });
@@ -1356,8 +1395,8 @@
       ['Output', 'output'],
       ['Errors', 'errors'],
       ['Expression', 'expression'],
-      ['Breakpoints', 'breakpoints'],
-      ['Watch', 'watch'],
+      [L.N('Breakpoints'), 'breakpoints'],
+      [L.N('Watch'), 'watch'],
       ['Call Stack', 'stack'],
       ['Object Values', 'locals'],
     ].map((pair) => {
@@ -1394,7 +1433,7 @@
     statusEl = L.h('div', { class: 'vb-ide-status', text: 'Ready' });
     paintStatus();
 
-    return { root: L.h('div', { class: 'vb-ide' }, menu, bar, editorHost, split, lowerPane, statusEl), editorHost: editorHost, area: area };
+    return { root: L.h('div', { class: 'vb-ide vb-standalone-project' }, bar, editorHost, split, lowerPane, statusEl), editorHost: editorHost, area: area };
   }
 
   function removeList() {
@@ -1882,10 +1921,10 @@
       windowName: 'vb_ide',
       restoreWindowSizeAndPosition: 1,
       minWidth: 520,
-      minHeight: 360,
+      minHeight: 440,
       onResize: () => { if (editor) editor.refresh(); },
       onOpen: (el) => {
-        el.classList.add('vb-ide-dlg');
+        el.classList.add('vb-ide-dlg','vb-ribbon-dlg','vb-standalone-project-dlg');
         el.style.height = Math.min(560, window.innerHeight - 24) + 'px';
         el.addEventListener('keydown', (e) => {
           if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && (e.key === 's' || e.key === 'S')) {
@@ -1989,6 +2028,8 @@
         if (exprOut) expressionResult = exprOut.value;
         editor = null;
         openDlg = null;
+        standaloneFileButtons=[];
+        standaloneShowRibbon=null;
         output = null;
         statusEl = null;
         editorHost = null;

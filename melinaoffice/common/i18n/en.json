@@ -476,7 +476,7 @@
  },
  "&Blue:": {
   "where": [
-   "common/ui.js:2263"
+   "common/ui.js:2265"
   ]
  },
  "&Bold": {
@@ -559,7 +559,7 @@
  },
  "&Browse...": {
   "where": [
-   "common/ui.js:1997",
+   "common/ui.js:1999",
    "ecrivaine/js/dialogs2.js:456"
   ]
  },
@@ -769,7 +769,7 @@
  },
  "&Commands": {
   "where": [
-   "common/ui.js:2144"
+   "common/ui.js:2146"
   ]
  },
  "&Commas": {
@@ -794,8 +794,7 @@
  },
  "&Continue": {
   "where": [
-   "common/ui.js:1733",
-   "common/vb-ide.js:1229"
+   "common/ui.js:1735"
   ]
  },
  "&Continue Numbering": {
@@ -1343,7 +1342,7 @@
  },
  "&Exit": {
   "where": [
-   "common/vb-ide.js:1221"
+   "common/vb-ide.js:1273"
   ]
  },
  "&F, Page &P": {
@@ -1669,7 +1668,7 @@
  },
  "&Green:": {
   "where": [
-   "common/ui.js:2263"
+   "common/ui.js:2265"
   ]
  },
  "&Grid...": {
@@ -2058,7 +2057,7 @@
  },
  "&Language": {
   "where": [
-   "common/ui.js:2049",
+   "common/ui.js:2051",
    "ecrivaine/js/app.js:80",
    "ecrivaine/js/spell.js:287"
   ]
@@ -2224,7 +2223,7 @@
  },
  "&Location:": {
   "where": [
-   "common/ui.js:2010"
+   "common/ui.js:2012"
   ]
  },
  "&Locked": {
@@ -2479,7 +2478,7 @@
  },
  "&New Blank Project": {
   "where": [
-   "common/vb-ide.js:1213"
+   "common/vb-ide.js:1267"
   ]
  },
  "&New Drawing": {
@@ -2560,7 +2559,7 @@
  },
  "&No": {
   "where": [
-   "common/vb-forms.js:1401",
+   "common/vb-forms.js:1504",
    "ecrivaine/js/app.js:934",
    "ecrivaine/js/dialogs.js:295",
    "ecrivaine/js/dialogs.js:834"
@@ -2666,12 +2665,12 @@
  },
  "&Open Project...": {
   "where": [
-   "common/vb-ide.js:1214"
+   "common/vb-ide.js:1268"
   ]
  },
  "&Open Visual Basic File...": {
   "where": [
-   "common/vb-ide.js:1219"
+   "common/vb-ide.js:1272"
   ]
  },
  "&Open...": {
@@ -2683,7 +2682,7 @@
  },
  "&Options": {
   "where": [
-   "common/ui.js:2145"
+   "common/ui.js:2147"
   ]
  },
  "&Options...": {
@@ -3048,7 +3047,7 @@
  },
  "&Red:": {
   "where": [
-   "common/ui.js:2263"
+   "common/ui.js:2265"
   ]
  },
  "&Redo": {
@@ -3331,7 +3330,7 @@
  },
  "&Save Project": {
   "where": [
-   "common/vb-ide.js:1216"
+   "common/vb-ide.js:1270"
   ]
  },
  "&Screen": {
@@ -3664,11 +3663,6 @@
    "oratrice/js/commands.js:185"
   ]
  },
- "&Stop Debugging": {
-  "where": [
-   "common/vb-ide.js:1230"
-  ]
- },
  "&Structure": {
   "where": [
    "matheuse/js/dialogs.js:899"
@@ -3849,7 +3843,7 @@
  },
  "&Theme": {
   "where": [
-   "common/ui.js:2019"
+   "common/ui.js:2021"
   ]
  },
  "&Then by": {
@@ -4300,7 +4294,7 @@
  },
  "&Yes": {
   "where": [
-   "common/vb-forms.js:1401",
+   "common/vb-forms.js:1504",
    "ecrivaine/js/app.js:934",
    "ecrivaine/js/dialogs.js:295",
    "ecrivaine/js/dialogs.js:834"
@@ -4336,7 +4330,7 @@
  },
  "'{0}' is protected.": {
   "where": [
-   "common/ui.js:1741"
+   "common/ui.js:1743"
   ]
  },
  "'{0}' is protected.\n\nPassword:": {
@@ -4416,7 +4410,7 @@
  },
  "(VB bool expression. Leave empty to set unconditional breakpoint)": {
   "where": [
-   "common/vb-ide.js:1288"
+   "common/vb-ide.js:1327"
   ]
  },
  "(blank)": {
@@ -5034,7 +5028,7 @@
  },
  "A VB form is running": {
   "where": [
-   "common/vb-forms.js:1398",
+   "common/vb-forms.js:1501",
    "ecrivaine/js/vb-host.js:16",
    "ecrivaine/js/vb-host.js:20",
    "matheuse/js/vb-host.js:16"
@@ -5042,14 +5036,14 @@
  },
  "A VB form is running, do you want to stop it?": {
   "where": [
-   "common/vb-forms.js:1399"
+   "common/vb-forms.js:1502"
   ]
  },
  "A VB script is running": {
   "where": [
    "common/macros.js:394",
    "common/macros.js:397",
-   "common/vb-forms.js:1413",
+   "common/vb-forms.js:1516",
    "ecrivaine/js/vb-host.js:343"
   ]
  },
@@ -5190,8 +5184,8 @@
  "A control with this name already exists.": {
   "where": [
    "common/macros.js:457",
-   "common/vb-forms.js:1804",
-   "common/vb-forms.js:2067"
+   "common/vb-forms.js:1908",
+   "common/vb-forms.js:2174"
   ]
  },
  "A damaged bookmark was not kept": {
@@ -5353,7 +5347,7 @@
  },
  "A form project needs modules or files": {
   "where": [
-   "common/vb-forms.js:1611"
+   "common/vb-forms.js:1714"
   ]
  },
  "A formula or function contains invalid numeric values.": {
@@ -5832,7 +5826,7 @@
  },
  "About {0}": {
   "where": [
-   "common/ui.js:1700"
+   "common/ui.js:1702"
   ]
  },
  "Above Average...": {
@@ -6118,8 +6112,8 @@
  },
  "Add": {
   "where": [
-   "common/vb-ide.js:1289",
-   "common/vb-ide.js:1325"
+   "common/vb-ide.js:1328",
+   "common/vb-ide.js:1364"
   ]
  },
  "Add &Watch": {
@@ -6139,7 +6133,7 @@
  },
  "Add Class Module": {
   "where": [
-   "common/vb-ide.js:1089"
+   "common/vb-ide.js:1131"
   ]
  },
  "Add Column": {
@@ -6161,7 +6155,7 @@
  },
  "Add Module": {
   "where": [
-   "common/vb-ide.js:1088"
+   "common/vb-ide.js:1130"
   ]
  },
  "Add Name": {
@@ -6176,7 +6170,7 @@
  },
  "Add Page": {
   "where": [
-   "common/vb-forms.js:2000"
+   "common/vb-forms.js:2107"
   ]
  },
  "Add Row": {
@@ -6223,7 +6217,7 @@
  },
  "Add Tab": {
   "where": [
-   "common/vb-forms.js:2000"
+   "common/vb-forms.js:2107"
   ]
  },
  "Add Te&xt": {
@@ -6239,7 +6233,7 @@
  },
  "Add UserForm": {
   "where": [
-   "common/vb-ide.js:1090"
+   "common/vb-ide.js:1132"
   ]
  },
  "Add at least one picture.": {
@@ -6614,7 +6608,7 @@
  },
  "Align Left": {
   "where": [
-   "common/vb-forms.js:1900",
+   "common/vb-forms.js:2004",
    "ecrivaine/js/commands.js:450",
    "ecrivaine/js/dialogs.js:1021"
   ]
@@ -6627,7 +6621,7 @@
  },
  "Align Top": {
   "where": [
-   "common/vb-forms.js:1900",
+   "common/vb-forms.js:2004",
    "ecrivaine/js/commands.js:553",
    "oratrice/js/commands.js:243"
   ]
@@ -7166,7 +7160,7 @@
  },
  "Apply": {
   "where": [
-   "common/vb-forms.js:1198"
+   "common/vb-forms.js:1298"
   ]
  },
  "Apply &names:": {
@@ -7181,7 +7175,7 @@
  },
  "Apply Changes": {
   "where": [
-   "common/vb-ide.js:1140"
+   "common/vb-ide.js:1182"
   ]
  },
  "Apply Design Template": {
@@ -7303,7 +7297,7 @@
  },
  "Aqua": {
   "where": [
-   "common/ui.js:2228"
+   "common/ui.js:2230"
   ]
  },
  "Arc": {
@@ -7581,8 +7575,8 @@
  },
  "Auto (as the browser)": {
   "where": [
-   "common/ui.js:2052",
-   "common/ui.js:2069"
+   "common/ui.js:2054",
+   "common/ui.js:2071"
   ]
  },
  "Auto Outline": {
@@ -7799,7 +7793,7 @@
  },
  "Automatic": {
   "where": [
-   "common/ui.js:1916",
+   "common/ui.js:1918",
    "ecrivaine/js/dialogs3.js:85",
    "oratrice/js/dialogs.js:503"
   ]
@@ -8209,7 +8203,7 @@
  },
  "Black": {
   "where": [
-   "common/ui.js:2228",
+   "common/ui.js:2230",
    "ecrivaine/js/app.js:184",
    "oratrice/js/slideshow.js:947"
   ]
@@ -8318,7 +8312,7 @@
  },
  "Blue": {
   "where": [
-   "common/ui.js:2228",
+   "common/ui.js:2230",
    "ecrivaine/js/app.js:183",
    "ecrivaine/js/dialogs3.js:631",
    "matheuse/js/ribbon-styles.js:354"
@@ -8331,7 +8325,7 @@
  },
  "Blue-Gray": {
   "where": [
-   "common/ui.js:2228"
+   "common/ui.js:2230"
   ]
  },
  "Blueprint": {
@@ -8633,7 +8627,7 @@
  },
  "Break": {
   "where": [
-   "common/vb-ide.js:97",
+   "common/vb-ide.js:99",
    "ecrivaine/js/dialogs2.js:20",
    "ecrivaine/js/ribbon.js:31"
   ]
@@ -8650,12 +8644,17 @@
  },
  "Breakpoint at line {0}.": {
   "where": [
-   "common/vb-forms.js:1872"
+   "common/vb-forms.js:1976"
   ]
  },
  "Breakpoint removed at line {0}.": {
   "where": [
-   "common/vb-forms.js:1871"
+   "common/vb-forms.js:1975"
+  ]
+ },
+ "Breakpoints": {
+  "where": [
+   "common/vb-ide.js:1398"
   ]
  },
  "Breaks": {
@@ -8681,7 +8680,7 @@
  },
  "Bright Green": {
   "where": [
-   "common/ui.js:2228",
+   "common/ui.js:2230",
    "ecrivaine/js/app.js:183"
   ]
  },
@@ -8731,7 +8730,7 @@
  },
  "Brown": {
   "where": [
-   "common/ui.js:2228"
+   "common/ui.js:2230"
   ]
  },
  "Browse": {
@@ -8806,7 +8805,7 @@
  },
  "Browser Project (.vb6web)": {
   "where": [
-   "common/vb-forms.js:1904"
+   "common/vb-forms.js:2008"
   ]
  },
  "Bubble": {
@@ -9300,7 +9299,7 @@
  },
  "Call Stack": {
   "where": [
-   "common/vb-ide.js:1361"
+   "common/vb-ide.js:1400"
   ]
  },
  "Callouts": {
@@ -9384,12 +9383,12 @@
  },
  "Cannot remove a Page containing design-time controls": {
   "where": [
-   "common/vb-forms.js:918"
+   "common/vb-forms.js:1018"
   ]
  },
  "Cannot remove a design-time control": {
   "where": [
-   "common/vb-forms.js:854"
+   "common/vb-forms.js:954"
   ]
  },
  "Cannot rename a sheet to the same name as another sheet, a referenced object library or a workbook referenced by Visual Basic.": {
@@ -9444,6 +9443,7 @@
  },
  "Caption": {
   "where": [
+   "common/vb-forms.js:2138",
    "ecrivaine/js/dialogs2.js:222"
   ]
  },
@@ -9854,6 +9854,7 @@
  },
  "Changes": {
   "where": [
+   "common/vb-ide.js:1212",
    "ecrivaine/js/ribbon.js:74",
    "matheuse/js/ribbon.js:77"
   ]
@@ -10342,12 +10343,12 @@
  },
  "Choose how to open a Visual Basic project.": {
   "where": [
-   "common/vb-forms.js:2154"
+   "common/vb-forms.js:2261"
   ]
  },
  "Choose the Visual Basic project file format.": {
   "where": [
-   "common/vb-forms.js:1904"
+   "common/vb-forms.js:2008"
   ]
  },
  "Chooses a value or action to perform from a list of values, based on an index number.": {
@@ -10437,7 +10438,7 @@
  },
  "Class Modules": {
   "where": [
-   "common/vb-ide.js:968"
+   "common/vb-ide.js:1010"
   ]
  },
  "Classic": {
@@ -10591,7 +10592,7 @@
  },
  "Click Continue to save anyway, or Cancel to go back to your document without saving.": {
   "where": [
-   "common/ui.js:1731"
+   "common/ui.js:1733"
   ]
  },
  "Click a button to apply borders:": {
@@ -10728,10 +10729,10 @@
  },
  "Close": {
   "where": [
-   "common/ui.js:1377",
-   "common/ui.js:2146",
+   "common/ui.js:1379",
+   "common/ui.js:2148",
    "common/vb-forms.js:605",
-   "common/vb-forms.js:1008"
+   "common/vb-forms.js:1108"
   ]
  },
  "Close Full Screen": {
@@ -10868,7 +10869,7 @@
  },
  "Code": {
   "where": [
-   "common/vb-forms.js:1727",
+   "common/vb-forms.js:1830",
    "ecrivaine/js/ribbon.js:86",
    "matheuse/js/ribbon.js:87",
    "oratrice/js/ribbon.js:74"
@@ -10876,12 +10877,12 @@
  },
  "Code at Line": {
   "where": [
-   "common/vb-ide.js:1291"
+   "common/vb-ide.js:1330"
   ]
  },
  "Code page: {0}": {
   "where": [
-   "common/vb-ide.js:1172"
+   "common/vb-ide.js:956"
   ]
  },
  "Col #:": {
@@ -11038,7 +11039,7 @@
  },
  "Colors": {
   "where": [
-   "common/ui.js:2268",
+   "common/ui.js:2270",
    "ecrivaine/js/dialogs3.js:158",
    "oratrice/js/diagram.js:553",
    "oratrice/js/dialogs.js:409"
@@ -11054,7 +11055,7 @@
  },
  "Colors:": {
   "where": [
-   "common/ui.js:2264"
+   "common/ui.js:2266"
   ]
  },
  "Colour is ColorFormat. RGB is an Office BGR long. ObjectThemeColor is a theme slot. SchemeColor is one of the eight 2003 slots. Writing tint, shade or brightness fails.": {
@@ -11132,7 +11133,7 @@
  },
  "Column#": {
   "where": [
-   "common/vb-ide.js:1254"
+   "common/vb-ide.js:1293"
   ]
  },
  "ColumnWidth, RowHeight, Hidden": {
@@ -11236,13 +11237,13 @@
  },
  "Command": {
   "where": [
-   "common/ui.js:2117"
+   "common/ui.js:2119"
   ]
  },
  "Commands": {
   "where": [
    "common/search.js:250",
-   "common/ui.js:2127"
+   "common/ui.js:2129"
   ]
  },
  "Commas": {
@@ -11397,17 +11398,17 @@
  },
  "Compatibility Checker": {
   "where": [
-   "common/ui.js:1732"
+   "common/ui.js:1734"
   ]
  },
  "Compilation succeeded.": {
   "where": [
-   "common/vb-ide.js:1014"
+   "common/vb-ide.js:1056"
   ]
  },
  "Compile Project": {
   "where": [
-   "common/vb-ide.js:1146"
+   "common/vb-ide.js:1188"
   ]
  },
  "Compiler": {
@@ -11424,7 +11425,7 @@
  },
  "Completions": {
   "where": [
-   "common/vb-ide.js:1735"
+   "common/vb-ide.js:1774"
   ]
  },
  "Complimentary closing:": {
@@ -11484,8 +11485,8 @@
  },
  "Condition Expression": {
   "where": [
-   "common/vb-ide.js:1291",
-   "common/vb-ide.js:1303"
+   "common/vb-ide.js:1330",
+   "common/vb-ide.js:1342"
   ]
  },
  "Condition {0}": {
@@ -11496,7 +11497,7 @@
  },
  "Condition:": {
   "where": [
-   "common/vb-ide.js:422"
+   "common/vb-ide.js:429"
   ]
  },
  "Conditional Formatting": {
@@ -11731,7 +11732,7 @@
  },
  "Continue": {
   "where": [
-   "common/vb-ide.js:1235"
+   "common/vb-ide.js:1276"
   ]
  },
  "Continue Numbering": {
@@ -11764,10 +11765,10 @@
  },
  "Control": {
   "where": [
-   "common/vb-forms.js:796",
-   "common/vb-forms.js:1725",
-   "common/vb-forms.js:1959",
-   "common/vb-forms.js:2109"
+   "common/vb-forms.js:892",
+   "common/vb-forms.js:1828",
+   "common/vb-forms.js:2063",
+   "common/vb-forms.js:2216"
   ]
  },
  "Control Action": {
@@ -11782,14 +11783,14 @@
  },
  "Control Editor": {
   "where": [
-   "common/vb-forms.js:2139",
-   "common/vb-ide.js:947",
+   "common/vb-forms.js:2246",
+   "common/vb-ide.js:984",
    "ecrivaine/js/fields.js:470"
   ]
  },
  "Control Editor...": {
   "where": [
-   "common/vb-ide.js:1117",
+   "common/vb-ide.js:1159",
    "ecrivaine/js/commands.js:374"
   ]
  },
@@ -11807,7 +11808,7 @@
  },
  "Control Properties": {
   "where": [
-   "common/vb-forms.js:779",
+   "common/vb-forms.js:875",
    "ecrivaine/js/commands.js:353",
    "matheuse/js/drawing.js:616"
   ]
@@ -11844,7 +11845,7 @@
  },
  "Controls unavailable in the preview: {0}": {
   "where": [
-   "common/vb-forms.js:1007"
+   "common/vb-forms.js:1107"
   ]
  },
  "Convert Citation to Static Text": {
@@ -12876,7 +12877,7 @@
  },
  "Current": {
   "where": [
-   "common/ui.js:2265"
+   "common/ui.js:2267"
   ]
  },
  "Current &array": {
@@ -12957,7 +12958,7 @@
  "Custom": {
   "where": [
    "common/dialogs.js:457",
-   "common/ui.js:2264",
+   "common/ui.js:2266",
    "ecrivaine/js/bibliography-ui.js:130",
    "matheuse/js/dialogs2.js:95"
   ]
@@ -13024,7 +13025,7 @@
  },
  "Customize": {
   "where": [
-   "common/ui.js:2142",
+   "common/ui.js:2144",
    "oratrice/js/ribbon.js:48"
   ]
  },
@@ -13197,29 +13198,29 @@
  },
  "Dark Blue": {
   "where": [
-   "common/ui.js:2228",
+   "common/ui.js:2230",
    "ecrivaine/js/app.js:183"
   ]
  },
  "Dark Green": {
   "where": [
-   "common/ui.js:2228"
+   "common/ui.js:2230"
   ]
  },
  "Dark Red": {
   "where": [
-   "common/ui.js:2228",
+   "common/ui.js:2230",
    "ecrivaine/js/app.js:184"
   ]
  },
  "Dark Teal": {
   "where": [
-   "common/ui.js:2228"
+   "common/ui.js:2230"
   ]
  },
  "Dark Yellow": {
   "where": [
-   "common/ui.js:2228",
+   "common/ui.js:2230",
    "ecrivaine/js/app.js:184"
   ]
  },
@@ -13524,6 +13525,12 @@
    "ecrivaine/js/dialogs3.js:470"
   ]
  },
+ "Debug": {
+  "where": [
+   "common/vb-ide.js:1214",
+   "common/vb-ide.js:1282"
+  ]
+ },
  "Decagon": {
   "where": [
    "common/geometry.js:136"
@@ -13542,7 +13549,7 @@
  },
  "Decrease": {
   "where": [
-   "common/ui.js:1790",
+   "common/ui.js:1792",
    "ecrivaine/js/dialogs.js:30"
   ]
  },
@@ -13674,7 +13681,7 @@
  },
  "Delete": {
   "where": [
-   "common/vb-forms.js:2126",
+   "common/vb-forms.js:2233",
    "ecrivaine/js/bibliography-ui.js:112",
    "ecrivaine/js/bibliography-ui.js:498",
    "ecrivaine/js/editor.js:597"
@@ -14220,7 +14227,7 @@
  },
  "Discard unapplied VBA source changes?": {
   "where": [
-   "common/vb-ide.js:1165"
+   "common/vb-ide.js:1206"
   ]
  },
  "Discretionary Only": {
@@ -14512,17 +14519,12 @@
  },
  "Document Status": {
   "where": [
-   "common/ui.js:2616"
-  ]
- },
- "Document VBA Project": {
-  "where": [
-   "common/vb-ide.js:1176"
+   "common/ui.js:2618"
   ]
  },
  "Document VBA Project: {0}": {
   "where": [
-   "common/vb-ide.js:1172"
+   "common/vb-ide.js:956"
   ]
  },
  "Document editing restrictions were not kept": {
@@ -14723,7 +14725,7 @@
  },
  "Double-click a command to run it.": {
   "where": [
-   "common/ui.js:2144"
+   "common/ui.js:2146"
   ]
  },
  "Double-click to hide white space": {
@@ -15262,7 +15264,7 @@
  },
  "Edit Collection": {
   "where": [
-   "common/vb-forms.js:1772"
+   "common/vb-forms.js:1876"
   ]
  },
  "Edit Color Scheme": {
@@ -15444,7 +15446,7 @@
  },
  "Edit...": {
   "where": [
-   "common/vb-forms.js:1767",
+   "common/vb-forms.js:1871",
    "ecrivaine/js/bibliography-ui.js:182",
    "ecrivaine/js/bibliography-ui.js:480"
   ]
@@ -15638,12 +15640,18 @@
  },
  "Enable this breakpoint": {
   "where": [
-   "common/vb-ide.js:423"
+   "common/vb-ide.js:430"
   ]
  },
  "Enable, line style, width and color. Page art settings fail.": {
   "where": [
    "ecrivaine/js/vb-dom-ref.js:235"
+  ]
+ },
+ "Enabled": {
+  "where": [
+   "common/vb-ide.js:1330",
+   "common/vb-ide.js:1366"
   ]
  },
  "Enclosures:": {
@@ -15817,13 +15825,13 @@
  "Enter a valid Visual Basic control name.": {
   "where": [
    "common/macros.js:453",
-   "common/vb-forms.js:1801",
-   "common/vb-forms.js:2066"
+   "common/vb-forms.js:1905",
+   "common/vb-forms.js:2173"
   ]
  },
  "Enter a valid number.": {
   "where": [
-   "common/vb-forms.js:786"
+   "common/vb-forms.js:882"
   ]
  },
  "Enter a valid range on the current worksheet.": {
@@ -15924,7 +15932,7 @@
  },
  "Enter password to open file": {
   "where": [
-   "common/ui.js:1741"
+   "common/ui.js:1743"
   ]
  },
  "Enter section number:": {
@@ -16124,12 +16132,12 @@
  },
  "Error Message": {
   "where": [
-   "common/vb-ide.js:1254"
+   "common/vb-ide.js:1293"
   ]
  },
  "Error Number": {
   "where": [
-   "common/vb-ide.js:1254"
+   "common/vb-ide.js:1293"
   ]
  },
  "Error in Value": {
@@ -16178,7 +16186,7 @@
  },
  "Errors": {
   "where": [
-   "common/vb-ide.js:1364",
+   "common/vb-ide.js:1403",
    "matheuse/js/dialogs.js:536",
    "matheuse/js/ribbon-styles.js:377"
   ]
@@ -16227,7 +16235,7 @@
  },
  "Evaluate": {
   "where": [
-   "common/vb-ide.js:1276"
+   "common/vb-ide.js:1315"
   ]
  },
  "Evaluate &Formula": {
@@ -16285,8 +16293,8 @@
   "where": [
    "common/macros.js:604",
    "common/macros.js:606",
-   "common/vb-forms.js:1728",
-   "common/vb-forms.js:1960"
+   "common/vb-forms.js:1831",
+   "common/vb-forms.js:2064"
   ]
  },
  "Event Announcement": {
@@ -16440,7 +16448,7 @@
  },
  "Expected a collection array": {
   "where": [
-   "common/vb-forms.js:1777"
+   "common/vb-forms.js:1881"
   ]
  },
  "Expedition": {
@@ -16470,12 +16478,12 @@
  },
  "Export Module...": {
   "where": [
-   "common/vb-ide.js:1114"
+   "common/vb-ide.js:1156"
   ]
  },
  "Export Project...": {
   "where": [
-   "common/vb-forms.js:1903"
+   "common/vb-forms.js:2007"
   ]
  },
  "Export to &PDF...": {
@@ -16492,8 +16500,8 @@
  },
  "Expression": {
   "where": [
-   "common/vb-ide.js:1282",
-   "common/vb-ide.js:1335",
+   "common/vb-ide.js:1321",
+   "common/vb-ide.js:1374",
    "ecrivaine/js/find.js:575"
   ]
  },
@@ -16531,13 +16539,13 @@
  },
  "External access is unavailable in source controls": {
   "where": [
-   "common/vb-forms.js:1057",
-   "common/vb-forms.js:1192"
+   "common/vb-forms.js:1157",
+   "common/vb-forms.js:1292"
   ]
  },
  "External data access is not available to VB form projects": {
   "where": [
-   "common/vb-forms.js:1688"
+   "common/vb-forms.js:1791"
   ]
  },
  "Extracts data stored in a PivotTable.": {
@@ -16829,6 +16837,7 @@
  },
  "File": {
   "where": [
+   "common/vb-ide.js:1281",
    "matheuse/js/dialogs3.js:444"
   ]
  },
@@ -16962,7 +16971,7 @@
  },
  "Fill Effects...": {
   "where": [
-   "common/ui.js:2216"
+   "common/ui.js:2218"
   ]
  },
  "Fill Left": {
@@ -17651,7 +17660,7 @@
  },
  "Font names are used solely to identify the fonts specified in documents and to maintain interoperability with Office Open XML files and the applications that create them; such names may be trademarks of their respective owners. Melina Office renders text with the fonts installed on your computer. Where a specified font is not installed, Melina Office substitutes an open-source font supplied with it or another font available on your computer, and the document may therefore appear differently than in other applications. Melina Office does not include or distribute any commercial font software.": {
   "where": [
-   "common/ui.js:1679",
+   "common/ui.js:1681",
    "index.html:614"
   ]
  },
@@ -17804,7 +17813,7 @@
  },
  "Form project imported. Apply Changes and save the macro-enabled document.": {
   "where": [
-   "common/vb-ide.js:1111"
+   "common/vb-ide.js:1153"
   ]
  },
  "Form protection is not this flag.": {
@@ -18098,6 +18107,12 @@
  "Formatting text": {
   "where": [
    "ecrivaine/js/panes.js:92"
+  ]
+ },
+ "Forms": {
+  "where": [
+   "common/vb-ide.js:1010",
+   "common/vb-ide.js:1213"
   ]
  },
  "Formula": {
@@ -18665,7 +18680,7 @@
  },
  "Gold": {
   "where": [
-   "common/ui.js:2228",
+   "common/ui.js:2230",
    "ecrivaine/js/dialogs3.js:147",
    "oratrice/js/dialogs.js:308",
    "oratrice/js/slideshow.js:947"
@@ -18779,24 +18794,24 @@
  },
  "Gray-25%": {
   "where": [
-   "common/ui.js:2228",
+   "common/ui.js:2230",
    "ecrivaine/js/app.js:184"
   ]
  },
  "Gray-40%": {
   "where": [
-   "common/ui.js:2228"
+   "common/ui.js:2230"
   ]
  },
  "Gray-50%": {
   "where": [
-   "common/ui.js:2228",
+   "common/ui.js:2230",
    "ecrivaine/js/app.js:184"
   ]
  },
  "Gray-80%": {
   "where": [
-   "common/ui.js:2228"
+   "common/ui.js:2230"
   ]
  },
  "Grayscale": {
@@ -18824,7 +18839,7 @@
  },
  "Green": {
   "where": [
-   "common/ui.js:2228",
+   "common/ui.js:2230",
    "ecrivaine/js/app.js:184",
    "ecrivaine/js/dialogs3.js:631",
    "matheuse/js/ribbon-styles.js:354"
@@ -19040,7 +19055,7 @@
  },
  "He&x:": {
   "where": [
-   "common/ui.js:2263"
+   "common/ui.js:2265"
   ]
  },
  "Header": {
@@ -19214,7 +19229,7 @@
  },
  "Help": {
   "where": [
-   "common/ui.js:1376",
+   "common/ui.js:1378",
    "ecrivaine/js/commands.js:561",
    "ecrivaine/js/panes.js:107",
    "ecrivaine/js/panes.js:692"
@@ -19476,7 +19491,7 @@
  },
  "Host Objects": {
   "where": [
-   "common/vb-ide.js:968"
+   "common/vb-ide.js:1010"
   ]
  },
  "Host flags.": {
@@ -19690,6 +19705,11 @@
    "matheuse/js/commands.js:291"
   ]
  },
+ "Import / Export": {
+  "where": [
+   "common/vb-ide.js:1212"
+  ]
+ },
  "Import External &Data": {
   "where": [
    "matheuse/js/app.js:554"
@@ -19697,13 +19717,13 @@
  },
  "Import Form Project...": {
   "where": [
-   "common/vb-ide.js:1103",
-   "common/vb-ide.js:2016"
+   "common/vb-ide.js:1145",
+   "common/vb-ide.js:2057"
   ]
  },
  "Import Module...": {
   "where": [
-   "common/vb-ide.js:1097"
+   "common/vb-ide.js:1139"
   ]
  },
  "Imported VBA module attributes are not supported by this operation.": {
@@ -19825,7 +19845,7 @@
  },
  "Increase": {
   "where": [
-   "common/ui.js:1789",
+   "common/ui.js:1791",
    "ecrivaine/js/dialogs.js:29"
   ]
  },
@@ -19903,7 +19923,7 @@
  },
  "Index As Integer": {
   "where": [
-   "common/vb-forms.js:1834"
+   "common/vb-forms.js:1938"
   ]
  },
  "Index and Tables": {
@@ -19929,7 +19949,7 @@
  },
  "Indigo": {
   "where": [
-   "common/ui.js:2228"
+   "common/ui.js:2230"
   ]
  },
  "Industrial": {
@@ -20013,7 +20033,7 @@
  },
  "Insert ActiveX Control": {
   "where": [
-   "common/vb-forms.js:797"
+   "common/vb-forms.js:893"
   ]
  },
  "Insert ActiveX Control...": {
@@ -20731,7 +20751,7 @@
  },
  "Invalid MultiPage page count": {
   "where": [
-   "common/vb-forms.js:1949"
+   "common/vb-forms.js:2053"
   ]
  },
  "Invalid Name Error": {
@@ -20746,24 +20766,24 @@
  },
  "Invalid Page": {
   "where": [
-   "common/vb-forms.js:833"
+   "common/vb-forms.js:933"
   ]
  },
  "Invalid Page index": {
   "where": [
-   "common/vb-forms.js:913",
-   "common/vb-forms.js:925"
+   "common/vb-forms.js:1013",
+   "common/vb-forms.js:1025"
   ]
  },
  "Invalid Page name": {
   "where": [
-   "common/vb-forms.js:886",
-   "common/vb-forms.js:911"
+   "common/vb-forms.js:986",
+   "common/vb-forms.js:1011"
   ]
  },
  "Invalid Tab index": {
   "where": [
-   "common/vb-forms.js:949"
+   "common/vb-forms.js:1049"
   ]
  },
  "Invalid Timer interval": {
@@ -20848,7 +20868,7 @@
  },
  "Invalid control name": {
   "where": [
-   "common/vb-forms.js:863"
+   "common/vb-forms.js:963"
   ]
  },
  "Invalid custom-shape coordinate system": {
@@ -21207,7 +21227,7 @@
  },
  "Keyword": {
   "where": [
-   "common/vb-ide.js:1719"
+   "common/vb-ide.js:1758"
   ]
  },
  "Known types: column clustered 51, bar clustered 57, line 4, pie 5, scatter -4169, area 1, doughnut -4120. Any other type fails.": {
@@ -21227,7 +21247,7 @@
  },
  "L&anguage:": {
   "where": [
-   "common/ui.js:2069"
+   "common/ui.js:2071"
   ]
  },
  "L&etters and Mailings": {
@@ -21381,7 +21401,7 @@
  },
  "Last Value": {
   "where": [
-   "common/vb-ide.js:1327"
+   "common/vb-ide.js:1366"
   ]
  },
  "Last co&lumn": {
@@ -21452,7 +21472,7 @@
  },
  "Lavender": {
   "where": [
-   "common/ui.js:2228"
+   "common/ui.js:2230"
   ]
  },
  "Layered Glass": {
@@ -21860,18 +21880,18 @@
  },
  "Light Blue": {
   "where": [
-   "common/ui.js:2228",
+   "common/ui.js:2230",
    "matheuse/js/ribbon-styles.js:355"
   ]
  },
  "Light Green": {
   "where": [
-   "common/ui.js:2228"
+   "common/ui.js:2230"
   ]
  },
  "Light Orange": {
   "where": [
-   "common/ui.js:2228"
+   "common/ui.js:2230"
   ]
  },
  "Light Red Fill": {
@@ -21886,12 +21906,12 @@
  },
  "Light Turquoise": {
   "where": [
-   "common/ui.js:2228"
+   "common/ui.js:2230"
   ]
  },
  "Light Yellow": {
   "where": [
-   "common/ui.js:2228"
+   "common/ui.js:2230"
   ]
  },
  "Light bulb": {
@@ -21931,7 +21951,7 @@
  },
  "Lime": {
   "where": [
-   "common/ui.js:2228"
+   "common/ui.js:2230"
   ]
  },
  "Limit formatting to a selection of styles": {
@@ -22003,13 +22023,13 @@
  },
  "Line Number": {
   "where": [
-   "common/vb-ide.js:1291",
-   "common/vb-ide.js:1299"
+   "common/vb-ide.js:1330",
+   "common/vb-ide.js:1338"
   ]
  },
  "Line Number:": {
   "where": [
-   "common/vb-ide.js:421"
+   "common/vb-ide.js:428"
   ]
  },
  "Line Numbers": {
@@ -22072,17 +22092,17 @@
  },
  "Line {0}: {1}": {
   "where": [
-   "common/vb-ide.js:301"
+   "common/vb-ide.js:308"
   ]
  },
  "Line {0}| {1}": {
   "where": [
-   "common/vb-ide.js:134"
+   "common/vb-ide.js:141"
   ]
  },
  "Line#": {
   "where": [
-   "common/vb-ide.js:1254"
+   "common/vb-ide.js:1293"
   ]
  },
  "Linear Venn": {
@@ -22575,8 +22595,8 @@
  },
  "Macro finished.": {
   "where": [
-   "common/vb-ide.js:1079",
-   "common/vb-ide.js:1155"
+   "common/vb-ide.js:1121",
+   "common/vb-ide.js:1197"
   ]
  },
  "Macro is not available in this VBA project": {
@@ -22596,8 +22616,8 @@
   "where": [
    "common/macros.js:602",
    "common/macros.js:606",
-   "common/vb-ide.js:925",
-   "matheuse/js/drawing.js:593"
+   "common/vb-ide.js:964",
+   "common/vb-ide.js:1216"
   ]
  },
  "Macro sheets and dialog sheets appear in Sheets. Editing their cells fails. A chart sheet has no Range.": {
@@ -22635,7 +22655,7 @@
  },
  "Made possible by open source software: {0}.": {
   "where": [
-   "common/ui.js:1673",
+   "common/ui.js:1675",
    "index.html:610"
   ]
  },
@@ -23247,8 +23267,8 @@
  },
  "Melina Office Visual Basic": {
   "where": [
-   "common/vb-ide.js:255",
-   "common/vb-ide.js:1876",
+   "common/vb-ide.js:262",
+   "common/vb-ide.js:1915",
    "ecrivaine/js/commands.js:510",
    "matheuse/js/commands.js:262"
   ]
@@ -23390,7 +23410,7 @@
  },
  "Microsoft, {0} and Office are trademarks of Microsoft Corporation. {1} is an independent work and is not affiliated with Microsoft.": {
   "where": [
-   "common/ui.js:1680"
+   "common/ui.js:1682"
   ]
  },
  "Middle": {
@@ -23547,12 +23567,18 @@
  },
  "Module": {
   "where": [
-   "common/vb-forms.js:1723"
+   "common/vb-forms.js:1826"
+  ]
+ },
+ "Modules": {
+  "where": [
+   "common/vb-ide.js:1010",
+   "common/vb-ide.js:1212"
   ]
  },
  "Modules not compiled: {0}": {
   "where": [
-   "common/vb-ide.js:1013"
+   "common/vb-ide.js:1055"
   ]
  },
  "Monarch (3 7/8 x 7 1/2 in)": {
@@ -23612,7 +23638,7 @@
  },
  "More Colors...": {
   "where": [
-   "common/ui.js:2211"
+   "common/ui.js:2213"
   ]
  },
  "More Contrast": {
@@ -23693,7 +23719,7 @@
  },
  "Move Down": {
   "where": [
-   "common/vb-forms.js:2127",
+   "common/vb-forms.js:2234",
    "ecrivaine/js/bibliography-ui.js:108",
    "ecrivaine/js/commands.js:631",
    "ecrivaine/js/outline.js:107"
@@ -23714,12 +23740,12 @@
  },
  "Move Page Left": {
   "where": [
-   "common/vb-forms.js:2032"
+   "common/vb-forms.js:2139"
   ]
  },
  "Move Page Right": {
   "where": [
-   "common/vb-forms.js:2032"
+   "common/vb-forms.js:2139"
   ]
  },
  "Move Paragraph": {
@@ -23745,12 +23771,12 @@
  },
  "Move Tab Left": {
   "where": [
-   "common/vb-forms.js:2032"
+   "common/vb-forms.js:2139"
   ]
  },
  "Move Tab Right": {
   "where": [
-   "common/vb-forms.js:2032"
+   "common/vb-forms.js:2139"
   ]
  },
  "Move Table": {
@@ -23765,7 +23791,7 @@
  },
  "Move Up": {
   "where": [
-   "common/vb-forms.js:2127",
+   "common/vb-forms.js:2234",
    "ecrivaine/js/bibliography-ui.js:104",
    "ecrivaine/js/commands.js:630",
    "ecrivaine/js/outline.js:107"
@@ -23833,7 +23859,7 @@
  },
  "MultiPage": {
   "where": [
-   "common/vb-forms.js:2111"
+   "common/vb-forms.js:2218"
   ]
  },
  "Multiple": {
@@ -23904,7 +23930,7 @@
  },
  "Name": {
   "where": [
-   "common/vb-forms.js:778",
+   "common/vb-forms.js:874",
    "matheuse/js/dialogs.js:494",
    "matheuse/js/dialogs3.js:310"
   ]
@@ -24237,7 +24263,7 @@
  },
  "New UserForm...": {
   "where": [
-   "common/vb-ide.js:2015"
+   "common/vb-ide.js:2056"
   ]
  },
  "New Window": {
@@ -24343,7 +24369,7 @@
  },
  "New|color": {
   "where": [
-   "common/ui.js:2265"
+   "common/ui.js:2267"
   ]
  },
  "Nex&t": {
@@ -24434,7 +24460,7 @@
  },
  "Nikki (暖暖), an optional assistant, is shown from {0}. Her name and likeness are the copyright of Papergames (叠纸), also known as Infold. Melina Office is not affiliated with them. That sprite is not covered by these licenses and is not licensed for commercial use.": {
   "where": [
-   "common/ui.js:1678",
+   "common/ui.js:1680",
    "index.html:613"
   ]
  },
@@ -24480,8 +24506,8 @@
  },
  "No Color": {
   "where": [
-   "common/ui.js:1916",
-   "common/ui.js:1923",
+   "common/ui.js:1918",
+   "common/ui.js:1925",
    "ecrivaine/js/app.js:222",
    "matheuse/js/dialogs2.js:468"
   ]
@@ -24498,8 +24524,8 @@
  },
  "No Fill": {
   "where": [
-   "common/ui.js:1916",
-   "common/ui.js:2209",
+   "common/ui.js:1918",
+   "common/ui.js:2211",
    "ecrivaine/js/dialogs3.js:18",
    "ecrivaine/js/dialogs3.js:27"
   ]
@@ -24511,8 +24537,8 @@
  },
  "No Line": {
   "where": [
-   "common/ui.js:1916",
-   "common/ui.js:2209",
+   "common/ui.js:1918",
+   "common/ui.js:2211",
    "ecrivaine/js/dialogs3.js:31",
    "oratrice/js/dialogs.js:29"
   ]
@@ -24812,17 +24838,17 @@
  },
  "Not available on this platform because the open file has no path.": {
   "where": [
-   "common/vb-ide.js:1547"
+   "common/vb-ide.js:1586"
   ]
  },
  "Not available on this platform because this application does not implement it.": {
   "where": [
-   "common/vb-ide.js:1548"
+   "common/vb-ide.js:1587"
   ]
  },
  "Not available on this platform because this session has no file host.": {
   "where": [
-   "common/vb-ide.js:1549"
+   "common/vb-ide.js:1588"
   ]
  },
  "Not in Dictionary": {
@@ -25259,7 +25285,7 @@
  },
  "Object Values": {
   "where": [
-   "common/vb-ide.js:1362"
+   "common/vb-ide.js:1401"
   ]
  },
  "Object already loaded": {
@@ -25349,7 +25375,7 @@
  },
  "Olive Green": {
   "where": [
-   "common/ui.js:2228"
+   "common/ui.js:2230"
   ]
  },
  "Omit background &graphics from master": {
@@ -25584,17 +25610,17 @@
  },
  "Open Document VBA Project...": {
   "where": [
-   "common/vb-ide.js:1215"
+   "common/vb-ide.js:1269"
   ]
  },
  "Open Files...": {
   "where": [
-   "common/vb-forms.js:2154"
+   "common/vb-forms.js:2261"
   ]
  },
  "Open Folder...": {
   "where": [
-   "common/vb-forms.js:2154"
+   "common/vb-forms.js:2261"
   ]
  },
  "Open another workbook to merge its cell styles.": {
@@ -25611,7 +25637,7 @@
  },
  "Open source licenses": {
   "where": [
-   "common/ui.js:1674",
+   "common/ui.js:1676",
    "index.html:610"
   ]
  },
@@ -25632,7 +25658,7 @@
  },
  "Open this Visual Basic project.": {
   "where": [
-   "common/vb-forms.js:2180"
+   "common/vb-forms.js:2287"
   ]
  },
  "Open workbooks are listed at the bottom of the Window menu.": {
@@ -25773,7 +25799,7 @@
  },
  "Orange": {
   "where": [
-   "common/ui.js:2228",
+   "common/ui.js:2230",
    "matheuse/js/ribbon-styles.js:355"
   ]
  },
@@ -26246,11 +26272,6 @@
    "matheuse/js/ribbon.js:80"
   ]
  },
- "Page Caption": {
-  "where": [
-   "common/vb-forms.js:2031"
-  ]
- },
  "Page Down|key": {
   "where": [
    "common/ui.js:59"
@@ -26435,7 +26456,7 @@
  },
  "Pale Blue": {
   "where": [
-   "common/ui.js:2228"
+   "common/ui.js:2230"
   ]
  },
  "Panes, Pane, View, CommandBars, FileDialog, Dialogs": {
@@ -26610,7 +26631,7 @@
  },
  "Password": {
   "where": [
-   "common/ui.js:1741",
+   "common/ui.js:1743",
    "matheuse/js/app.js:179"
   ]
  },
@@ -26801,7 +26822,7 @@
  },
  "Patterned Lines...": {
   "where": [
-   "common/ui.js:2216"
+   "common/ui.js:2218"
   ]
  },
  "Patterns": {
@@ -26819,12 +26840,12 @@
  },
  "Paused": {
   "where": [
-   "common/vb-ide.js:1071"
+   "common/vb-ide.js:1113"
   ]
  },
  "Paused at {0}, line {1}": {
   "where": [
-   "common/vb-forms.js:1884"
+   "common/vb-forms.js:1988"
   ]
  },
  "Peacock": {
@@ -26986,12 +27007,12 @@
  },
  "Pick:": {
   "where": [
-   "common/ui.js:2262"
+   "common/ui.js:2264"
   ]
  },
  "Picture": {
   "where": [
-   "common/vb-forms.js:2097",
+   "common/vb-forms.js:2204",
    "ecrivaine/js/app.js:349",
    "ecrivaine/js/commands.js:285",
    "ecrivaine/js/dialogs.js:945"
@@ -27091,7 +27112,7 @@
  },
  "Pink": {
   "where": [
-   "common/ui.js:2228",
+   "common/ui.js:2230",
    "ecrivaine/js/app.js:183"
   ]
  },
@@ -27195,7 +27216,7 @@
  },
  "Plum": {
   "where": [
-   "common/ui.js:2228"
+   "common/ui.js:2230"
   ]
  },
  "Plus": {
@@ -27490,9 +27511,9 @@
  },
  "Preview Form": {
   "where": [
-   "common/vb-forms.js:1008",
-   "common/vb-forms.js:2107",
-   "common/vb-ide.js:1135"
+   "common/vb-forms.js:1108",
+   "common/vb-forms.js:2214",
+   "common/vb-ide.js:1177"
   ]
  },
  "Preview Results": {
@@ -27778,6 +27799,12 @@
    "ecrivaine/js/templates.js:38"
   ]
  },
+ "Project": {
+  "where": [
+   "common/vb-ide.js:1212",
+   "common/vb-ide.js:1281"
+  ]
+ },
  "Project Overview": {
   "where": [
    "oratrice/js/app.js:1782"
@@ -27845,12 +27872,12 @@
  },
  "Property Page": {
   "where": [
-   "common/vb-forms.js:1177"
+   "common/vb-forms.js:1277"
   ]
  },
  "Property Page...": {
   "where": [
-   "common/vb-forms.js:1914"
+   "common/vb-forms.js:2018"
   ]
  },
  "Property dictionary is too large": {
@@ -27875,7 +27902,7 @@
  },
  "Property-page selection changed": {
   "where": [
-   "common/vb-forms.js:1919"
+   "common/vb-forms.js:2023"
   ]
  },
  "Proportional": {
@@ -27942,7 +27969,7 @@
  },
  "Provided as is, without warranty. Melina Office is an independent project. Product names in its documentation are trademarks of their owners; Melina Office is not affiliated with them.": {
   "where": [
-   "common/ui.js:1677",
+   "common/ui.js:1679",
    "index.html:612"
   ]
  },
@@ -28413,8 +28440,8 @@
  },
  "Ready": {
   "where": [
-   "common/vb-ide.js:99",
-   "common/vb-ide.js:1394",
+   "common/vb-ide.js:101",
+   "common/vb-ide.js:1433",
    "matheuse/js/app.js:674",
    "matheuse/js/app.js:713"
   ]
@@ -28431,7 +28458,7 @@
  },
  "Recent Colors": {
   "where": [
-   "common/ui.js:2208"
+   "common/ui.js:2210"
   ]
  },
  "Recent Files": {
@@ -28550,7 +28577,7 @@
  },
  "Red": {
   "where": [
-   "common/ui.js:2228",
+   "common/ui.js:2230",
    "ecrivaine/js/app.js:183",
    "ecrivaine/js/dialogs3.js:631",
    "matheuse/js/ribbon-styles.js:354"
@@ -28568,7 +28595,7 @@
  },
  "Redo": {
   "where": [
-   "common/vb-forms.js:2106",
+   "common/vb-forms.js:2213",
    "ecrivaine/js/commands.js:259"
   ]
  },
@@ -28644,7 +28671,7 @@
  },
  "References": {
   "where": [
-   "common/vb-ide.js:981",
+   "common/vb-ide.js:1023",
    "ecrivaine/js/panes.js:100"
   ]
  },
@@ -28738,6 +28765,11 @@
    "oratrice/js/commands.js:212"
   ]
  },
+ "Reload": {
+  "where": [
+   "common/vb-ide.js:1204"
+  ]
+ },
  "Reload fonts on your computer...": {
   "where": [
    "common/core.js:838"
@@ -28750,7 +28782,7 @@
  },
  "Remove": {
   "where": [
-   "common/vb-ide.js:1329",
+   "common/vb-ide.js:1368",
    "oratrice/js/panes.js:784"
   ]
  },
@@ -28771,12 +28803,12 @@
  },
  "Remove All": {
   "where": [
-   "common/vb-ide.js:1330"
+   "common/vb-ide.js:1369"
   ]
  },
  "Remove All Breakpoints": {
   "where": [
-   "common/vb-ide.js:1294"
+   "common/vb-ide.js:1333"
   ]
  },
  "Remove Borders": {
@@ -28786,7 +28818,7 @@
  },
  "Remove Breakpoint": {
   "where": [
-   "common/vb-ide.js:1293"
+   "common/vb-ide.js:1332"
   ]
  },
  "Remove Content Control": {
@@ -28809,7 +28841,7 @@
  },
  "Remove Module": {
   "where": [
-   "common/vb-ide.js:1091"
+   "common/vb-ide.js:1133"
   ]
  },
  "Remove Numbering": {
@@ -28819,7 +28851,7 @@
  },
  "Remove Page": {
   "where": [
-   "common/vb-forms.js:2008"
+   "common/vb-forms.js:2115"
   ]
  },
  "Remove Page &Break": {
@@ -28839,12 +28871,12 @@
  },
  "Remove Tab": {
   "where": [
-   "common/vb-forms.js:2008"
+   "common/vb-forms.js:2115"
   ]
  },
  "Remove VBA module {0} from this project?": {
   "where": [
-   "common/vb-ide.js:1093"
+   "common/vb-ide.js:1135"
   ]
  },
  "Remove character / paragraph formatting": {
@@ -29237,7 +29269,7 @@
  },
  "Returns": {
   "where": [
-   "common/vb-ide.js:1540"
+   "common/vb-ide.js:1579"
   ]
  },
  "Returns -1 when a step ran.": {
@@ -31070,7 +31102,7 @@
  },
  "Rose": {
   "where": [
-   "common/ui.js:2228"
+   "common/ui.js:2230"
   ]
  },
  "Rota&tion:": {
@@ -31323,15 +31355,20 @@
  },
  "Run": {
   "where": [
-   "common/vb-forms.js:1179",
-   "ecrivaine/js/dom-console.js:931",
-   "ecrivaine/js/ribbon.js:137",
-   "matheuse/js/dom-console.js:933"
+   "common/vb-forms.js:1279",
+   "common/vb-ide.js:1214",
+   "common/vb-ide.js:1282",
+   "ecrivaine/js/dom-console.js:931"
+  ]
+ },
+ "Run & Debug": {
+  "where": [
+   "common/vb-ide.js:1214"
   ]
  },
  "Run Draft": {
   "where": [
-   "common/vb-ide.js:1151"
+   "common/vb-ide.js:1193"
   ]
  },
  "Run Form": {
@@ -31343,7 +31380,7 @@
  },
  "Run Form needs a page": {
   "where": [
-   "common/vb-forms.js:2153"
+   "common/vb-forms.js:2260"
   ]
  },
  "Run Macro": {
@@ -31353,7 +31390,7 @@
  },
  "Run Property Page": {
   "where": [
-   "common/vb-forms.js:1178"
+   "common/vb-forms.js:1278"
   ]
  },
  "Run Script": {
@@ -31388,7 +31425,7 @@
  },
  "Run code from this Visual Basic property page?": {
   "where": [
-   "common/vb-forms.js:1179"
+   "common/vb-forms.js:1279"
   ]
  },
  "Run, SendKeys, Wait, OnTime": {
@@ -31398,8 +31435,8 @@
  },
  "Running": {
   "where": [
-   "common/vb-forms.js:1890",
-   "common/vb-ide.js:92"
+   "common/vb-forms.js:1994",
+   "common/vb-ide.js:94"
   ]
  },
  "Runs a macro": {
@@ -31504,7 +31541,7 @@
  },
  "Same Size": {
   "where": [
-   "common/vb-forms.js:1900"
+   "common/vb-forms.js:2004"
   ]
  },
  "Same as Previous": {
@@ -31573,9 +31610,9 @@
  "Save": {
   "where": [
    "common/ribbon.js:344",
+   "common/vb-ide.js:1281",
    "ecrivaine/js/dialogs3.js:641",
-   "ecrivaine/js/dom-console.js:826",
-   "ecrivaine/js/dom-console.js:855"
+   "ecrivaine/js/dom-console.js:826"
   ]
  },
  "Save &As...": {
@@ -31633,7 +31670,7 @@
  },
  "Save Project &As...": {
   "where": [
-   "common/vb-ide.js:1217"
+   "common/vb-ide.js:1271"
   ]
  },
  "Save VBA Project": {
@@ -31902,7 +31939,7 @@
  },
  "Sea Green": {
   "where": [
-   "common/ui.js:2228"
+   "common/ui.js:2230"
   ]
  },
  "Search": {
@@ -32243,7 +32280,7 @@
  },
  "Select an editable UserForm, or add or import one first.": {
   "where": [
-   "common/vb-ide.js:947"
+   "common/vb-ide.js:984"
   ]
  },
  "Select an element of the slide, then click \"Add Effect\" to add animation.": {
@@ -32890,7 +32927,7 @@
  },
  "Shortcut keys": {
   "where": [
-   "common/ui.js:2117"
+   "common/ui.js:2119"
   ]
  },
  "Shortcut menu": {
@@ -33019,12 +33056,12 @@
  },
  "Show Screen&Tips on toolbars": {
   "where": [
-   "common/ui.js:2140"
+   "common/ui.js:2142"
   ]
  },
  "Show Standard and Formatting toolbars on t&wo rows": {
   "where": [
-   "common/ui.js:2139"
+   "common/ui.js:2141"
   ]
  },
  "Show Text Formatting": {
@@ -33079,7 +33116,7 @@
  },
  "Show shortcut &keys in ScreenTips": {
   "where": [
-   "common/ui.js:2136"
+   "common/ui.js:2138"
   ]
  },
  "Show slides": {
@@ -33190,7 +33227,7 @@
  },
  "Signature": {
   "where": [
-   "common/vb-ide.js:1536"
+   "common/vb-ide.js:1575"
   ]
  },
  "Silver": {
@@ -33346,7 +33383,7 @@
  },
  "Sky Blue": {
   "where": [
-   "common/ui.js:2228"
+   "common/ui.js:2230"
   ]
  },
  "Slant Down": {
@@ -33942,7 +33979,7 @@
  },
  "Some of this file can't be saved exactly as it was:": {
   "where": [
-   "common/ui.js:1730"
+   "common/ui.js:1732"
   ]
  },
  "Some paragraph formatting could not be read": {
@@ -34152,7 +34189,7 @@
  },
  "Source": {
   "where": [
-   "common/vb-ide.js:1254",
+   "common/vb-ide.js:1293",
    "matheuse/js/dialogs.js:950"
   ]
  },
@@ -34548,12 +34585,12 @@
  },
  "Standalone Visual Basic...": {
   "where": [
-   "common/vb-ide.js:1169"
+   "common/vb-ide.js:1210"
   ]
  },
  "Standard": {
   "where": [
-   "common/ui.js:2264",
+   "common/ui.js:2266",
    "ecrivaine/js/app.js:336",
    "ecrivaine/js/bibliography-gbt7714.js:22",
    "ecrivaine/js/commands.js:285"
@@ -34561,7 +34598,7 @@
  },
  "Standard Colors": {
   "where": [
-   "common/ui.js:2207"
+   "common/ui.js:2209"
   ]
  },
  "Standard Only": {
@@ -34636,16 +34673,6 @@
    "oratrice/js/panes.js:811"
   ]
  },
- "Start &Debug": {
-  "where": [
-   "common/vb-ide.js:1224"
-  ]
- },
- "Start &Run": {
-  "where": [
-   "common/vb-ide.js:1225"
-  ]
- },
  "Start &With Previous": {
   "where": [
    "oratrice/js/panes.js:810"
@@ -34659,12 +34686,12 @@
  },
  "Start Debug": {
   "where": [
-   "common/vb-ide.js:1158"
+   "common/vb-ide.js:1199"
   ]
  },
  "Start Debug (F5)": {
   "where": [
-   "common/vb-ide.js:1233"
+   "common/vb-ide.js:1274"
   ]
  },
  "Start Enforcing Protection": {
@@ -34684,7 +34711,7 @@
  },
  "Start Run": {
   "where": [
-   "common/vb-ide.js:1234"
+   "common/vb-ide.js:1275"
   ]
  },
  "Start Slide Show": {
@@ -34863,33 +34890,23 @@
    "oratrice/js/dialogs.js:55"
   ]
  },
- "Step &Into": {
-  "where": [
-   "common/vb-ide.js:1228"
-  ]
- },
- "Step &Over": {
-  "where": [
-   "common/vb-ide.js:1227"
-  ]
- },
  "Step Into": {
   "where": [
-   "common/vb-forms.js:1894",
-   "common/vb-ide.js:1160",
-   "common/vb-ide.js:1236"
+   "common/vb-forms.js:1998",
+   "common/vb-ide.js:1201",
+   "common/vb-ide.js:1277"
   ]
  },
  "Step Out": {
   "where": [
-   "common/vb-forms.js:1895"
+   "common/vb-forms.js:1999"
   ]
  },
  "Step Over": {
   "where": [
-   "common/vb-forms.js:1894",
-   "common/vb-ide.js:1161",
-   "common/vb-ide.js:1237"
+   "common/vb-forms.js:1998",
+   "common/vb-ide.js:1202",
+   "common/vb-ide.js:1278"
   ]
  },
  "Step Up Process": {
@@ -34937,8 +34954,8 @@
  },
  "Stop Debugging": {
   "where": [
-   "common/vb-ide.js:1162",
-   "common/vb-ide.js:1238"
+   "common/vb-ide.js:1203",
+   "common/vb-ide.js:1279"
   ]
  },
  "Stop Form": {
@@ -34960,8 +34977,8 @@
  },
  "Stopped": {
   "where": [
-   "common/vb-forms.js:1886",
-   "common/vb-ide.js:1079"
+   "common/vb-forms.js:1990",
+   "common/vb-ide.js:1121"
   ]
  },
  "Stored flags, not a separate drawing effect.": {
@@ -35366,7 +35383,7 @@
  },
  "T&heme:": {
   "where": [
-   "common/ui.js:2066"
+   "common/ui.js:2068"
   ]
  },
  "T&o:": {
@@ -35439,11 +35456,6 @@
    "oratrice/js/panes.js:564"
   ]
  },
- "Tab Caption": {
-  "where": [
-   "common/vb-forms.js:2031"
-  ]
- },
  "Tab Character": {
   "where": [
    "ecrivaine/js/find.js:574",
@@ -35459,7 +35471,7 @@
  },
  "Tab Order": {
   "where": [
-   "common/vb-forms.js:1901"
+   "common/vb-forms.js:2005"
   ]
  },
  "Tab character": {
@@ -35720,7 +35732,7 @@
  },
  "Tan": {
   "where": [
-   "common/ui.js:2228"
+   "common/ui.js:2230"
   ]
  },
  "Target": {
@@ -35813,7 +35825,7 @@
  },
  "Teal": {
   "where": [
-   "common/ui.js:2228",
+   "common/ui.js:2230",
    "ecrivaine/js/app.js:183"
   ]
  },
@@ -36261,7 +36273,7 @@
  },
  "That form could not be run: {0}": {
   "where": [
-   "common/vb-forms.js:2184"
+   "common/vb-forms.js:2291"
   ]
  },
  "That paragraph text. No story index.": {
@@ -36321,9 +36333,9 @@
  },
  "The VB runtime is not running": {
   "where": [
-   "common/vb-ide.js:592",
-   "common/vb-ide.js:618",
-   "common/vb-ide.js:1418",
+   "common/vb-ide.js:599",
+   "common/vb-ide.js:625",
+   "common/vb-ide.js:1457",
    "ecrivaine/js/dom-console.js:869"
   ]
  },
@@ -36483,7 +36495,7 @@
  },
  "The code could not be compiled.": {
   "where": [
-   "common/vb-ide.js:251"
+   "common/vb-ide.js:258"
   ]
  },
  "The comment body.": {
@@ -36531,13 +36543,13 @@
    "common/macros.js:469",
    "common/macros.js:484",
    "common/macros.js:487",
-   "common/vb-forms.js:1795"
+   "common/vb-forms.js:1899"
   ]
  },
  "The control selection changed": {
   "where": [
-   "common/vb-forms.js:1775",
-   "common/vb-forms.js:1802"
+   "common/vb-forms.js:1879",
+   "common/vb-forms.js:1906"
   ]
  },
  "The conversion the notes editor already performs. Endnotes.Convert is the same.": {
@@ -36680,10 +36692,10 @@
  },
  "The document or VBA project has changed. Reload the project before applying changes.": {
   "where": [
-   "common/vb-ide.js:932",
-   "common/vb-ide.js:1048",
-   "common/vb-ide.js:1142",
-   "common/vb-ide.js:1204"
+   "common/vb-ide.js:971",
+   "common/vb-ide.js:1090",
+   "common/vb-ide.js:1184",
+   "common/vb-ide.js:1251"
   ]
  },
  "The document stylesheet is damaged": {
@@ -36922,7 +36934,7 @@
  },
  "The form designer is closed": {
   "where": [
-   "common/vb-forms.js:1878"
+   "common/vb-forms.js:1982"
   ]
  },
  "The form field settings are damaged": {
@@ -36938,12 +36950,12 @@
  },
  "The form picture was left out.": {
   "where": [
-   "common/vb-forms.js:1558"
+   "common/vb-forms.js:1661"
   ]
  },
  "The form project did not compile": {
   "where": [
-   "common/vb-forms.js:1670"
+   "common/vb-forms.js:1773"
   ]
  },
  "The form runtime is not loaded": {
@@ -37175,8 +37187,8 @@
  },
  "The new language is used in the windows you open from now on.": {
   "where": [
-   "common/ui.js:2038",
-   "common/ui.js:2044"
+   "common/ui.js:2040",
+   "common/ui.js:2046"
   ]
  },
  "The note story.": {
@@ -37314,7 +37326,7 @@
  },
  "The password is incorrect. Try again.": {
   "where": [
-   "common/ui.js:1741"
+   "common/ui.js:1743"
   ]
  },
  "The password is incorrect. {0} cannot open the document.": {
@@ -37463,7 +37475,7 @@
  },
  "The program is not paused.": {
   "where": [
-   "common/vb-ide.js:652"
+   "common/vb-ide.js:659"
   ]
  },
  "The pronoun \"I\" is always capitalized.": {
@@ -37546,7 +37558,7 @@
  },
  "The script editor did not load.": {
   "where": [
-   "common/vb-ide.js:1869",
+   "common/vb-ide.js:1908",
    "ecrivaine/js/dom-console.js:760",
    "matheuse/js/dom-console.js:766",
    "oratrice/js/dom-console.js:756"
@@ -37899,7 +37911,7 @@
  },
  "Theme Colors": {
   "where": [
-   "common/ui.js:2206"
+   "common/ui.js:2208"
   ]
  },
  "Theme Fonts": {
@@ -38321,7 +38333,7 @@
  },
  "This VBA project is read-only.": {
   "where": [
-   "common/vb-ide.js:1204"
+   "common/vb-ide.js:1251"
   ]
  },
  "This VBA source module is too large.": {
@@ -38472,13 +38484,13 @@
  },
  "This file has no Visual Basic form": {
   "where": [
-   "common/vb-forms.js:1518"
+   "common/vb-forms.js:1621"
   ]
  },
  "This file is not a Visual Basic project.": {
   "where": [
-   "common/vb-ide.js:762",
-   "common/vb-ide.js:766"
+   "common/vb-ide.js:769",
+   "common/vb-ide.js:773"
   ]
  },
  "This file is not a supported VBA source module.": {
@@ -38654,7 +38666,7 @@
  },
  "This project (Melina Office) is a derivative work of {0}. VibeOffice code, including later updates taken from upstream, remains under the Apache License 2.0. Code added by Melina is under the GNU General Public License v3.0. The combined work is distributed under GPLv3, and the Apache-2.0 notices are kept.": {
   "where": [
-   "common/ui.js:1675",
+   "common/ui.js:1677",
    "index.html:611"
   ]
  },
@@ -39137,7 +39149,7 @@
  },
  "Toggle Breakpoint": {
   "where": [
-   "common/vb-forms.js:1892"
+   "common/vb-forms.js:1996"
   ]
  },
  "Toggle between text and object selection": {
@@ -39210,7 +39222,7 @@
  },
  "Tool&bars": {
   "where": [
-   "common/ui.js:2143"
+   "common/ui.js:2145"
   ]
  },
  "Toolbar Options": {
@@ -39220,7 +39232,7 @@
  },
  "Toolbars:": {
   "where": [
-   "common/ui.js:2143"
+   "common/ui.js:2145"
   ]
  },
  "Tools": {
@@ -39509,17 +39521,17 @@
  },
  "Triggered Breakpoint": {
   "where": [
-   "common/vb-ide.js:94"
+   "common/vb-ide.js:96"
   ]
  },
  "Triggered Error Interrupt": {
   "where": [
-   "common/vb-ide.js:95"
+   "common/vb-ide.js:97"
   ]
  },
  "Triggered Watch": {
   "where": [
-   "common/vb-ide.js:96"
+   "common/vb-ide.js:98"
   ]
  },
  "Triple": {
@@ -39560,7 +39572,7 @@
  },
  "Turquoise": {
   "where": [
-   "common/ui.js:2228",
+   "common/ui.js:2230",
    "ecrivaine/js/app.js:183"
   ]
  },
@@ -39574,7 +39586,7 @@
  },
  "Type": {
   "where": [
-   "common/vb-ide.js:1556",
+   "common/vb-ide.js:1595",
    "ecrivaine/js/bibliography-data.js:461",
    "ecrivaine/js/dialogs2.js:306",
    "matheuse/js/dialogs.js:604"
@@ -39779,7 +39791,7 @@
  },
  "Undo": {
   "where": [
-   "common/vb-forms.js:2106",
+   "common/vb-forms.js:2213",
    "ecrivaine/js/commands.js:258",
    "oratrice/js/dialogs.js:983"
   ]
@@ -40329,7 +40341,7 @@
  },
  "UserForm Project...": {
   "where": [
-   "common/vb-ide.js:2017"
+   "common/vb-ide.js:2058"
   ]
  },
  "Uses the existing reply. Deeper thread properties fail.": {
@@ -40359,12 +40371,12 @@
  },
  "VB project exceeds the import limit": {
   "where": [
-   "common/vb-forms.js:1263"
+   "common/vb-forms.js:1366"
   ]
  },
  "VB6 Source ZIP": {
   "where": [
-   "common/vb-forms.js:1904"
+   "common/vb-forms.js:2008"
   ]
  },
  "VB6 engine is not built. Run make": {
@@ -40397,7 +40409,7 @@
  },
  "VBA project updated in the document. Save the macro-enabled document to write the file.": {
   "where": [
-   "common/vb-ide.js:1144"
+   "common/vb-ide.js:1186"
   ]
  },
  "Va&lidation...": {
@@ -40587,7 +40599,7 @@
  },
  "VibeOffice": {
   "where": [
-   "common/ui.js:1676"
+   "common/ui.js:1678"
   ]
  },
  "Vie&w": {
@@ -40606,8 +40618,8 @@
  },
  "View Code": {
   "where": [
-   "common/vb-forms.js:1897",
-   "common/vb-forms.js:2141"
+   "common/vb-forms.js:2001",
+   "common/vb-forms.js:2248"
   ]
  },
  "View Merged Data": {
@@ -40653,7 +40665,7 @@
  },
  "Violet": {
   "where": [
-   "common/ui.js:2228",
+   "common/ui.js:2230",
    "ecrivaine/js/app.js:184"
   ]
  },
@@ -40674,10 +40686,10 @@
  },
  "Visual Basic": {
   "where": [
-   "common/vb-forms.js:1904",
-   "common/vb-forms.js:2154",
-   "common/vb-forms.js:2177",
-   "common/vb-forms.js:2180"
+   "common/vb-forms.js:2008",
+   "common/vb-forms.js:2261",
+   "common/vb-forms.js:2284",
+   "common/vb-forms.js:2287"
   ]
  },
  "Visual Basic 6": {
@@ -40694,7 +40706,7 @@
  },
  "Visual Basic Form Project": {
   "where": [
-   "common/vb-forms.js:1928"
+   "common/vb-forms.js:2032"
   ]
  },
  "Visual Basic is not available in this editor.": {
@@ -40750,6 +40762,11 @@
   "where": [
    "ecrivaine/js/dialogs3.js:85",
    "oratrice/js/dialogs.js:503"
+  ]
+ },
+ "Watch": {
+  "where": [
+   "common/vb-ide.js:1399"
   ]
  },
  "Watch Window": {
@@ -40993,7 +41010,7 @@
  },
  "White": {
   "where": [
-   "common/ui.js:2228",
+   "common/ui.js:2230",
    "matheuse/js/ribbon-styles.js:358",
    "oratrice/js/slideshow.js:947"
   ]
@@ -41102,6 +41119,7 @@
  },
  "Window": {
   "where": [
+   "common/vb-ide.js:1281",
    "ecrivaine/js/ribbon.js:82",
    "matheuse/js/ribbon.js:83"
   ]
@@ -41325,8 +41343,8 @@
  },
  "Working...": {
   "where": [
-   "common/ui.js:2841",
-   "common/ui.js:2843"
+   "common/ui.js:2843",
+   "common/ui.js:2845"
   ]
  },
  "Works Cited": {
@@ -41467,7 +41485,7 @@
  },
  "Yellow": {
   "where": [
-   "common/ui.js:2228",
+   "common/ui.js:2230",
    "ecrivaine/js/app.js:183",
    "matheuse/js/ribbon-styles.js:357"
   ]
@@ -41620,22 +41638,22 @@
  "Zoom": {
   "where": [
    "common/ui.js:665",
-   "common/ui.js:2519",
    "common/ui.js:2521",
+   "common/ui.js:2523",
    "ecrivaine/js/app.js:327"
   ]
  },
  "Zoom In": {
   "where": [
    "common/ui.js:663",
-   "common/ui.js:2520",
+   "common/ui.js:2522",
    "matheuse/js/commands.js:93"
   ]
  },
  "Zoom Out": {
   "where": [
    "common/ui.js:662",
-   "common/ui.js:2518",
+   "common/ui.js:2520",
    "matheuse/js/commands.js:94"
   ]
  },
@@ -41692,7 +41710,7 @@
  },
  "[Object]": {
   "where": [
-   "common/vb-ide.js:139"
+   "common/vb-ide.js:146"
   ]
  },
  "[Text]": {
@@ -41715,7 +41733,7 @@
  },
  "a sprite published at codex-pets.net": {
   "where": [
-   "common/ui.js:1678"
+   "common/ui.js:1680"
   ]
  },
  "all": {
@@ -42235,7 +42253,7 @@
  },
  "{0} (pt)": {
   "where": [
-   "common/vb-forms.js:775"
+   "common/vb-forms.js:871"
   ]
  },
  "{0} (unsaved changes)": {
@@ -42320,7 +42338,7 @@
  },
  "{0} and {1} more": {
   "where": [
-   "common/ui.js:1728"
+   "common/ui.js:1730"
   ]
  },
  "{0} can't open {1}. {2}": {
@@ -42541,7 +42559,7 @@
  },
  "{0}: line {1}, column {2}: {3} ({4})": {
   "where": [
-   "common/vb-ide.js:249"
+   "common/vb-ide.js:256"
   ]
  },
  "{none}": {

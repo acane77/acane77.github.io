@@ -592,7 +592,7 @@
     if (ui && ui.dialog && typeof document !== 'undefined') {
       const wrap = L.h('div', null, this._menuBar, this._client);
       const dialog = ui.dialog({
-        title: stripAmp(this.Caption || this.model.name || ''),
+        title: stripAmp(this.Caption || this.model.name || ''), rawTitle: true,
         width: Math.max(180, Math.round(px(this._props.ClientWidth) + 28)),
         modeless: !modal,
         canClose: false,
@@ -666,13 +666,104 @@
 
   // Browser runs reuse the submodule's portable control implementations.
   // The small headless adapter above remains for Node tests without a DOM.
-  function portableSurface(engine) {
+  function portableSurface(engine, themed=false) {
     if (!document.getElementById('melina-vb-control-css')) {
       const style = L.h('style', { id: 'melina-vb-control-css' });
       style.textContent = engine.portableControlCSS || '';
       document.head.appendChild(style);
     }
-    return L.h('div', { class: 'melina-vb-surface', 'data-vb-theme': 'classic' });
+    return L.h('div', { class: 'melina-vb-surface'+(themed?' melina-vb-themed':''), 'data-vb-theme': 'classic' });
+  }
+
+  // Only window chrome is themed. In-document ActiveX widgets keep their
+  // authored presentation, and explicit RGB values in forms are not rewritten.
+  const systemPaint = value => {
+    const bits=Number(value)>>>0;
+    if(!(bits&0x80000000))return null;
+    const roles={0:'--dlg',4:'--dlg',5:'--surface',7:'--dlg-ink',8:'--ink',
+      13:'--sel',14:'--sel-ink',15:'--dlg',16:'--field-border',17:'--dis-ink',18:'--dlg-ink',20:'--surface'};
+    return roles[bits&255]?'var('+roles[bits&255]+')':null;
+  };
+  const themedWidgets=new WeakSet();
+  function themeWidget(widget) {
+    if(themedWidgets.has(widget))return;
+    themedWidgets.add(widget);
+    const refresh=widget.refresh.bind(widget);
+    const paint=()=>{
+      const p=widget.props,n=widget.node,bg=systemPaint(p.BackColor),ink=systemPaint(p.ForeColor);
+      if(ink)n.style.color=ink;
+      if(['CheckBox','OptionButton'].includes(widget.type)){
+        n.classList.remove('vb-check');
+        n.classList.add('vb-themed-check');
+      }
+      if(widget.type==='CommandButton'){
+        n.classList.toggle('btn',!!bg);
+        n.classList.toggle('vb-command',!bg);
+        n.classList.toggle('vb-themed-command',!!bg);
+        if(bg){n.style.removeProperty('background');if(ink)n.style.removeProperty('color');}
+        n.classList.toggle('primary',!!p.Default);
+      }else if(bg&&n.style.background&&n.style.background!=='transparent')n.style.background=bg;
+      if(widget.input){
+        if(ink)widget.input.style.color=ink;
+        if(bg&&widget.input.style.backgroundColor)widget.input.style.backgroundColor=bg;
+      }
+      if(bg&&widget.legend)widget.legend.style.background=bg;
+    };
+    widget.refresh=()=>{refresh();paint();};
+    paint();
+  }
+  function themeWindow(form, frame=false) {
+    const paint=()=>{
+      const bg=systemPaint(form.props.BackColor);
+      if(bg)form.content.style.background=bg;
+      for(const widget of form.controls)themeWidget(widget);
+    };
+    const refresh=form.refresh.bind(form);
+    const mount=form.mountDynamic.bind(form);
+    form.mountDynamic=model=>{const widget=mount(model);themeWidget(widget);return widget;};
+    form.refresh=()=>{refresh();paint();};
+    if(frame){
+      form.node.classList.add('dlg','vb-themed-frame');
+      form.node.classList.remove('vb-form');
+      form.titleBar.classList.add('dlg-title');
+      form.titleBar.classList.remove('vb-form-title');
+      form.captionNode.classList.add('dlg-ttl');
+      form.closeButton.classList.add('dlg-x');
+      form.closeButton.classList.remove('vb-window-button');
+      form.closeButton.innerHTML='<svg width="9" height="9" viewBox="0 0 9 9"><path d="M1 1l7 7M8 1L1 8" stroke="currentColor" stroke-width="1.5"/></svg>';
+    }
+    paint();
+  }
+  function themeDesigner(editor) {
+    const render=editor.render.bind(editor);
+    editor.render=()=>{
+      render();
+      if(!editor.formView)return;
+      themeWindow(editor.formView,true);
+      // The engine's grid paints an opaque classic system colour. A CSS
+      // grid over the client area can follow the look without changing twips.
+      if(editor.grid){
+        editor.grid.canvas.hidden=true;
+        editor.formView.content.classList.toggle('vb-themed-grid',editor.settings.showGrid!==false);
+        editor.formView.content.style.setProperty('--vb-grid-step',(editor.settings.gridSize||120)/15+'px');
+      }
+      editor.renderSelection();
+    };
+  }
+  function fitWindow(surface,form) {
+    surface.classList.add('vb-form-fit');
+    const fit=()=>{
+      const w=Number(form.props.ClientWidth??form.props.Width??4800)/15;
+      surface.style.setProperty('--vb-client-width',Math.max(1,w)+'px');
+      const available=surface.clientWidth;
+      form.node.style.zoom=available&&w>available?available/w:1;
+    };
+    const observer=new ResizeObserver(fit);
+    observer.observe(surface);
+    const refresh=form.refresh.bind(form);
+    form.refresh=()=>{refresh();fit();};
+    fit();
+    return ()=>observer.disconnect();
   }
 
   function portableNativeControl(control) {
@@ -689,6 +780,12 @@
   }
 
   function applyNativeAppearance(widget,model) {
+    if(model.type==='ToggleButton'){
+      const refresh=widget.refresh.bind(widget);
+      widget.refresh=()=>{refresh();widget.node.setAttribute('aria-pressed',String(!!widget.Value));};
+      widget.node.setAttribute('role','button');
+      widget.refresh();
+    }
     if(model.type==='Image'&&widget.image){
       const refresh=widget.refresh.bind(widget);
       widget.refresh=()=>{
@@ -737,7 +834,7 @@
       if(['CheckBox','OptionButton'].includes(model.type)&&event===model.name+'_Click')return;
       if(control.type==='ToggleButton'&&event===model.name+'_Click'){
         widget.props.Value=widget.props.Value?0:1;
-        widget.node.setAttribute('aria-pressed',String(!!widget.props.Value));
+        widget.refresh();
       }
       await report(event,args);
     }};
@@ -754,7 +851,6 @@
       await report(model.name+'_Click',[]);
       await report(model.name+'_Change',[]);
     });
-    if(control.type==='ToggleButton')widget.node.setAttribute('aria-pressed',String(!!widget.props.Value));
     if(model.type==='CommandButton')widget.node.addEventListener('keydown',e=>{
       if(e.key===' '||e.key==='Enter'){e.preventDefault();widget.node.click();}
     });
@@ -765,17 +861,17 @@
 
   async function editEmbedded(control, apply, {geometry=false}={}) {
     await L.vb.engine();
-    const body=L.h('div',{class:'col'}),fields=[];
+    const body=L.h('div',{class:'col vb-control-properties'}),fields=[];
     const keys=[...control.fields,...(geometry&&control.sizeEditable?['Width','Height']:[])];
     for(const key of keys){
       const value=control.edits?.[key]??control.properties[key];
       const size=['Width','Height'].includes(key),bool=['FontBold','FontItalic','FontUnderline','FontStrikethrough'].includes(key);
       const input=L.h('input',bool?{type:'checkbox',checked:!!value}:{type:typeof value==='number'?'number':'text',value:size?value/20:value,step:size||key==='FontSize'?'any':undefined});
       fields.push({key,value,input,size,bool});
-      body.append(L.h('label',{class:'row'},L.h('span',{text:size?L.t('{0} (pt)',L.t(key)):L.t(key)}),input));
+      body.append(L.h('label',{},L.h('span',{text:size?L.t('{0} (pt)',key):key,translate:'no'}),input));
     }
     const name=L.h('input',{type:'text',value:control.name,translate:'no'});
-    body.append(L.h('label',{class:'row'},L.h('span',{text:L.t('Name')}),name));
+    body.append(L.h('label',{},L.h('span',{text:'Name',translate:'no'}),name));
     return L.ui.dialog({title:L.t('Control Properties'),body,buttons:[
       {label:'OK',primary:true,onClick(){
         const edits={...control.edits};
@@ -974,8 +1070,7 @@
         widget.event=(name,args,coalesce)=>event(({UpClick:'SpinUp',DownClick:'SpinDown'})[name]||name,args,coalesce);
       }
       if(model.type==='ToggleButton'){
-        const refresh=widget.refresh.bind(widget),event=widget.event.bind(widget);
-        widget.refresh=()=>{refresh();widget.node.setAttribute('aria-pressed',String(!!widget.Value));};
+        const event=widget.event.bind(widget);
         widget.defaultValue=()=>widget.Value;
         widget.defaultRef=()=>({get:()=>widget.Value,set:value=>{widget.Value=value;}});
         widget.event=(name,args,coalesce)=>{
@@ -1003,15 +1098,16 @@
     const vm={state:'idle',dispatch:async()=>{}};
     const view=new engine.BrowserForm({...design,controls},{vm,backend:'canvas2d'});
     configureNativeForm(view,design.controls);
-    const surface=portableSurface(engine);
-    surface.style.overflow='auto';
+    const surface=portableSurface(engine,true);
+    themeWindow(view);
+    const stopFit=fitWindow(surface,view);
     surface.appendChild(view.node);
     view.node.classList.add('melina-vb-embedded');
-    const body=L.h('div',{class:'col'},surface);
+    const body=L.h('div',{class:'vb-form-preview'},surface);
     if(design.unsupported?.length)body.appendChild(L.h('p',{text:L.t('Controls unavailable in the preview: {0}',design.unsupported.map(c=>c.name).join(', '))}));
-    const dlg=L.ui.dialog({title:L.t('Preview Form'),width:Math.min(940,Math.max(320,design.properties.ClientWidth/15+44)),body,buttons:[{label:'Close',cancel:true}]});
+    const dlg=L.ui.dialog({title:L.t('Preview Form'),width:Math.max(180,design.properties.ClientWidth/15+64),body,buttons:[{label:'Close',cancel:true}]});
     view.Show();
-    return dlg.done.finally(()=>view.dispose());
+    return dlg.done.finally(()=>{stopFit();view.dispose();});
   }
 
   function sourceControls(engine,project,design=false) {
@@ -1199,7 +1295,7 @@
         controls:Object.fromEntries(form.controlMap),onApply:apply,
         host:{dataFetch:deny,dataHttpAuthorize:async()=>false,openFile:deny,saveFile:deny}});
       await runner.ready;
-      const dlg=L.ui.dialog({title:runner.Caption,body:surface,buttons:[{label:'Apply',primary:true,onClick(){
+      const dlg=L.ui.dialog({title:runner.Caption,rawTitle:true,body:surface,buttons:[{label:'Apply',primary:true,onClick(){
         void runner.apply().catch(error=>L.ui.msg(error.message,{icon:'warn'}));
         return false;
       }},{label:'Close',cancel:true}]});
@@ -1217,11 +1313,13 @@
       fail('No safe portable control adapter for '+c.type,429);
     const form = new engine.BrowserForm(view, { vm, instance, controlRegistry, assets: project.assets || {}, anchoring: project.settings?.anchoring === true, backend: 'canvas2d' });
     if(nativeControls)configureNativeForm(form,nativeControls);
-    const baseShow = form.Show.bind(form), baseHide = form.Hide.bind(form), baseDispose = form.dispose.bind(form), baseRefresh = form.refresh.bind(form);
-    let dialog = null;
+    const baseShow = form.Show.bind(form), baseHide = form.Hide.bind(form), baseDispose = form.dispose.bind(form);
+    let dialog = null, stopFit=()=>{};
     const isChild = Number(model.properties?.MDIChild) !== 0 && !!model.properties?.MDIChild;
     if (!isChild) {
-      const surface = portableSurface(engine);
+      const surface = portableSurface(engine,true);
+      themeWindow(form);
+      stopFit=fitWindow(surface,form);
       surface.appendChild(form.node);
       form.node.classList.add('melina-vb-embedded');
       form.Show = modal => {
@@ -1229,11 +1327,11 @@
           // The window manager measures its body when centering it. The
           // portable form starts hidden, so expose its geometry first.
           form.node.hidden=false;
-          dialog = L.ui.dialog({ title: String(form.Caption || model.name), body: surface, width: Math.max(180,Number(form.props.ClientWidth || 4800)/15+28), modeless: !modal, canClose: false, buttons: [] });
+          dialog = L.ui.dialog({ title: String(form.Caption || model.name), rawTitle: true, body: surface, width: Math.max(180,Number(form.props.ClientWidth || 4800)/15+28), modeless: !modal, canClose: false, buttons: [] });
           dialog.el.classList.add('vb-form-dlg');
           const bar = dialog.el.querySelector('.dlg-title');
           if (bar) {
-            const close = L.h('button', { class: 'dlg-x', type: 'button', 'aria-label': L.t('Close'), text: '\u00d7' });
+            const close = L.h('button', { class: 'dlg-x', type: 'button', 'aria-label': L.t('Close'), html: '<svg width="9" height="9" viewBox="0 0 9 9"><path d="M1 1l7 7M8 1L1 8" stroke="currentColor" stroke-width="1.5"/></svg>' });
             close.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); vm.requestUnload(instance); });
             bar.appendChild(close);
           }
@@ -1241,14 +1339,15 @@
         baseShow();
       };
       form.Hide = () => { baseHide(); if (dialog) { const d=dialog;dialog=null;d.close(null); } };
+      const themedRefresh=form.refresh.bind(form);
       form.refresh = () => {
-        baseRefresh();
+        themedRefresh();
         const title=dialog?.el.querySelector('.dlg-ttl');
         if(title)title.textContent=String(form.Caption || model.name);
       };
     }
     form.setInert = value => { form.node.inert=!!value;if(dialog)dialog.el.inert=!!value; };
-    form.dispose = () => { form.Hide();baseDispose(); };
+    form.dispose = () => { stopFit();form.Hide();baseDispose(); };
     context.mdi ||= new engine.RuntimeMDI(context);
     context.mdi.register(form);
     return form;
@@ -1725,21 +1824,22 @@
     const body=L.h('div',{class:'vb-project-design'});
     const toolbar=L.h('div',{class:'vb-project-tools'});
     const modules=L.h('select',{'aria-label':L.t('Module')});
-    for(const m of draft.modules)modules.appendChild(L.h('option',{value:m.id,text:m.name}));
+    for(const m of draft.modules)modules.appendChild(L.h('option',{value:m.id,text:m.name,translate:'no'}));
     const tool=L.h('select',{'aria-label':L.t('Control')});
-    for(const type of ['Pointer',...Object.keys(engine.CONTROL_DEFAULTS).filter(t=>!['OLE','WebBrowser'].includes(t))])tool.appendChild(L.h('option',{value:type,text:type}));
-    const surface=portableSurface(engine),properties=L.h('div',{class:'vb-project-properties'}),code=L.h('textarea',{class:'vb-project-code',spellcheck:'false','aria-label':L.t('Code'),translate:'no'});
+    for(const type of ['Pointer',...Object.keys(engine.CONTROL_DEFAULTS).filter(t=>!['OLE','WebBrowser'].includes(t))])tool.appendChild(L.h('option',{value:type,text:type,translate:'no'}));
+    const surface=portableSurface(engine,true),properties=L.h('div',{class:'vb-project-properties'}),code=L.h('textarea',{class:'vb-project-code',spellcheck:'false','aria-label':L.t('Code'),translate:'no'});
     const eventPicker=L.h('select',{'aria-label':L.t('Event')});
     const area=L.h('div',{class:'vb-project-workspace'},surface,properties);
     const status=L.h('div',{class:'vb-project-status'});
     let module=null,busy=false,closed=false,debugMachine=null,debugHost=null;
-    const say=t=>{status.textContent=String(t||'');};
+    const say=t=>{status.textContent=L.t(String(t||''));};
     const registry=sourceControls(engine,draft,true);
     for(const m of draft.modules)if(m.form?.type==='UserControl'){
       const type=draft.name+'.'+m.name;
       tool.appendChild(L.h('option',{value:type,text:type,translate:'no'}));
     }
     const editor=new engine.FormDesigner(surface,{controlRegistry:registry});
+    themeDesigner(editor);
     const saveCode=()=>{if(module)module.code=code.value;};
     function selectModule(){
       saveCode();module=draft.modules.find(m=>m.id===modules.value)||draft.modules[0];
@@ -1755,7 +1855,7 @@
       if(!module?.form)return;
       const selected=editor.selected(),target=selected[0]||module.form;
       refreshEvents(selected[0]);
-      properties.appendChild(L.h('div',{class:'vb-project-property-name',text:target.name+' ('+target.type+')'}));
+      properties.appendChild(L.h('div',{class:'vb-project-property-name',text:target.name+' ('+target.type+')',translate:'no'}));
       const values=engine.designerPropertyValues(target,module.form);
       for(const [key,value] of Object.entries(values)) {
         if(key==='Name'){
@@ -1783,14 +1883,14 @@
                 }catch(e){error.textContent=e.message;return false;}
               }},{label:'Cancel',cancel:true}]});
           });
-          properties.appendChild(L.h('label',{},L.h('span',{text:key}),edit));
+          properties.appendChild(L.h('label',{},L.h('span',{text:key,translate:'no'}),edit));
           continue;
         }
         if(value==null||typeof value==='object')continue;
         const input=L.h('input',{type:typeof value==='boolean'?'checkbox':typeof value==='number'?'number':'text',value:String(value),translate:'no'});
         if(typeof value==='boolean')input.checked=value;
         input.addEventListener('change',()=>{try{editor.applyProperty(key,typeof value==='boolean'?input.checked:typeof value==='number'?Number(input.value):input.value);}catch(e){say(e.message);} });
-        properties.appendChild(L.h('label',{},L.h('span',{text:key}),input));
+        properties.appendChild(L.h('label',{},L.h('span',{text:key,translate:'no'}),input));
       }
     }
     function renamedSource(m,old,name){
@@ -1957,7 +2057,7 @@
       adapter.renameSource?.(form);
       return adapter.validate(form);
     };
-    const surface=portableSurface(engine),properties=L.h('div',{class:'vb-project-properties'});
+    const surface=portableSurface(engine,true),properties=L.h('div',{class:'vb-project-properties'});
     const workspace=L.h('div',{class:'vb-project-workspace'},surface,properties);
     const status=L.h('div',{class:'vb-project-status',role:'status'});
     const picker=L.h('select',{'aria-label':L.t('Control')});
@@ -1979,14 +2079,17 @@
       describe:type=>type==='SSTab'?{baseName:'MultiPage'}:null,
       create(model,options){
         if(!Object.hasOwn(designerDefaults,model.type)||model.type==='SSTab')return null;
-        return engine.createBrowserControl(portableNativeControl(model),{...options,controlRegistry:null});
+        const widget=engine.createBrowserControl(portableNativeControl(model),{...options,controlRegistry:null});
+        applyNativeAppearance(widget,model);
+        return widget;
       },
     };
     const editor=new engine.FormDesigner(surface,{controlRegistry});
+    themeDesigner(editor);
     const undo=[],redo=[];
     let eventName=null,eventSignature='';
     const selected=()=>editor.selected()[0]||draft.form;
-    const say=error=>{status.textContent=error?.message||String(error||'');};
+    const say=error=>{status.textContent=L.t(error?.message||String(error||''));};
     function editPages(target) {
       const p=target.properties,tabs=p.Tabs;
       if(!Array.isArray(tabs)||!tabs.length)return;
@@ -2032,7 +2135,7 @@
         button.disabled=to<0||to>=tabs.length;
         return button;
       };
-      properties.append(L.h('label',{},L.h('span',{text:L.t(strip?'Tab Caption':'Page Caption')}),caption),
+      properties.append(L.h('label',{},L.h('span',{text:'Caption',translate:'no'}),caption),
         L.h('div',{class:'vb-project-tools'},...(adapter.allowPages?[add,remove]:[]),move(strip?'Move Tab Left':'Move Page Left',-1),move(strip?'Move Tab Right':'Move Page Right',1)));
       if(strip){
         const tab=tabs[page];
@@ -2041,7 +2144,7 @@
           const input=L.h('input',{type:flag?'checkbox':'text',value:tab[key]??'',translate:'no'});
           if(flag)input.checked=tab[key]!==0;
           input.addEventListener('change',()=>update(()=>{tab[key]=flag?(input.checked?-1:0):input.value;}));
-          properties.append(L.h('label',{},L.h('span',{text:(key==='Key'?'Name':key)}),input));
+          properties.append(L.h('label',{},L.h('span',{text:(key==='Key'?'Name':key),translate:'no'}),input));
         }
       }
     }
@@ -2098,7 +2201,7 @@
             undo.push(before);redo.length=0;editor.render();propertiesForSelection();say('');
           }catch(error){if(input.isConnected)say(error);}
         });
-        properties.append(L.h('label',{},L.h('span',{text:L.t('Picture')}),input));
+        properties.append(L.h('label',{},L.h('span',{text:'Picture',translate:'no'}),input));
       }
     }
     function restore(from,to){

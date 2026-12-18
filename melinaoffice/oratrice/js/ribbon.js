@@ -71,8 +71,8 @@
         { label: 'Color/Grayscale', items: ['viewColor', 'viewGray', 'viewBW'] },
       ] },
       { id: 'developer', label: 'Developer', groups: [
-        { label: 'Code', items: ['vbIde', 'macros', 'newUserForm', 'importFormProject', 'openFormProject'] },
-        { label: 'Controls', items: ['insertSlideActiveX', 'editActiveXControl', 'slideControlEvents', 'slideControlAction'] },
+        { label: 'Code', items: ['vbIde', 'macros', 'newUserForm', 'importFormProject', 'openFormProject'].map(cmd => ({ cmd, size: 'large' })) },
+        { label: 'Controls', items: [{ cmd: 'insertSlideActiveX', size: 'large' }, { cmd: 'editActiveXControl', size: 'large' }, { cmd: 'slideControlEvents', size: 'large' }, { cmd: 'slideControlAction', size: 'large' }] },
       ] },
     ],
     contextual: [

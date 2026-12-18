@@ -240,7 +240,7 @@
   .rb-tab, .rb-launch, .rb-pin,
   input[type="checkbox"], input[type="radio"], input[type="text"], input[type="number"], input[type="password"], textarea, select
 ) { transition: background-color 1s var(--p-ease), background-image 1s var(--p-ease), border-color 1s var(--p-ease), box-shadow 1s var(--p-ease), color 1s var(--p-ease); }
-:is([data-look="paper"], [data-look="paper2016"]) :is(.btn, dialog form button, dialog .btn, .tab, .tb-btn, .tb-dd, .dlg-x, .spin-b, .sb-zoom-btn, .rb-tab):active { transition-duration: 250ms; }
+:is([data-look="paper"], [data-look="paper2016"]) :is(.btn, dialog form button, dialog .btn, .tab, .tb-btn, .tb-dd, .dlg-x, .spin-b, .sb-zoom-btn, .rb-tab):is(:active,[aria-pressed="true"]:where(.vb-themed-command:not(.disabled))) { transition-duration: 250ms; }
 
 /* The window may paint as soon as it opens, so its caption glyph travels with the stylesheet. */
 :is([data-look="win7"], [data-look="ribbon2010"], [data-look="goldengate"],
@@ -843,15 +843,15 @@
   min-height: 23px; border: 1px solid #8e8f8f; border-radius: 3px; background: var(--w7-btn-background); box-shadow: inset 0 0 0 1px #fffc; color: #222;
 }
 :is([data-look="win7"], [data-look="ribbon2010"]) .combo-btn:not(.minibar *) { background: var(--w7-btn-background); box-shadow: inset 0 0 0 1px #fffc; }
-:is([data-look="win7"], [data-look="ribbon2010"]) .btn:is(:hover, :active):not(:disabled) { background: var(--w7-btn-background); }
+:is([data-look="win7"], [data-look="ribbon2010"]) .btn:is(:hover, :active, [aria-pressed="true"]:where(.vb-themed-command:not(.disabled))):not(:disabled) { background: var(--w7-btn-background); }
 :is([data-look="win7"], [data-look="ribbon2010"]) :is(.btn, dialog form button, dialog .btn):hover:not(:disabled) { --w7-btn-hover: 100%; }
 :is([data-look="win7"], [data-look="ribbon2010"]) .btn:hover:not(:disabled), :is([data-look="win7"], [data-look="ribbon2010"]) dialog form button:hover, :is([data-look="win7"], [data-look="ribbon2010"]) dialog .btn:hover { border-color: #3c7fb1; }
-:is([data-look="win7"], [data-look="ribbon2010"]) .btn:active:not(:disabled), :is([data-look="win7"], [data-look="ribbon2010"]) dialog form button:active, :is([data-look="win7"], [data-look="ribbon2010"]) dialog .btn:active { border-color: #6d91ab; box-shadow: inset 1px 1px 0 #0003, inset -1px 1px 0 #0001; }
+:is([data-look="win7"], [data-look="ribbon2010"]) .btn:is(:active,[aria-pressed="true"]:where(.vb-themed-command:not(.disabled))):not(:disabled), :is([data-look="win7"], [data-look="ribbon2010"]) dialog form button:is(:active,[aria-pressed="true"]:where(.vb-themed-command:not(.disabled))), :is([data-look="win7"], [data-look="ribbon2010"]) dialog .btn:is(:active,[aria-pressed="true"]:where(.vb-themed-command:not(.disabled))) { border-color: #6d91ab; box-shadow: inset 1px 1px 0 #0003, inset -1px 1px 0 #0001; }
 :is([data-look="win7"], [data-look="ribbon2010"]) .btn:disabled { color: #999; background: #f2f2f1; border-color: #cdcac3; box-shadow: none; }
 /* default button: the blue edge and the blue lower half stay on while another control has the focus */
 :is([data-look="win7"], [data-look="ribbon2010"]) .btn.primary:not(:disabled), :is([data-look="win7"], [data-look="ribbon2010"]) dialog form button { --w7-btn-face: var(--w7-btn-default); border-color: var(--w7-btn-default-line); box-shadow: inset 0 0 1.3px 1px rgba(52, 222, 255, .867), inset 0 0 0 1px #fffc; }
 :is([data-look="win7"], [data-look="ribbon2010"]) .btn.primary:hover:not(:disabled), :is([data-look="win7"], [data-look="ribbon2010"]) dialog form button:hover { border-color: #3c7fb1; }
-:is([data-look="win7"], [data-look="ribbon2010"]) .btn.primary:active:not(:disabled), :is([data-look="win7"], [data-look="ribbon2010"]) dialog form button:active { border-color: #6d91ab; }
+:is([data-look="win7"], [data-look="ribbon2010"]) .btn.primary:is(:active,[aria-pressed="true"]:where(.vb-themed-command:not(.disabled))):not(:disabled), :is([data-look="win7"], [data-look="ribbon2010"]) dialog form button:is(:active,[aria-pressed="true"]:where(.vb-themed-command:not(.disabled))) { border-color: #6d91ab; }
 :is([data-look="win7"], [data-look="ribbon2010"]) .btn.primary:focus:not(:disabled), :is([data-look="win7"], [data-look="ribbon2010"]) dialog form button:focus { animation: win7-pulse 1s ease-in-out infinite alternate; outline: 1px dotted #000; outline-offset: -4px; }
 /* Faces crossfade: hover 1s, press 250ms. Tabs keep their separate hover overlay. */
 :is([data-look="win7"], [data-look="ribbon2010"]) :is(.btn, dialog form button, dialog .btn, .tab:not(.on)) { position: relative; z-index: 0; transition: border-color 1s var(--w7-ease), box-shadow 1s var(--w7-ease), color 1s var(--w7-ease), --w7-btn-hover 1s var(--w7-ease); }
@@ -860,8 +860,8 @@
 :is([data-look="win7"], [data-look="ribbon2010"]) .tab:not(.on)::before { background: var(--w7-btn-hot); transition: opacity 1s var(--w7-ease); }
 :is([data-look="win7"], [data-look="ribbon2010"]) :is(.btn, dialog form button, dialog .btn, .tab:not(.on))::after { background: var(--w7-btn-down); transition: opacity 250ms var(--w7-ease); }
 :is([data-look="win7"], [data-look="ribbon2010"]) .tab:not(.on):hover:not(:disabled)::before { opacity: 1; }
-:is([data-look="win7"], [data-look="ribbon2010"]) :is(.btn, dialog form button, dialog .btn, .tab:not(.on)):active:not(:disabled) { transition-duration: 250ms, 250ms, 250ms, 1s; }
-:is([data-look="win7"], [data-look="ribbon2010"]) :is(.btn, dialog form button, dialog .btn, .tab:not(.on)):active:not(:disabled)::after { opacity: 1; }
+:is([data-look="win7"], [data-look="ribbon2010"]) :is(.btn, dialog form button, dialog .btn, .tab:not(.on)):is(:active,[aria-pressed="true"]:where(.vb-themed-command:not(.disabled))):not(:disabled) { transition-duration: 250ms, 250ms, 250ms, 1s; }
+:is([data-look="win7"], [data-look="ribbon2010"]) :is(.btn, dialog form button, dialog .btn, .tab:not(.on)):is(:active,[aria-pressed="true"]:where(.vb-themed-command:not(.disabled))):not(:disabled)::after { opacity: 1; }
 /* A native select paints its arrow over the same face and keeps the native picker. */
 :is([data-look="win7"], [data-look="ribbon2010"]) :is(.dlg, .tp-body) select:not([size]) {
   --w7-select-arrow: url("data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTYiIGhlaWdodD0iMTciIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHBhdGggZD0iTTExIDZINHYxaDF2MWgxdjFoMXYxaDFWOWgxVjhoMVY3aDFWNloiIGZpbGw9IiMwMDAiLz48L3N2Zz4=");
@@ -1078,6 +1078,34 @@
   backdrop-filter: none; -webkit-backdrop-filter: none;
 }
 [data-look="ribbon2010"] .dlg.dlg-sidebar .dlg-pane :is(.dlg-body, .dlg-foot) { margin-left: 0; }
+/* Both Visual Basic editors use the same continuous glass shell as Options.
+   The caption and ribbon tabs expose that shell; only the command panel and
+   editing area are opaque. The ordinary active/inactive glass overlay stays. */
+:is([data-look="ribbon2010"], [data-look="win7"]) .dlg.vb-ribbon-dlg { background: var(--w7-stripes); }
+[data-look="win7"] .dlg.vb-ribbon-dlg::before { background: #4580c450; }
+:is([data-look="ribbon2010"], [data-look="win7"]) .dlg.vb-ribbon-dlg > .dlg-title {
+  background: transparent; box-shadow: none;
+}
+:is([data-look="ribbon2010"], [data-look="win7"]) .dlg.vb-ribbon-dlg > .dlg-body {
+  background: transparent; border: 0; box-shadow: none;
+}
+:is([data-look="ribbon2010"], [data-look="win7"]) .vb-ribbon-dlg .vb-native-ribbon,
+:is([data-look="ribbon2010"], [data-look="win7"]) .vb-ribbon-dlg .vb-native-ribbon .rb-bar {
+  background: transparent; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none;
+}
+/* Bridge the selected tab into the panel, above the shared bottom edge. */
+[data-look="ribbon2010"] .vb-native-ribbon .rb-bar { position: relative; z-index: 1; }
+[data-look="ribbon2010"] .vb-native-ribbon .rb-tab.on::after {
+  content: ""; position: absolute; inset: auto 0 -1px; height: 2px;
+  background: var(--rb-panel); pointer-events: none;
+}
+:is([data-look="ribbon2010"], [data-look="win7"]) .vb-ribbon-dlg :is(.rb-panel, .vb-native-procedure, .vb-native-body, .vb-native-project > .vb-ide-status, .vb-standalone-project > :is(.vb-ide-editor, .vb-ide-split, .vb-ide-lower, .vb-ide-status)) {
+  border-inline: 1px solid var(--tb-border);
+}
+:is([data-look="ribbon2010"], [data-look="win7"]) .vb-ribbon-dlg :is(.vb-native-procedure, .vb-native-body, .vb-standalone-project > :is(.vb-ide-editor, .vb-ide-lower)) { background: var(--dlg); }
+:is([data-look="ribbon2010"], [data-look="win7"]) .vb-ribbon-dlg > .dlg-foot:empty { display: none; }
+:is([data-look="ribbon2010"], [data-look="win7"]) .vb-ribbon-dlg :is(.vb-native-project, .vb-standalone-project) > .vb-ide-status { border-bottom: 1px solid var(--tb-border); }
+
 /* narrow: the caption is one line taller. The close button stays in the top corner,
    5px above the row so it sits on the glass edge. The window name and the page
    button share the line under it. */
@@ -1468,12 +1496,12 @@ html[data-look="ribbon2010"] .menu.border-menu > .m-item.chk.act:not(.dis) { col
 
 [data-look="goldengate"] .btn, [data-look="goldengate"] dialog form button, [data-look="goldengate"] dialog .btn { min-height: 23px; border: 1px solid #8e8f8f; border-radius: 3px; background: var(--w7-btn); box-shadow: inset 0 0 0 1px #fffc; color: #222; }
 [data-look="goldengate"] .btn:hover:not(:disabled), [data-look="goldengate"] dialog form button:hover, [data-look="goldengate"] dialog .btn:hover { border-color: #3c7fb1; }
-[data-look="goldengate"] .btn:active:not(:disabled), [data-look="goldengate"] dialog form button:active, [data-look="goldengate"] dialog .btn:active { border-color: #6d91ab; box-shadow: inset 1px 1px 0 #0003, inset -1px 1px 0 #0001; }
+[data-look="goldengate"] .btn:is(:active,[aria-pressed="true"]:where(.vb-themed-command:not(.disabled))):not(:disabled), [data-look="goldengate"] dialog form button:is(:active,[aria-pressed="true"]:where(.vb-themed-command:not(.disabled))), [data-look="goldengate"] dialog .btn:is(:active,[aria-pressed="true"]:where(.vb-themed-command:not(.disabled))) { border-color: #6d91ab; box-shadow: inset 1px 1px 0 #0003, inset -1px 1px 0 #0001; }
 [data-look="goldengate"] .btn:disabled { color: #999; background: #f2f2f1; border-color: #cdcac3; box-shadow: none; }
 /* default button: the blue edge and the blue lower half stay on while another control has the focus */
 [data-look="goldengate"] .btn.primary:not(:disabled), [data-look="goldengate"] dialog form button { border-color: var(--w7-btn-default-line); background: var(--w7-btn-default); box-shadow: inset 0 0 1.3px 1px rgba(52, 222, 255, .867), inset 0 0 0 1px #fffc; }
 [data-look="goldengate"] .btn.primary:hover:not(:disabled), [data-look="goldengate"] dialog form button:hover { border-color: #3c7fb1; }
-[data-look="goldengate"] .btn.primary:active:not(:disabled), [data-look="goldengate"] dialog form button:active { border-color: #6d91ab; }
+[data-look="goldengate"] .btn.primary:is(:active,[aria-pressed="true"]:where(.vb-themed-command:not(.disabled))):not(:disabled), [data-look="goldengate"] dialog form button:is(:active,[aria-pressed="true"]:where(.vb-themed-command:not(.disabled))) { border-color: #6d91ab; }
 [data-look="goldengate"] .btn.primary:focus:not(:disabled), [data-look="goldengate"] dialog form button:focus { animation: win7-pulse 1s ease-in-out infinite alternate; outline: 1px dotted #000; outline-offset: -4px; }
 /* faces crossfade: hover 1s, press 250ms. The resting gradient stays; the hot and pressed looks are overlays. */
 [data-look="goldengate"] :is(.btn, dialog form button, dialog .btn, .tab:not(.on)) { position: relative; z-index: 0; transition: border-color 1s var(--w7-ease), box-shadow 1s var(--w7-ease), color 1s var(--w7-ease); }
@@ -1482,8 +1510,8 @@ html[data-look="ribbon2010"] .menu.border-menu > .m-item.chk.act:not(.dis) { col
 [data-look="goldengate"] :is(.btn, dialog form button, dialog .btn, .tab:not(.on))::before { transition: opacity 1s var(--w7-ease); }
 [data-look="goldengate"] :is(.btn, dialog form button, dialog .btn, .tab:not(.on))::after { transition: opacity 250ms var(--w7-ease); }
 [data-look="goldengate"] :is(.btn, dialog form button, dialog .btn, .tab:not(.on)):hover:not(:disabled)::before { opacity: 1; }
-[data-look="goldengate"] :is(.btn, dialog form button, dialog .btn, .tab:not(.on)):active:not(:disabled) { transition-duration: 250ms; }
-[data-look="goldengate"] :is(.btn, dialog form button, dialog .btn, .tab:not(.on)):active:not(:disabled)::after { opacity: 1; }
+[data-look="goldengate"] :is(.btn, dialog form button, dialog .btn, .tab:not(.on)):is(:active,[aria-pressed="true"]:where(.vb-themed-command:not(.disabled))):not(:disabled) { transition-duration: 250ms; }
+[data-look="goldengate"] :is(.btn, dialog form button, dialog .btn, .tab:not(.on)):is(:active,[aria-pressed="true"]:where(.vb-themed-command:not(.disabled))):not(:disabled)::after { opacity: 1; }
 [data-look="goldengate"] :is(.shape-grid button, .style-list button, .cp-wide, .border-grid button, .dm-item, .tp-nav, .tp-title, .sf-item, .clip-it, .cb-item, .search-hit, .sb-cell, .sb-zoom-btn, .sb-zoom-pct, .floatbar .fb-title button, .rb-tab, .rb-launch, .rb-pin, .dlg-x.dlg-help, .combo) { transition: background-color 1s var(--w7-ease), border-color 1s var(--w7-ease), color 1s var(--w7-ease), box-shadow 1s var(--w7-ease); }
 [data-look="goldengate"] :is(.sb-zoom-btn, .tp-nav, .dlg-x.dlg-help):active { transition-duration: 250ms; }
 
@@ -1948,14 +1976,14 @@ html[data-look="ribbon2010"] .menu.border-menu > .m-item.chk.act:not(.dis) { col
 }
 [data-look="goldengate"] .btn:hover:not(:disabled),
 [data-look="goldengate"] dialog .btn:hover:not(:disabled) { background: rgba(0,0,0,.11); border: 0; }
-[data-look="goldengate"] .btn:active:not(:disabled),
-[data-look="goldengate"] dialog .btn:active:not(:disabled) { background: rgba(0,0,0,.16); border: 0; box-shadow: none; }
+[data-look="goldengate"] .btn:is(:active,[aria-pressed="true"]:where(.vb-themed-command:not(.disabled))):not(:disabled),
+[data-look="goldengate"] dialog .btn:is(:active,[aria-pressed="true"]:where(.vb-themed-command:not(.disabled))):not(:disabled) { background: rgba(0,0,0,.16); border: 0; box-shadow: none; }
 [data-look="goldengate"] .btn:disabled { color: #bbb; background: rgba(0,0,0,.04); border: 0; box-shadow: none; }
 [data-look="goldengate"] .btn.primary:not(:disabled) {
   background: var(--gg-accent); color: #fff; border: 0; box-shadow: none; animation: none;
 }
 [data-look="goldengate"] .btn.primary:hover:not(:disabled) { background: #007ae6; border: 0; }
-[data-look="goldengate"] .btn.primary:active:not(:disabled) { background: #006ed4; border: 0; }
+[data-look="goldengate"] .btn.primary:is(:active,[aria-pressed="true"]:where(.vb-themed-command:not(.disabled))):not(:disabled) { background: #006ed4; border: 0; }
 [data-look="goldengate"] .btn.primary:focus:not(:disabled),
 [data-look="goldengate"] dialog form button:focus { animation: none; outline: none; box-shadow: 0 0 0 3.5px rgba(0,136,255,.5); }
 [data-look="goldengate"] .dlg.inactive .btn.primary:not(:disabled) { background: rgba(0,0,0,.08); color: rgba(0,0,0,.85); box-shadow: none; }
@@ -2537,12 +2565,12 @@ html[data-look="ribbon2010"] .menu.border-menu > .m-item.chk.act:not(.dis) { col
 
 [data-look="goldengatedark"] .btn, [data-look="goldengatedark"] dialog form button, [data-look="goldengatedark"] dialog .btn { min-height: 23px; border: 1px solid #3A3A3C; border-radius: 3px; background: var(--w7-btn); box-shadow: inset 0 0 0 1px #fffc; color: #E7E7E7; }
 [data-look="goldengatedark"] .btn:hover:not(:disabled), [data-look="goldengatedark"] dialog form button:hover, [data-look="goldengatedark"] dialog .btn:hover { border-color: #0A84FF; }
-[data-look="goldengatedark"] .btn:active:not(:disabled), [data-look="goldengatedark"] dialog form button:active, [data-look="goldengatedark"] dialog .btn:active { border-color: #6d91ab; box-shadow: inset 1px 1px 0 #0003, inset -1px 1px 0 #0001; }
+[data-look="goldengatedark"] .btn:is(:active,[aria-pressed="true"]:where(.vb-themed-command:not(.disabled))):not(:disabled), [data-look="goldengatedark"] dialog form button:is(:active,[aria-pressed="true"]:where(.vb-themed-command:not(.disabled))), [data-look="goldengatedark"] dialog .btn:is(:active,[aria-pressed="true"]:where(.vb-themed-command:not(.disabled))) { border-color: #6d91ab; box-shadow: inset 1px 1px 0 #0003, inset -1px 1px 0 #0001; }
 [data-look="goldengatedark"] .btn:disabled { color: #C0C0C0; background: #2C2C2C; border-color: #3A3A3C; box-shadow: none; }
 /* default button: the blue edge and the blue lower half stay on while another control has the focus */
 [data-look="goldengatedark"] .btn.primary:not(:disabled), [data-look="goldengatedark"] dialog form button { border-color: var(--w7-btn-default-line); background: var(--w7-btn-default); box-shadow: inset 0 0 1.3px 1px rgba(52, 222, 255, .867), inset 0 0 0 1px #fffc; }
 [data-look="goldengatedark"] .btn.primary:hover:not(:disabled), [data-look="goldengatedark"] dialog form button:hover { border-color: #0A84FF; }
-[data-look="goldengatedark"] .btn.primary:active:not(:disabled), [data-look="goldengatedark"] dialog form button:active { border-color: #6d91ab; }
+[data-look="goldengatedark"] .btn.primary:is(:active,[aria-pressed="true"]:where(.vb-themed-command:not(.disabled))):not(:disabled), [data-look="goldengatedark"] dialog form button:is(:active,[aria-pressed="true"]:where(.vb-themed-command:not(.disabled))) { border-color: #6d91ab; }
 [data-look="goldengatedark"] .btn.primary:focus:not(:disabled), [data-look="goldengatedark"] dialog form button:focus { animation: win7-pulse 1s ease-in-out infinite alternate; outline: 1px dotted #8E8E93; outline-offset: -4px; }
 /* faces crossfade: hover 1s, press 250ms. The resting gradient stays; the hot and pressed looks are overlays. */
 [data-look="goldengatedark"] :is(.btn, dialog form button, dialog .btn, .tab:not(.on)) { position: relative; z-index: 0; transition: border-color 1s var(--w7-ease), box-shadow 1s var(--w7-ease), color 1s var(--w7-ease); }
@@ -2551,8 +2579,8 @@ html[data-look="ribbon2010"] .menu.border-menu > .m-item.chk.act:not(.dis) { col
 [data-look="goldengatedark"] :is(.btn, dialog form button, dialog .btn, .tab:not(.on))::before { transition: opacity 1s var(--w7-ease); }
 [data-look="goldengatedark"] :is(.btn, dialog form button, dialog .btn, .tab:not(.on))::after { transition: opacity 250ms var(--w7-ease); }
 [data-look="goldengatedark"] :is(.btn, dialog form button, dialog .btn, .tab:not(.on)):hover:not(:disabled)::before { opacity: 1; }
-[data-look="goldengatedark"] :is(.btn, dialog form button, dialog .btn, .tab:not(.on)):active:not(:disabled) { transition-duration: 250ms; }
-[data-look="goldengatedark"] :is(.btn, dialog form button, dialog .btn, .tab:not(.on)):active:not(:disabled)::after { opacity: 1; }
+[data-look="goldengatedark"] :is(.btn, dialog form button, dialog .btn, .tab:not(.on)):is(:active,[aria-pressed="true"]:where(.vb-themed-command:not(.disabled))):not(:disabled) { transition-duration: 250ms; }
+[data-look="goldengatedark"] :is(.btn, dialog form button, dialog .btn, .tab:not(.on)):is(:active,[aria-pressed="true"]:where(.vb-themed-command:not(.disabled))):not(:disabled)::after { opacity: 1; }
 [data-look="goldengatedark"] :is(.shape-grid button, .style-list button, .cp-wide, .border-grid button, .dm-item, .tp-nav, .tp-title, .sf-item, .clip-it, .cb-item, .search-hit, .sb-cell, .sb-zoom-btn, .sb-zoom-pct, .floatbar .fb-title button, .rb-tab, .rb-launch, .rb-pin, .dlg-x.dlg-help, .combo) { transition: background-color 1s var(--w7-ease), border-color 1s var(--w7-ease), color 1s var(--w7-ease), box-shadow 1s var(--w7-ease); }
 [data-look="goldengatedark"] :is(.sb-zoom-btn, .tp-nav, .dlg-x.dlg-help):active { transition-duration: 250ms; }
 
@@ -2949,14 +2977,14 @@ html[data-look="ribbon2010"] .menu.border-menu > .m-item.chk.act:not(.dis) { col
 }
 [data-look="goldengatedark"] .btn:hover:not(:disabled),
 [data-look="goldengatedark"] dialog .btn:hover:not(:disabled) { background: rgba(255,255,255,.12); border: 0; }
-[data-look="goldengatedark"] .btn:active:not(:disabled),
-[data-look="goldengatedark"] dialog .btn:active:not(:disabled) { background: rgba(255,255,255,.18); border: 0; box-shadow: none; }
+[data-look="goldengatedark"] .btn:is(:active,[aria-pressed="true"]:where(.vb-themed-command:not(.disabled))):not(:disabled),
+[data-look="goldengatedark"] dialog .btn:is(:active,[aria-pressed="true"]:where(.vb-themed-command:not(.disabled))):not(:disabled) { background: rgba(255,255,255,.18); border: 0; box-shadow: none; }
 [data-look="goldengatedark"] .btn:disabled { color: #B5B5B5; background: rgba(255,255,255,.04); border: 0; box-shadow: none; }
 [data-look="goldengatedark"] .btn.primary:not(:disabled) {
   background: var(--gg-accent); color: #fff; border: 0; box-shadow: none; animation: none;
 }
 [data-look="goldengatedark"] .btn.primary:hover:not(:disabled) { background: #3CABFF; border: 0; }
-[data-look="goldengatedark"] .btn.primary:active:not(:disabled) { background: #0078E8; border: 0; }
+[data-look="goldengatedark"] .btn.primary:is(:active,[aria-pressed="true"]:where(.vb-themed-command:not(.disabled))):not(:disabled) { background: #0078E8; border: 0; }
 [data-look="goldengatedark"] .btn.primary:focus:not(:disabled),
 [data-look="goldengatedark"] dialog form button:focus { animation: none; outline: none; box-shadow: 0 0 0 3.5px rgba(0,145,255,.5); }
 [data-look="goldengatedark"] .dlg.inactive .btn.primary:not(:disabled) { background: rgba(255,255,255,.08); color: rgba(255,255,255,.85); box-shadow: none; }
@@ -3451,13 +3479,13 @@ html[data-look="ribbon2010"] .menu.border-menu > .m-item.chk.act:not(.dis) { col
 
 [data-look="xp"] .btn, [data-look="xp"] dialog form button, [data-look="xp"] dialog .btn { border: 1px solid #003c74; border-radius: 3px; background: var(--xp-btn); box-shadow: none; color: #000; }
 [data-look="xp"] .btn:hover:not(:disabled), [data-look="xp"] dialog form button:hover, [data-look="xp"] dialog .btn:hover { box-shadow: inset -1px 1px #fff0cf, inset 1px 2px #fdd889, inset -2px 2px #fbc761, inset 2px -2px #e5a01a; }
-[data-look="xp"] .btn:active:not(:disabled), [data-look="xp"] dialog form button:active, [data-look="xp"] dialog .btn:active { background: var(--xp-btn-down); box-shadow: none; }
+[data-look="xp"] .btn:is(:active,[aria-pressed="true"]:where(.vb-themed-command:not(.disabled))):not(:disabled), [data-look="xp"] dialog form button:is(:active,[aria-pressed="true"]:where(.vb-themed-command:not(.disabled))), [data-look="xp"] dialog .btn:is(:active,[aria-pressed="true"]:where(.vb-themed-command:not(.disabled))) { background: var(--xp-btn-down); box-shadow: none; }
 [data-look="xp"] .btn:focus:not(:disabled), [data-look="xp"] dialog form button:focus, [data-look="xp"] dialog .btn:focus,
 [data-look="xp"] .btn.primary:focus:not(:disabled) { outline: 1px dotted #000; outline-offset: -4px; box-shadow: inset -1px 1px #cee7ff, inset 1px 2px #98b8ea, inset -2px 2px #bcd4f6, inset 1px -1px #89ade4, inset 2px -2px #89ade4; }
 [data-look="xp"] .btn:disabled { color: #999; background: #f2f2f1; border-color: #cdcac3; box-shadow: none; }
 [data-look="xp"] .btn.primary:not(:disabled), [data-look="xp"] dialog form button { border-color: #003c74; background: var(--xp-btn); box-shadow: none; color: #000; }
 [data-look="xp"] .btn.primary:hover:not(:disabled) { box-shadow: inset -1px 1px #fff0cf, inset 1px 2px #fdd889, inset -2px 2px #fbc761, inset 2px -2px #e5a01a; }
-[data-look="xp"] .btn.primary:active:not(:disabled) { background: var(--xp-btn-down); box-shadow: none; }
+[data-look="xp"] .btn.primary:is(:active,[aria-pressed="true"]:where(.vb-themed-command:not(.disabled))):not(:disabled) { background: var(--xp-btn-down); box-shadow: none; }
 
 [data-look="xp"] .dlg input[type=text], [data-look="xp"] .dlg input[type=number], [data-look="xp"] .dlg input[type=password], [data-look="xp"] .dlg textarea,
 [data-look="xp"] .tp-body input[type=text] { padding: 3px 4px; border: 1px solid #7f9db9; border-radius: 0; height: 21px; }
@@ -3621,20 +3649,20 @@ html[data-look="ribbon2010"] .menu.border-menu > .m-item.chk.act:not(.dis) { col
 
 /* Match the shared button state selectors so their gradients and borders do not show through. */
 [data-look="win98"] :is(.btn, .dlg-x, .spin-b),
-[data-look="win98"] :is(.btn, .dlg-x, .spin-b):is(:hover:not(:disabled), :active:not(:disabled), :disabled),
+[data-look="win98"] :is(.btn, .dlg-x, .spin-b):is(:hover:not(:disabled), :is(:active,[aria-pressed="true"]:where(.vb-themed-command:not(.disabled))):not(:disabled), :disabled),
 [data-look="win98"] dialog form button {
   background: var(--dlg); border: 0; border-radius: 0;
   box-shadow: var(--w98-raised);
 }
 [data-look="win98"] :is(.btn, .dlg-x, .spin-b),
 [data-look="win98"] dialog form button { color: var(--dlg-ink); }
-[data-look="win98"] :is(.btn, .dlg-x, .spin-b):active:not(:disabled),
+[data-look="win98"] :is(.btn, .dlg-x, .spin-b):is(:active,[aria-pressed="true"]:where(.vb-themed-command:not(.disabled))):not(:disabled),
 [data-look="win98"] dialog form button:active:not(:disabled) { box-shadow: var(--w98-sunken); }
 [data-look="win98"] .btn.primary:not(:disabled) {
   box-shadow: inset 0 0 0 1px var(--w98-edge), inset 2px 2px var(--w98-highlight),
     inset -2px -2px var(--w98-edge), inset -3px -3px var(--w98-shadow), inset 3px 3px var(--w98-face);
 }
-[data-look="win98"] .btn.primary:active:not(:disabled) {
+[data-look="win98"] .btn.primary:is(:active,[aria-pressed="true"]:where(.vb-themed-command:not(.disabled))):not(:disabled) {
   box-shadow: inset 0 0 0 2px var(--w98-edge), inset 3px 3px var(--w98-shadow),
     inset -3px -3px var(--w98-highlight);
 }
@@ -4041,12 +4069,12 @@ html[data-look="ribbon2010"] .menu.border-menu > .m-item.chk.act:not(.dis) { col
 
 [data-look="vscodegg"] .btn, [data-look="vscodegg"] dialog form button, [data-look="vscodegg"] dialog .btn { min-height: 23px; border: 1px solid #8e8f8f; border-radius: 3px; background: var(--w7-btn); box-shadow: inset 0 0 0 1px #fffc; color: #222; }
 [data-look="vscodegg"] .btn:hover:not(:disabled), [data-look="vscodegg"] dialog form button:hover, [data-look="vscodegg"] dialog .btn:hover { border-color: #3c7fb1; }
-[data-look="vscodegg"] .btn:active:not(:disabled), [data-look="vscodegg"] dialog form button:active, [data-look="vscodegg"] dialog .btn:active { border-color: #6d91ab; box-shadow: inset 1px 1px 0 #0003, inset -1px 1px 0 #0001; }
+[data-look="vscodegg"] .btn:is(:active,[aria-pressed="true"]:where(.vb-themed-command:not(.disabled))):not(:disabled), [data-look="vscodegg"] dialog form button:is(:active,[aria-pressed="true"]:where(.vb-themed-command:not(.disabled))), [data-look="vscodegg"] dialog .btn:is(:active,[aria-pressed="true"]:where(.vb-themed-command:not(.disabled))) { border-color: #6d91ab; box-shadow: inset 1px 1px 0 #0003, inset -1px 1px 0 #0001; }
 [data-look="vscodegg"] .btn:disabled { color: #999; background: #f2f2f1; border-color: #cdcac3; box-shadow: none; }
 /* default button: the blue edge and the blue lower half stay on while another control has the focus */
 [data-look="vscodegg"] .btn.primary:not(:disabled), [data-look="vscodegg"] dialog form button { border-color: var(--w7-btn-default-line); background: var(--w7-btn-default); box-shadow: inset 0 0 1.3px 1px rgba(52, 222, 255, .867), inset 0 0 0 1px #fffc; }
 [data-look="vscodegg"] .btn.primary:hover:not(:disabled), [data-look="vscodegg"] dialog form button:hover { border-color: #3c7fb1; }
-[data-look="vscodegg"] .btn.primary:active:not(:disabled), [data-look="vscodegg"] dialog form button:active { border-color: #6d91ab; }
+[data-look="vscodegg"] .btn.primary:is(:active,[aria-pressed="true"]:where(.vb-themed-command:not(.disabled))):not(:disabled), [data-look="vscodegg"] dialog form button:is(:active,[aria-pressed="true"]:where(.vb-themed-command:not(.disabled))) { border-color: #6d91ab; }
 [data-look="vscodegg"] .btn.primary:focus:not(:disabled), [data-look="vscodegg"] dialog form button:focus { animation: win7-pulse 1s ease-in-out infinite alternate; outline: 1px dotted #000; outline-offset: -4px; }
 /* faces crossfade: hover 1s, press 250ms. The resting gradient stays; the hot and pressed looks are overlays. */
 [data-look="vscodegg"] :is(.btn, dialog form button, dialog .btn, .tab:not(.on)) { position: relative; z-index: 0; transition: border-color 1s var(--w7-ease), box-shadow 1s var(--w7-ease), color 1s var(--w7-ease); }
@@ -4055,8 +4083,8 @@ html[data-look="ribbon2010"] .menu.border-menu > .m-item.chk.act:not(.dis) { col
 [data-look="vscodegg"] :is(.btn, dialog form button, dialog .btn, .tab:not(.on))::before { transition: opacity 1s var(--w7-ease); }
 [data-look="vscodegg"] :is(.btn, dialog form button, dialog .btn, .tab:not(.on))::after { transition: opacity 250ms var(--w7-ease); }
 [data-look="vscodegg"] :is(.btn, dialog form button, dialog .btn, .tab:not(.on)):hover:not(:disabled)::before { opacity: 1; }
-[data-look="vscodegg"] :is(.btn, dialog form button, dialog .btn, .tab:not(.on)):active:not(:disabled) { transition-duration: 250ms; }
-[data-look="vscodegg"] :is(.btn, dialog form button, dialog .btn, .tab:not(.on)):active:not(:disabled)::after { opacity: 1; }
+[data-look="vscodegg"] :is(.btn, dialog form button, dialog .btn, .tab:not(.on)):is(:active,[aria-pressed="true"]:where(.vb-themed-command:not(.disabled))):not(:disabled) { transition-duration: 250ms; }
+[data-look="vscodegg"] :is(.btn, dialog form button, dialog .btn, .tab:not(.on)):is(:active,[aria-pressed="true"]:where(.vb-themed-command:not(.disabled))):not(:disabled)::after { opacity: 1; }
 [data-look="vscodegg"] :is(.shape-grid button, .style-list button, .cp-wide, .border-grid button, .dm-item, .tp-nav, .tp-title, .sf-item, .clip-it, .cb-item, .search-hit, .sb-cell, .sb-zoom-btn, .sb-zoom-pct, .floatbar .fb-title button, .rb-tab, .rb-launch, .rb-pin, .dlg-x.dlg-help, .combo) { transition: background-color 1s var(--w7-ease), border-color 1s var(--w7-ease), color 1s var(--w7-ease), box-shadow 1s var(--w7-ease); }
 [data-look="vscodegg"] :is(.sb-zoom-btn, .tp-nav, .dlg-x.dlg-help):active { transition-duration: 250ms; }
 
@@ -4542,14 +4570,14 @@ body:is(.vscode-dark, .vscode-high-contrast) [data-look="vscodegg"] .tabs.tabs-s
 }
 [data-look="vscodegg"] .btn:hover:not(:disabled),
 [data-look="vscodegg"] dialog .btn:hover:not(:disabled) { background: var(--gg-plate-hot); border: 0; }
-[data-look="vscodegg"] .btn:active:not(:disabled),
-[data-look="vscodegg"] dialog .btn:active:not(:disabled) { background: var(--gg-plate-down); border: 0; box-shadow: none; }
+[data-look="vscodegg"] .btn:is(:active,[aria-pressed="true"]:where(.vb-themed-command:not(.disabled))):not(:disabled),
+[data-look="vscodegg"] dialog .btn:is(:active,[aria-pressed="true"]:where(.vb-themed-command:not(.disabled))):not(:disabled) { background: var(--gg-plate-down); border: 0; box-shadow: none; }
 [data-look="vscodegg"] .btn:disabled { color: var(--vsc-disabled); background: var(--gg-plate); border: 0; box-shadow: none; opacity: .7; }
 [data-look="vscodegg"] .btn.primary:not(:disabled) {
   background: var(--gg-accent); color: var(--vsc-button-fg); border: 0; box-shadow: none; animation: none;
 }
 [data-look="vscodegg"] .btn.primary:hover:not(:disabled) { background: var(--vsc-button-hover); border: 0; }
-[data-look="vscodegg"] .btn.primary:active:not(:disabled) { background: var(--vsc-button-hover); border: 0; filter: brightness(.92); }
+[data-look="vscodegg"] .btn.primary:is(:active,[aria-pressed="true"]:where(.vb-themed-command:not(.disabled))):not(:disabled) { background: var(--vsc-button-hover); border: 0; filter: brightness(.92); }
 [data-look="vscodegg"] .btn.primary:focus:not(:disabled),
 [data-look="vscodegg"] dialog form button:focus { animation: none; outline: none; box-shadow: 0 0 0 3.5px color-mix(in srgb, var(--vsc-accent) 50%, transparent); }
 [data-look="vscodegg"] .dlg.inactive .btn.primary:not(:disabled) { background: var(--gg-plate); color: var(--vsc-fg); box-shadow: none; }
@@ -5011,6 +5039,14 @@ body:is(.vscode-dark, .vscode-high-contrast) [data-look="vscodegg"] {
   :is([data-look="goldengate"], [data-look="goldengatedark"], [data-look="vscodegg"]) .rb-groups { margin: 0; }
 }
 
+/* The VBA ribbon has no QAT or search column: center its single tab capsule. */
+:is([data-look="goldengate"], [data-look="goldengatedark"]) .vb-native-ribbon .rb-bar {
+  display: flex; justify-content: center; align-items: center; padding: 8px 10px;
+}
+:is([data-look="goldengate"], [data-look="goldengatedark"]) .vb-native-ribbon .rb-tabs {
+  flex: 0 1 auto; justify-content: center; min-height: 35px; height: auto;
+}
+
 /* Golden Gate task pane: the same glass as the ribbon panel. The title bar keeps the toolbar
    material (--gg-glass). The Quick Access capsule uses the tab-bar glass. */
 :is([data-look="goldengate"], [data-look="goldengatedark"], [data-look="vscodegg"]) .taskpane {
@@ -5116,7 +5152,7 @@ body:is(.vscode-dark, .vscode-high-contrast) [data-look="vscodegg"] {
   .dlg.dlg-sidebar .tab:where([data-look="win7"] *),
   :is(.shape-grid button, .style-list button, .cp-wide, .border-grid button):is(:not(.menu *), :where([data-look="win7"] *)),
   .listbox .li, .list-box .li, .hist-list button, .vb-ide-list li,
-  .vb-ide-complete-item, .vb-ide-current, .vb-ide-menu-btn, .acl div, .af-panel .af-it, .af-item,
+  .vb-ide-complete-item, .vb-ide-current, .acl div, .af-panel .af-it, .af-item,
   .sym-grid button, .sym-recent button, .lay-it, .dsn-it, .sa-cell, .sa-cat, .scheme-it,
   .ph-content .ph-ico, .ctype-b, .cw-type, .cw-sub, .ct-subs button, .bd-styles button,
   .fc-line, .fc-preset, .fc-bb, .help-fn, .fb-btns button, .namebox button,
